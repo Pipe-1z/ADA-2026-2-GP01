@@ -16,7 +16,12 @@ EJECUCIONES = rutas.RAIZ / "notebooks" / "ejecuciones"
 
 REPORTADO_POR_EL_AUTOR = {
     "fecha_del_reporte": "2026-11-28",
-    "sesiones_cortadas": "2, por el límite de uso de Colab",
+    "fin_de_cada_sesion": {
+        "sesion_1": "detenida manualmente por el autor con el botón de detener (25 de noviembre de 2026, cerca de las "
+                    "00:25, hora de Colombia), para continuar otro día, después de confirmar que el caché se guardaba "
+                    "en Drive; coincide con el KeyboardInterrupt de la copia guardada",
+        "sesion_2": "cortada por Colab por límite de uso de GPU (28 de noviembre de 2026)",
+    },
     "respuestas_en_cache_al_empezar_cada_sesion_y_al_final": [6411, 9767, 13415],
     "aviso_memoria": "a unos 30 minutos de empezar la sesión 2; la corrida siguió unas 2 horas más",
     "revision_del_cache": {"respuestas_vacias_o_menos_de_5_caracteres": 0, "respuestas_con_texto_de_error": 0},
