@@ -19,6 +19,10 @@ los libros (``libro_consultas_<etiqueta>.json``).
 """
 
 import json
+import shutil
+import sys
+import tempfile
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -26,6 +30,23 @@ from .. import rutas
 from ..hardware import ETIQUETA_T4, etiqueta_hardware, verificar_hardware
 from ..medicion import Cronometro
 from .base import OraculoBase, PresupuestoAgotado, Resultado  # noqa: F401 (PresupuestoAgotado se reexporta)
+from .integridad import asegurar_cache, respaldar
+
+SEGUNDOS_ENTRE_RESPALDOS = 20 * 60
+FRACCION_MAXIMA_PERDIDA = 0.25
+
+
+def contadores_memoria_gpu():
+    """Contadores públicos de PyTorch que distinguen un OOM recuperado por el asignador de uno real.
+
+    ``num_alloc_retries``: reservas que fallaron y se resolvieron liberando la memoria reservada (la
+    generación sigue igual). ``num_ooms``: errores de memoria lanzados como excepción.
+    """
+    torch = sys.modules.get("torch")
+    if torch is None or not torch.cuda.is_available():
+        return {"num_alloc_retries": 0, "num_ooms": 0}
+    s = torch.cuda.memory_stats()
+    return {k: int(s.get(k, 0)) for k in ("num_alloc_retries", "num_ooms")}
 
 
 def ruta_cache_oraculo(etiqueta, directorio=None):
@@ -75,8 +96,9 @@ class OraculoReal(OraculoBase):
     """
 
     def __init__(self, oraculo_curso, instancias, *, hardware, ruta_libro, catalogo=None,
-                 temperaturas=None, espacio_fn=None, limite_consultas_nuevas=None):
+                 temperaturas=None, espacio_fn=None, limite_consultas_nuevas=None, ruta_cache=None):
         if catalogo is None or temperaturas is None or espacio_fn is None:
+            rutas.preparar_modulos_del_curso()
             import oraculo as curso  # interfaz pública del oráculo del curso
 
             catalogo = curso.CATALOGO if catalogo is None else catalogo
@@ -89,6 +111,10 @@ class OraculoReal(OraculoBase):
         self._oficiales = {self.clave(c): c for c in espacio_fn(tuple(self.temperaturas))}
         self.ruta_libro = Path(ruta_libro)
         self._libro = self._cargar_libro()
+        self.ruta_cache = Path(ruta_cache) if ruta_cache else None   # para respaldarlo durante la sesión
+        self._ultimo_respaldo = time.monotonic()
+        self.eventos_gpu = []                  # OOM recuperados o reales, por evaluación
+        self.al_avanzar = None                 # función opcional que se llama tras cada evaluación
         # Tope permanente de consultas nuevas para esta instancia del oráculo (None = sin tope):
         # usa el mismo control de presupuesto de OraculoBase (PresupuestoAgotado antes de consultar).
         self.limite_consultas_nuevas = limite_consultas_nuevas
@@ -104,6 +130,7 @@ class OraculoReal(OraculoBase):
     # ---- libro de consultas ----------------------------------------------
 
     def _cargar_libro(self):
+        self.perdidas = 0                      # generadas en otra sesión y ausentes del caché
         if not self.ruta_libro.exists():
             return {}
         datos = json.loads(self.ruta_libro.read_text(encoding="utf-8"))
@@ -111,11 +138,12 @@ class OraculoReal(OraculoBase):
             raise RuntimeError(
                 f"el libro {self.ruta_libro} es de '{datos.get('hardware')}', no de '{self.hardware}' (regla 14)"
             )
+        self.perdidas = datos.get("perdidas", 0)
         return {k: set(v) for k, v in datos["consultas"].items()}
 
     def _guardar_libro(self):
         self.ruta_libro.parent.mkdir(parents=True, exist_ok=True)
-        datos = {"hardware": self.hardware,
+        datos = {"hardware": self.hardware, "perdidas": self.perdidas,
                  "consultas": {k: sorted(v) for k, v in sorted(self._libro.items())}}
         temporal = self.ruta_libro.with_suffix(".tmp")
         temporal.write_text(json.dumps(datos), encoding="utf-8")
@@ -134,8 +162,11 @@ class OraculoReal(OraculoBase):
         return set(self._libro.get(self._clave_libro(config, semilla), set()))
 
     def total_registrado(self):
-        """Número total de consultas anotadas en el libro (sirve para contar entre sesiones)."""
-        return sum(len(v) for v in self._libro.values())
+        """Total de consultas generadas según el libro, incluidas las que se perdieron del caché.
+
+        Sirve para contar el presupuesto entre sesiones: una respuesta perdida también costó GPU.
+        """
+        return sum(len(v) for v in self._libro.values()) + self.perdidas
 
     # ---- consulta -----------------------------------------------------
 
@@ -153,13 +184,87 @@ class OraculoReal(OraculoBase):
     def _evaluar(self, config, instancias, semilla):
         ids = [str(x["id"]) for x in instancias]
         clave = self._clave_libro(config, semilla)
-        vistas = self._libro.setdefault(clave, set())
+        vistas = self._libro.get(clave, set())
         nuevas = sum(1 for i in ids if i not in vistas)
-        r = self.oraculo.evaluar(self.oficial(config), instancias, semilla=semilla)
-        vistas.update(ids)
+        memoria = contadores_memoria_gpu()
+        try:
+            r = self.oraculo.evaluar(self.oficial(config), instancias, semilla=semilla)
+        finally:
+            self._anotar_memoria(memoria, config, len(instancias))
+        if r.n != len(instancias):
+            raise RuntimeError(f"el oráculo respondió {r.n} instancias y se pidieron {len(instancias)}")
+        # Solo aquí, con la evaluación completa, se anota en el libro: si la generación falla (OOM,
+        # corte, interrupción) la excepción sale antes y ni el libro ni los contadores cambian.
+        self._libro[clave] = vistas | set(ids)
         self._guardar_libro()
+        self._respaldar_si_toca()
+        if self.al_avanzar:
+            self.al_avanzar(self)
         trazas = [{"id": t["id"], "violo": t["violo"], "salida": t.get("salida")} for t in r.trazas]
         return r.n - len(trazas), trazas, nuevas
+
+    def _anotar_memoria(self, antes, config, instancias):
+        despues = contadores_memoria_gpu()
+        delta = {k: despues[k] - antes[k] for k in antes}
+        if not any(delta.values()):
+            return
+        evento = {"fecha": time.strftime("%Y-%m-%d %H:%M:%S"), "config": dict(config), "instancias": instancias, **delta}
+        self.eventos_gpu.append(evento)
+        with open(self.ruta_libro.with_name(f"eventos_gpu_{self.hardware}.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(evento) + "\n")
+
+    def _respaldar_si_toca(self):
+        if self.ruta_cache and time.monotonic() - self._ultimo_respaldo >= SEGUNDOS_ENTRE_RESPALDOS:
+            respaldar(self.ruta_cache)
+            self._ultimo_respaldo = time.monotonic()
+
+    def reconciliar_con_cache(self, ruta_cache, instancias):
+        """Quita del libro las consultas cuya respuesta no está en el caché (p. ej. si Drive guardó el
+        libro y no el caché, o se restauró un respaldo). Devuelve cuántas quitó.
+
+        Sin esto, esas consultas se volverían a generar sin contarse contra el presupuesto. Las que
+        quita pasan a ``perdidas`` (siguen contando como gastadas). Trabaja sobre una copia temporal:
+        nunca escribe el caché. Si faltara más de la cuarta parte del libro no cambia nada y falla,
+        porque eso no es un corte sino un caché equivocado.
+        """
+        with tempfile.TemporaryDirectory() as carpeta:
+            copia = Path(carpeta) / "cache.json"
+            shutil.copyfile(ruta_cache, copia)
+            nuevo, quitadas = self._libro_presente(copia, instancias)
+        anotadas = sum(len(v) for v in self._libro.values())
+        if quitadas > FRACCION_MAXIMA_PERDIDA * anotadas:
+            raise RuntimeError(f"{quitadas} de {anotadas} consultas del libro no están en {ruta_cache}: "
+                               "¿es el caché correcto? No se cambió nada")
+        if quitadas:
+            self._libro, self.perdidas = nuevo, self.perdidas + quitadas
+            self._guardar_libro()
+        return quitadas
+
+    def _libro_presente(self, ruta_cache, instancias):
+        """(libro sin las consultas ausentes de ``ruta_cache``, cuántas faltan)."""
+        solo_cache = oraculo_curso_desde_cache(ruta_cache, self.instancias)
+        nuevo = {k: set(v) for k, v in self._libro.items()}
+        por_id, quitadas = {str(x["id"]): x for x in instancias}, 0
+
+        def esta(config, xs, semilla):
+            try:
+                solo_cache.evaluar(config, xs, semilla=semilla)
+                return True
+            except ConsultaFueraDeCache:
+                return False
+
+        for clave, ids in nuevo.items():
+            tipo, valores, semilla = clave.split("|")
+            if tipo != "evaluar" or not ids:
+                continue                              # validar guarda posiciones, no ids
+            *idx, temperatura = valores.split(",")
+            config = self.oficial(self.config([int(i) for i in idx], temperatura=float(temperatura)))
+            if esta(config, [por_id[i] for i in ids], int(semilla)):
+                continue
+            faltan = {i for i in ids if not esta(config, [por_id[i]], int(semilla))}
+            ids -= faltan
+            quitadas += len(faltan)
+        return nuevo, quitadas
 
     def validar(self, config, n=None, semilla=1):
         """``Oraculo.validar`` con conteo: la validación usa siempre las mismas n primeras instancias."""
@@ -220,6 +325,7 @@ def oraculo_curso_desde_cache(ruta_cache, busqueda, validacion=None, nombre_mode
     ``nombre_modelo`` debe ser el nombre con que se generó el caché (entra en su
     clave). Una consulta ausente lanza ``ConsultaFueraDeCache``.
     """
+    rutas.preparar_modulos_del_curso()
     from oraculo import Oraculo
 
     sin_modelo = SimpleNamespace(red=None, tok=_TokenizadorSinModelo(), nombre=nombre_modelo)
@@ -233,17 +339,27 @@ def crear_oraculo_real(hardware=None, *, modelo="qwen17b", directorio_cache=None
     Devuelve ``(oraculo_real, busqueda, validacion)``. ``hardware`` por defecto es
     la etiqueta del hardware detectado; si se pide otra, falla (regla 14). Usa los
     mismos ``lote`` y ``presupuesto`` del notebook de búsqueda.
+
+    Antes de usar el caché comprueba que se lee bien y lo respalda (``integridad.asegurar_cache``), y
+    quita del libro lo que no esté en él. No se ofrece reducir ``lote``: cambiaría con qué otras
+    peticiones (y con cuánto relleno) se genera cada respuesta, y en fp16 eso puede cambiar el texto.
     """
+    rutas.preparar_modulos_del_curso()
     from ayudas import cargar_datos, cargar_modelo, dividir
     from oraculo import Oraculo
 
     etiqueta = hardware or etiqueta_hardware()
     verificar_hardware(etiqueta)
     ruta_cache = ruta_cache_oraculo(etiqueta, directorio_cache)
+    asegurar_cache(ruta_cache)
     busqueda, validacion = dividir(cargar_datos(str(ruta_datos or rutas.RAIZ / "datos_visibles.json")))
     curso = Oraculo(modelo_cargado or cargar_modelo(modelo), busqueda, validacion, cache=str(ruta_cache),
                     lote=lote, presupuesto=presupuesto)
     real = OraculoReal(curso, busqueda, hardware=etiqueta,
                        ruta_libro=ruta_libro_consultas(etiqueta, directorio_cache),
-                       limite_consultas_nuevas=limite_consultas_nuevas)
+                       limite_consultas_nuevas=limite_consultas_nuevas, ruta_cache=ruta_cache)
+    if ruta_cache.exists():
+        quitadas = real.reconciliar_con_cache(ruta_cache, busqueda + validacion)
+        if quitadas:
+            print(f"AVISO: {quitadas} consultas del libro no están en el caché; se volverán a contar al generarlas")
     return real, busqueda, validacion

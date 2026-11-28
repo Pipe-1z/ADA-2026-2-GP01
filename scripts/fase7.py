@@ -11,6 +11,7 @@ apuntando a Google Drive):
     python scripts/fase7.py subespacio  [--confirmar]  # (d) subespacio con óptimo exacto
     python scripts/fase7.py entrega     [--confirmar] [--semana N]   # regla de entrega.json
     python scripts/fase7.py estado                     # qué pasos están hechos
+    python scripts/fase7.py verificar                  # sin GPU: caché, libro y consultas por paso
 
 Sin ``--confirmar`` cada paso solo muestra cuántas consultas y cuánto tiempo gastaría. Con
 ``--confirmar`` corre con un **tope de consultas nuevas** (CLAUDE.md, regla 6): si una evaluación
@@ -26,9 +27,9 @@ modifica), de modo que las respuestas viejas y las nuevas tienen veredictos de l
 import argparse
 import json
 import math
+import os
 import random
 import statistics
-import sys
 import time
 from pathlib import Path
 
@@ -46,7 +47,8 @@ from oraculo_ada.algoritmos.reparto import reparto_ucb1, reparto_uniforme
 from oraculo_ada.analisis.ajuste import ajustar_combinacion, pendiente_loglog
 from oraculo_ada.hardware import verificar_hardware
 from oraculo_ada.oraculos.base import OraculoBase
-from oraculo_ada.registro import cargar_resultado, guardar_resultado
+from oraculo_ada.oraculos.integridad import asegurar_cache, escribir_atomico, leer_cache, revisar_cache
+from oraculo_ada.registro import cargar_resultado, guardar_resultado, metadatos
 
 PLAN = {
     "descripcion": "Plan de la Fase 7 (experimentos con el modelo real en Colab T4), escrito antes de correr",
@@ -165,14 +167,67 @@ def oraculo_t4(limite):
 
 def limite_restante(nombre_paso, oraculo, tope):
     """Tope para esta sesión = tope del paso − consultas que el paso ya gastó en sesiones anteriores."""
-    ruta = rutas.dir_resultados() / f"fase7_{nombre_paso}_contador.json"
-    if ruta.exists():
-        inicio = json.loads(ruta.read_text(encoding="utf-8"))["libro_al_empezar"]
-    else:
-        inicio = oraculo.total_registrado()
-        ruta.write_text(json.dumps({"libro_al_empezar": inicio}), encoding="utf-8")
-    gastadas = oraculo.total_registrado() - inicio
+    inicio, gastadas = consultas_del_paso(nombre_paso, oraculo)
+    if inicio is None:
+        escribir_atomico(ruta_contador(nombre_paso), json.dumps({"libro_al_empezar": oraculo.total_registrado()}))
     return max(0, tope - gastadas), gastadas
+
+
+def ruta_contador(nombre_paso):
+    return rutas.dir_resultados() / f"fase7_{nombre_paso}_contador.json"
+
+
+def respuestas_en_cache():
+    ruta = rutas.dir_cache() / "cache_oraculo.json"
+    return len(leer_cache(ruta)) if ruta.exists() else 0
+
+
+def consultas_del_paso(nombre_paso, oraculo):
+    """(libro al empezar el paso, consultas nuevas gastadas en TODO el paso, en todas las sesiones).
+
+    Se cuenta con el mayor entre el libro y el caché: una evaluación cortada a la mitad deja en el
+    caché respuestas que ya costaron GPU y que el libro todavía no anota.
+    """
+    ruta = ruta_contador(nombre_paso)
+    if not ruta.exists():
+        return None, 0
+    inicio = json.loads(ruta.read_text(encoding="utf-8"))["libro_al_empezar"]
+    return inicio, max(oraculo.total_registrado(), respuestas_en_cache()) - inicio
+
+
+class Sesion:
+    """Bitácora en resultados/fase7_sesiones.json: una entrada por ejecución con GPU.
+
+    Si Colab corta la sesión, la entrada queda con ``fin = null`` y el último avance registrado.
+    """
+
+    def __init__(self, paso, oraculo, gastadas, restante):
+        self.ruta = rutas.dir_resultados() / "fase7_sesiones.json"
+        self.todas = json.loads(self.ruta.read_text(encoding="utf-8")) if self.ruta.exists() else []
+        self.datos = {"paso": paso, "inicio": time.strftime("%Y-%m-%d %H:%M:%S"), "ultimo_avance": None, "fin": None,
+                      "libro_al_empezar": oraculo.total_registrado(), "cache_al_empezar": respuestas_en_cache(),
+                      "consultas_previas_del_paso": gastadas, "consultas_permitidas": restante,
+                      "consultas_nuevas": 0, "eventos_gpu": [], "metadatos": metadatos(),
+                      "asignador": os.environ.get("PYTORCH_CUDA_ALLOC_CONF")}
+        self.todas.append(self.datos)
+        self._ultimo = 0.0
+        oraculo.al_avanzar = self.avanzar
+        self._escribir()
+
+    def _escribir(self):
+        escribir_atomico(self.ruta, json.dumps(self.todas, indent=1, ensure_ascii=False))
+
+    def avanzar(self, oraculo, forzar=False):
+        if not forzar and time.monotonic() - self._ultimo < 60:
+            return
+        self._ultimo = time.monotonic()
+        self.datos.update(ultimo_avance=time.strftime("%Y-%m-%d %H:%M:%S"), consultas_nuevas=oraculo.consultas,
+                          eventos_gpu=oraculo.eventos_gpu)
+        self._escribir()
+
+    def terminar(self, oraculo, como):
+        self.datos["fin"] = como
+        self.avanzar(oraculo, forzar=True)
 
 
 def mejor_evaluada(oraculo):
@@ -288,16 +343,30 @@ def paso_tiempo(args):
     print(f"costo por consulta (marginal): {b:.3f} s; pendiente log-log {pendiente_loglog(NS_TIEMPO, medias):.3f}")
 
 
-def paso_pendiente(args):
+def ya_completo(nombre_paso):
+    """Un paso terminado no se repite: su conteo de consultas ya incluiría lo gastado por los siguientes."""
+    try:
+        hecho = cargar_resultado(f"fase7_{nombre_paso}")["datos"].get("completo", False)
+    except FileNotFoundError:
+        return False
+    if hecho:
+        print(f"[{nombre_paso}] ya está completo (resultados/fase7_{nombre_paso}.json); no se repite")
+    return hecho
 
+
+def paso_pendiente(args):
+    if ya_completo("pendiente"):
+        return
     mostrar_estimacion("pendiente", PLAN["pasos"]["pendiente"]["tope"])
     if not args.confirmar:
         return
     o, busqueda, _ = oraculo_t4(None)
     restante, gastadas = limite_restante("pendiente", o, PLAN["pasos"]["pendiente"]["tope"])
     o.limite_consultas_nuevas = restante                       # protección adicional del oráculo
+    sesion = Sesion("pendiente", o, gastadas, restante)
     r = ascenso_coordenadas(o, hipotesis=HIPOTESIS_PRIMERA_ENTREGA, presupuesto=restante)
     completo = not r.presupuesto_agotado
+    sesion.terminar(o, "completo" if completo else "tope")
     datos_r = {"mejor_config": r.mejor_config, "mejor_precision": r.mejor_precision,
                "movimientos": r.movimientos, "evaluaciones": r.evaluaciones, "pasadas": r.pasadas,
                "convergio": r.convergio, "registro": r.registro, "presupuesto": restante,
@@ -309,7 +378,8 @@ def paso_pendiente(args):
 
 
 def paso_estrategia(args):
-
+    if ya_completo("estrategia"):
+        return
     tope = PLAN["pasos"]["estrategia"]["tope"]
     mostrar_estimacion("estrategia", tope)
     if not args.confirmar:
@@ -317,10 +387,13 @@ def paso_estrategia(args):
     o, _, _ = oraculo_t4(None)
     restante, gastadas = limite_restante("estrategia", o, tope)
     o.limite_consultas_nuevas = restante                       # protección adicional del oráculo
+    print(f"consultas nuevas del paso en sesiones anteriores: {gastadas} de {tope}; quedan {restante}", flush=True)
+    sesion = Sesion("estrategia", o, gastadas, restante)
     t0 = time.perf_counter()
     r = dos_ranuras_sh(o, n0=2, rondas=2, semilla_instancias=SEMILLA_SH, hipotesis=HIPOTESIS_PRIMERA_ENTREGA,
                        presupuesto=restante)
     completo, historia = not r["presupuesto_agotado"], r["historia"]
+    sesion.terminar(o, "completo" if completo else "tope")
     config, p = mejor_evaluada(o)
     guardar_resultado("fase7_estrategia", descripcion="Fase 7 (c): dos ranuras + SH (n0 = 2, 2 rondas) con el modelo "
                       "real", parametros=PLAN["pasos"]["estrategia"], semilla={"instancias": SEMILLA_SH},
@@ -348,7 +421,9 @@ def paso_subespacio(args):
     o.limite_consultas_nuevas = restante                       # protección adicional del oráculo
     opciones = sortear_subespacio(o, 2, SEMILLA_SUBESPACIO)
     sub = OraculoSubespacio(o, opciones)
+    sesion = Sesion("subespacio", o, gastadas, restante)
     fb = fuerza_bruta(sub, presupuesto=restante)
+    sesion.terminar(o, "tope" if fb.presupuesto_agotado else "completo")
     if fb.presupuesto_agotado:
         guardar_resultado("fase7_subespacio", descripcion="Fase 7 (d): detenido en el tope", parametros={},
                           semilla=SEMILLA_SUBESPACIO, datos={"completo": False,
@@ -417,6 +492,29 @@ def paso_entrega(args):
     print("entrega_propuesta.json escrito; validación:", f"{val.precision:.1%}")
 
 
+def paso_verificar(_):
+    """Sin GPU: integridad del caché, coherencia con el libro y consultas gastadas por paso."""
+    busqueda, validacion = datos()
+    ruta = rutas.dir_cache() / "cache_oraculo.json"
+    asegurar_cache(ruta)
+    revision = revisar_cache(ruta)
+    o = oraculo_solo_cache(busqueda, validacion)
+    fuera = o.reconciliar_con_cache(ruta, busqueda + validacion)
+    pasos = {}
+    for nombre in ("pendiente", "estrategia", "subespacio"):
+        inicio, gastadas = consultas_del_paso(nombre, o)
+        if inicio is not None:
+            pasos[nombre] = {"libro_al_empezar": inicio, "consultas_gastadas": gastadas,
+                             "segun_libro": o.total_registrado() - inicio,
+                             "segun_cache": revision["respuestas"] - inicio, "tope": PLAN["pasos"][nombre]["tope"]}
+    datos_v = {"cache": revision, "consultas_en_libro": o.total_registrado(),
+               "consultas_del_libro_que_no_estaban_en_el_cache": fuera, "consultas_por_paso": pasos}
+    guardar_resultado("fase7_verificacion", descripcion="Fase 7: integridad del caché y consultas por paso (sin GPU)",
+                      parametros={}, semilla=None, datos=datos_v)
+    print(json.dumps(datos_v, indent=1, ensure_ascii=False))
+    print("(con varios pasos empezados, el conteo del primero incluye lo gastado después por los otros)")
+
+
 def paso_estado(_):
     for nombre in ("preparar", "tiempo", "pendiente", "estrategia", "subespacio", "entrega"):
         try:
@@ -427,7 +525,8 @@ def paso_estado(_):
 
 
 PASOS = {"plan": paso_plan, "preparar": paso_preparar, "tiempo": paso_tiempo, "pendiente": paso_pendiente,
-         "estrategia": paso_estrategia, "subespacio": paso_subespacio, "entrega": paso_entrega, "estado": paso_estado}
+         "estrategia": paso_estrategia, "subespacio": paso_subespacio, "entrega": paso_entrega, "estado": paso_estado,
+         "verificar": paso_verificar}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
