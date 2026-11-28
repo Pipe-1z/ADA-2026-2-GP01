@@ -1,0 +1,86 @@
+{
+ "descripcion": "Fase 7 (c), sesiones 1 y 2: salidas guardadas de los notebooks y reporte del autor",
+ "parametros": {},
+ "semilla": null,
+ "metadatos": {
+  "fecha": "2026-11-28 15:36:35",
+  "git_hash": "84f361041fe0dd3537dd1bd497999a03f8b80a9a",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26200-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "extraido_de_los_notebooks": [
+   {
+    "notebook": "notebooks/ejecuciones/lanzador_fase7_sesion1.ipynb",
+    "codigo": [
+     "a6fa1c9f042f3d6037c71487f565bbf286d7c5ba"
+    ],
+    "consultas_en_libro_preparar": [
+     6087
+    ],
+    "precision_final_paso_pendiente": [
+     "0.13"
+    ],
+    "estrategia": {
+     "respuestas_en_cache_al_empezar": [
+      6411
+     ],
+     "termina_en_interrupcion_de_teclado": true,
+     "aviso_memoria": null,
+     "mensaje_de_reintento_de_a_uno": false,
+     "salidas_despues_del_aviso": null
+    }
+   },
+   {
+    "notebook": "notebooks/ejecuciones/lanzador_fase7_sesion2.ipynb",
+    "codigo": [
+     "a6fa1c9f042f3d6037c71487f565bbf286d7c5ba"
+    ],
+    "consultas_en_libro_preparar": [],
+    "precision_final_paso_pendiente": [],
+    "estrategia": {
+     "respuestas_en_cache_al_empezar": [
+      9767
+     ],
+     "termina_en_interrupcion_de_teclado": false,
+     "aviso_memoria": "memory allocation failed with OOM on device 0 while trying to allocate 216006656 bytes (free: 8192000, total: 15637086208)",
+     "mensaje_de_reintento_de_a_uno": false,
+     "salidas_despues_del_aviso": "evaluando:   0% 0/2 [00:00<?, ?inst/s]"
+    }
+   }
+  ],
+  "reportado_por_el_autor": {
+   "fecha_del_reporte": "2026-11-28",
+   "sesiones_cortadas": "2, por el límite de uso de Colab",
+   "respuestas_en_cache_al_empezar_cada_sesion_y_al_final": [
+    6411,
+    9767,
+    13415
+   ],
+   "aviso_memoria": "a unos 30 minutos de empezar la sesión 2; la corrida siguió unas 2 horas más",
+   "revision_del_cache": {
+    "respuestas_vacias_o_menos_de_5_caracteres": 0,
+    "respuestas_con_texto_de_error": 0
+   },
+   "importacion": "ModuleNotFoundError 'ayudas' en real.py; resuelto en la sesión con %env PYTHONPATH y corregido después en el código"
+  },
+  "inferido": {
+   "consultas_antes_de_c": 6187,
+   "consultas_de_c_segun_el_cache": 7228,
+   "quedan_del_tope": 7772,
+   "nota": "inferido del tamaño del caché (6.087 de preparar + 100 del paso b); el valor definitivo según el libro lo da 'fase7.py verificar' en Drive. Los 6.411 con que cargó la ejecución guardada de la sesión 1 ya incluían consultas de (c) de una ejecución anterior interrumpida"
+  }
+ }
+}
