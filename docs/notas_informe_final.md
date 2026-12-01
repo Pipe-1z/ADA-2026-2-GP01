@@ -82,6 +82,24 @@ El archivo completo de la retroalimentación todavía no está en `docs/referenc
 - **Análisis repetible sin GPU:** `fase7.py subespacio --solo-cache` recalcula todo el paso desde el caché con tope de 0 consultas nuevas y sin modelo; si falta una respuesta, falla sin escribir resultado. Al final comprueba que el caché (SHA-256) y el libro no cambiaron. La corrección no cambia el plan (subespacio, semillas, algoritmos ni parámetros); el plan ya decía temperatura 0,0.
 - **Para el informe:** declarar el incidente en la sección de validación experimental, junto con la Sección 8 (ítem 7), y distinguir la prueba del control (`pruebas/test_presupuesto.py`) de su comportamiento en producción.
 
-## 11. Correcciones de la primera entrega
+## 11. Subespacio real (Fase 7 d): qué muestra
+
+- Fuentes: `resultados/fase7_subespacio.json` (precisiones, medidas en la T4 y analizadas sin consultas nuevas), `resultados/fase7_subespacio_analisis.json` y `.md` (generados por `python -m oraculo_ada.analisis.subespacio_real`). Todas las cifras del informe se toman de ahí.
+- **Óptimo exacto:** hay **dos** configuraciones óptimas empatadas, que solo difieren en la ranura estrategia. No escribir "la" configuración óptima. El óptimo es del subespacio, no del espacio C.
+- **El Algoritmo 3 no se quedó en un óptimo local.** Su configuración final tiene un vecino a un solo cambio (formato = 3) con mayor precisión. Nunca lo volvió a probar porque la **poda permanente** lo había descartado. Argumento: la precisión del camino nunca baja; desde el inicio, con las precisiones medidas, la única forma de terminar donde terminó es inicio → estilo 7 → cierre 3, y el único punto de ese camino en que formato = 3 no mejora es con estilo 7 y **cierre 2**. Ahí se podó; después cambió el cierre, formato = 3 pasó a ser mejora y ya no se reconsideró. El análisis lo comprueba enumerando todas las ordenaciones de ranuras y todas las podas posibles: en todos los escenarios compatibles con el resultado (configuración final y número de configuraciones evaluadas) esa opción fue podada. La causa exacta (familia y número de fallos) se confirma con las trazas (`resultados/fase7_tabla_subespacio.json`).
+- **Ranuras acopladas:** la mayor interacción es rol×cierre, y la segunda formato×cierre, que es la que explica el estancamiento: el efecto de formato depende del cierre. El cierre domina (mayor efecto principal) y conviene siempre; varias otras ranuras cambian de signo según él. Son diferencias exactas sobre estas 100 instancias, pero de pocas instancias (1 punto = 1 instancia): no presentarlas como efectos generales del modelo.
+- **Sin poda:** desde el mismo inicio, la mayoría de las ordenaciones de ranuras llega a una óptima, con más configuraciones evaluadas. Sí existe **un** óptimo local no global en el subespacio (en el sentido de vecinos a un cambio).
+- **Heurísticas:** el Algoritmo 3 usó 7 de las 32 configuraciones. Con esas mismas consultas, elegir 7 configuraciones al azar da en promedio un regret menor que el del Algoritmo 3, y uniforme y UCB1 con B = 512 también. Es **un** subespacio y **una** corrida determinista del Algoritmo 3, así que no generaliza; pero hay que decirlo. SH usa menos consultas que el Algoritmo 3 y con n₀ = 2 y 4 tiene menor regret medio; con n₀ = 1, mayor. UCB1 y uniforme quedan parecidos con poco B y UCB1 algo por encima con B grande.
+- **Relación con lo demás:** es la versión real del contraejemplo de ranuras dependientes del Algoritmo 3 y respalda las variantes de poda de la Fase 2b. **No** es un motivo para cambiar la configuración de (c).
+
+## 12. Oráculo de tabla con datos reales y variantes
+
+- `OraculoTabla` (`src/oraculo_ada/oraculos/tabla.py`) responde con los veredictos por instancia ya medidos; `fase7.py exportar` escribe la tabla desde el caché, sin GPU, y comprueba que coincide con `fase7_subespacio.json`.
+- Plan: `resultados/fase7_variantes_plan.json` (en un commit antes de correr; declara que se escribió conociendo las precisiones agregadas de (d)). Variantes: recocido simulado, reinicios, azar (control), uniforme, SH y UCB1 con el mismo B, y backtracking.
+- **Backtracking en la tabla:** el plan de (d) dice que con el modelo real no hay cota admisible. Sigue siendo cierto: la cota de la tabla (instancias que pasan con alguna extensión) es admisible, pero exige haber medido todo el subespacio. Sirve para comprobar el algoritmo con datos reales y medir cuánto podaría; no es un método aplicable.
+- **Espacio extendido con temperatura:** `OraculoTabla(..., temperatura_como_ranura=True)` la trata como una ranura más (hojas: |T|·Π k_p). El subespacio medido solo tiene temperatura 0,0, así que con datos reales hoy |T| = 1.
+- Referencia por verificar antes de citarla: Kirkpatrick, Gelatt y Vecchi (1983), para el recocido simulado.
+
+## 13. Correcciones de la primera entrega
 
 - Ver `docs/correcciones_primera_entrega.md` (Fases 8 y 9).

@@ -1,0 +1,61 @@
+{
+ "descripcion": "Variantes (recocido simulado, backtracking y UCB1) sobre la tabla real del subespacio de (d)",
+ "advertencia": "este plan se escribió conociendo las 32 precisiones agregadas de (d) (resultados/fase7_subespacio.json), pero antes de correr el recocido, los reinicios y el backtracking sobre la tabla; los parámetros no se ajustaron con esos datos (valores fijados de una vez, sin barrido) y no se cambiarán al ver los resultados",
+ "alcance": "32 configuraciones a temperatura 0,0: los resultados describen este subespacio y no eligen entrega.json",
+ "consultas_nuevas": 0,
+ "conteo": "cada corrida usa un oráculo de tabla con caché propio vacío; las consultas son las que habría costado",
+ "semillas": "1 a 200 (repeticiones de los métodos con azar)",
+ "presupuestos_B": [
+  700,
+  1600,
+  3200
+ ],
+ "por_que_700": "es lo que gastó el Algoritmo 3 original en el mismo subespacio",
+ "metodos": {
+  "algoritmo3": "el original (poda permanente, hipótesis de la primera entrega), inicio por defecto; determinista",
+  "algoritmo3_sin_poda": "igual con poda='ninguna'; determinista",
+  "algoritmo3_poda_instancias": "igual con criterio_poda='instancias'; determinista",
+  "reinicios": "hasta 50 inicios (el primero por defecto) del Algoritmo 3 original",
+  "reinicios_sin_poda": "lo mismo con poda='ninguna'",
+  "recocido": {
+   "tau0": 0.05,
+   "alfa": 0.95,
+   "max_propuestas": 500,
+   "inicio": "por defecto",
+   "vecindario": "cambiar una ranura al azar"
+  },
+  "recocido_inicio_azar": "igual con configuración inicial al azar (semilla 'inicio|s')",
+  "azar": "configuraciones completas al azar sin repetir (control)",
+  "uniforme": "reparto uniforme",
+  "successive_halving": "SH con el mayor n0 que cabe en B",
+  "ucb1": "UCB1, recomienda el más jugado"
+ },
+ "backtracking": {
+  "cota": "fracción de instancias que pasan con alguna extensión (oraculos/tabla.py): admisible, pero exige conocer la tabla; se compara con el peor caso, no con las heurísticas",
+  "ordenes_de_hijos": [
+   "indice",
+   "cota"
+  ],
+  "temperatura_como_ranura": "se corre si la tabla trae más de una temperatura; con temperatura 0,0 sola, |T| = 1 y equivale al backtracking sobre C"
+ },
+ "metricas": "probabilidad de elegir una óptima, regret medio (Acc* − Acc del elegido; sin elegido, Acc*), consultas medias y configuraciones evaluadas",
+ "fecha": "2026-12-01 16:59:13",
+ "metadatos": {
+  "fecha": "2026-12-01 16:59:13",
+  "git_hash": "69707392f780cc538cc188d86e04e2a42a1f283c",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ }
+}
