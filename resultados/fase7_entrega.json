@@ -1,0 +1,58 @@
+{
+ "descripcion": "Fase 7: regla de entrega.json",
+ "parametros": {
+  "regla": "entrega.json cambia solo si la mejor configuración nueva supera a la actual por al menos 3 puntos en búsqueda (regla 16), con los verificadores a4cd966 y las mismas 100 instancias",
+  "si_cambia": "validar(n=None) sobre las 87 de validación (87 consultas), escribir entrega_propuesta.json en los resultados de Drive, copiarlo al repositorio y comprobar el notebook de evaluación en Colab",
+  "consultas": 87,
+  "tope": 87
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-11-30 20:44:46",
+  "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.13.16",
+   "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+   "procesador": "x86_64",
+   "colab": true,
+   "gpu": "Tesla T4",
+   "torch": "2.14.1+cu130",
+   "cuda_torch": "13.0",
+   "gpu_capacidad": "7.5",
+   "gpu_memoria_gb": 15.64,
+   "driver": "580.82.07"
+  }
+ },
+ "datos": {
+  "cambia": true,
+  "actual": 0.13,
+  "nueva": {
+   "rol": 5,
+   "estrategia": 7,
+   "formato": 0,
+   "estilo": 5,
+   "cierre": 1,
+   "temperatura": 0.0
+  },
+  "precision_nueva": 0.17,
+  "validacion": {
+   "aciertos": 13,
+   "instancias": 87,
+   "precision": 0.14942528735632185
+  },
+  "propuesta": {
+   "grupo": "G01",
+   "config": {
+    "rol": 5,
+    "estrategia": 7,
+    "formato": 0,
+    "estilo": 5,
+    "cierre": 1,
+    "temperatura": 0.0
+   },
+   "semana": 11
+  }
+ }
+}

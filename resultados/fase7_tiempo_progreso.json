@@ -1,0 +1,258 @@
+[
+ {
+  "config_indice": 0,
+  "config": {
+   "rol": 4,
+   "estrategia": 5,
+   "formato": 5,
+   "estilo": 6,
+   "cierre": 7,
+   "temperatura": 0.0
+  },
+  "n": 10,
+  "segundos": 36.71588239100004,
+  "segundos_por_consulta": 3.6715882391000036,
+  "precision": 0.1,
+  "lotes_nominales": 1
+ },
+ {
+  "config_indice": 0,
+  "config": {
+   "rol": 4,
+   "estrategia": 5,
+   "formato": 5,
+   "estilo": 6,
+   "cierre": 7,
+   "temperatura": 0.0
+  },
+  "n": 25,
+  "segundos": 56.90476687900002,
+  "segundos_por_consulta": 2.276190675160001,
+  "precision": 0.04,
+  "lotes_nominales": 2
+ },
+ {
+  "config_indice": 0,
+  "config": {
+   "rol": 4,
+   "estrategia": 5,
+   "formato": 5,
+   "estilo": 6,
+   "cierre": 7,
+   "temperatura": 0.0
+  },
+  "n": 50,
+  "segundos": 81.192872018,
+  "segundos_por_consulta": 1.6238574403600001,
+  "precision": 0.04,
+  "lotes_nominales": 4
+ },
+ {
+  "config_indice": 0,
+  "config": {
+   "rol": 4,
+   "estrategia": 5,
+   "formato": 5,
+   "estilo": 6,
+   "cierre": 7,
+   "temperatura": 0.0
+  },
+  "n": 100,
+  "segundos": 156.08328279300008,
+  "segundos_por_consulta": 1.5608328279300008,
+  "precision": 0.09,
+  "lotes_nominales": 7
+ },
+ {
+  "config_indice": 1,
+  "config": {
+   "rol": 0,
+   "estrategia": 2,
+   "formato": 7,
+   "estilo": 6,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 10,
+  "segundos": 38.02851765000014,
+  "segundos_por_consulta": 3.802851765000014,
+  "precision": 0.0,
+  "lotes_nominales": 1
+ },
+ {
+  "config_indice": 1,
+  "config": {
+   "rol": 0,
+   "estrategia": 2,
+   "formato": 7,
+   "estilo": 6,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 25,
+  "segundos": 58.27547155100001,
+  "segundos_por_consulta": 2.3310188620400005,
+  "precision": 0.04,
+  "lotes_nominales": 2
+ },
+ {
+  "config_indice": 1,
+  "config": {
+   "rol": 0,
+   "estrategia": 2,
+   "formato": 7,
+   "estilo": 6,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 50,
+  "segundos": 80.21726304100002,
+  "segundos_por_consulta": 1.6043452608200004,
+  "precision": 0.04,
+  "lotes_nominales": 4
+ },
+ {
+  "config_indice": 1,
+  "config": {
+   "rol": 0,
+   "estrategia": 2,
+   "formato": 7,
+   "estilo": 6,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 100,
+  "segundos": 156.348001673,
+  "segundos_por_consulta": 1.56348001673,
+  "precision": 0.05,
+  "lotes_nominales": 7
+ },
+ {
+  "config_indice": 2,
+  "config": {
+   "rol": 7,
+   "estrategia": 7,
+   "formato": 0,
+   "estilo": 3,
+   "cierre": 0,
+   "temperatura": 0.0
+  },
+  "n": 10,
+  "segundos": 37.86673206399996,
+  "segundos_por_consulta": 3.786673206399996,
+  "precision": 0.0,
+  "lotes_nominales": 1
+ },
+ {
+  "config_indice": 2,
+  "config": {
+   "rol": 7,
+   "estrategia": 7,
+   "formato": 0,
+   "estilo": 3,
+   "cierre": 0,
+   "temperatura": 0.0
+  },
+  "n": 25,
+  "segundos": 58.09261116499988,
+  "segundos_por_consulta": 2.3237044465999954,
+  "precision": 0.08,
+  "lotes_nominales": 2
+ },
+ {
+  "config_indice": 2,
+  "config": {
+   "rol": 7,
+   "estrategia": 7,
+   "formato": 0,
+   "estilo": 3,
+   "cierre": 0,
+   "temperatura": 0.0
+  },
+  "n": 50,
+  "segundos": 81.91360876199997,
+  "segundos_por_consulta": 1.6382721752399994,
+  "precision": 0.08,
+  "lotes_nominales": 4
+ },
+ {
+  "config_indice": 2,
+  "config": {
+   "rol": 7,
+   "estrategia": 7,
+   "formato": 0,
+   "estilo": 3,
+   "cierre": 0,
+   "temperatura": 0.0
+  },
+  "n": 100,
+  "segundos": 160.13976486900015,
+  "segundos_por_consulta": 1.6013976486900015,
+  "precision": 0.08,
+  "lotes_nominales": 7
+ },
+ {
+  "config_indice": 3,
+  "config": {
+   "rol": 5,
+   "estrategia": 0,
+   "formato": 4,
+   "estilo": 4,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 10,
+  "segundos": 37.61801744799982,
+  "segundos_por_consulta": 3.761801744799982,
+  "precision": 0.0,
+  "lotes_nominales": 1
+ },
+ {
+  "config_indice": 3,
+  "config": {
+   "rol": 5,
+   "estrategia": 0,
+   "formato": 4,
+   "estilo": 4,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 25,
+  "segundos": 58.23802347700007,
+  "segundos_por_consulta": 2.3295209390800027,
+  "precision": 0.0,
+  "lotes_nominales": 2
+ },
+ {
+  "config_indice": 3,
+  "config": {
+   "rol": 5,
+   "estrategia": 0,
+   "formato": 4,
+   "estilo": 4,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 50,
+  "segundos": 82.36500586300008,
+  "segundos_por_consulta": 1.6473001172600015,
+  "precision": 0.02,
+  "lotes_nominales": 4
+ },
+ {
+  "config_indice": 3,
+  "config": {
+   "rol": 5,
+   "estrategia": 0,
+   "formato": 4,
+   "estilo": 4,
+   "cierre": 5,
+   "temperatura": 0.0
+  },
+  "n": 100,
+  "segundos": 159.0099231229999,
+  "segundos_por_consulta": 1.590099231229999,
+  "precision": 0.03,
+  "lotes_nominales": 7
+ }
+]

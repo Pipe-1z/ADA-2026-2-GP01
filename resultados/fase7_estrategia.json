@@ -1,0 +1,108 @@
+{
+ "descripcion": "Fase 7 (c): dos ranuras + SH (n0 = 2, 2 rondas) con el modelo real",
+ "parametros": {
+  "objetivo": "aplicar la estrategia elegida en la Fase 5 (resultados/fase5_estrategias.json)",
+  "estrategia": "dos ranuras + Successive Halving, n0 = 2, hasta 2 rondas, desde el resultado del Algoritmo 3 (orden de ranuras por la hipótesis de la primera entrega)",
+  "semilla_instancias": "7300 (en cada ronda, '7300|ronda')",
+  "consultas_por_ronda_de_filtro": 3754,
+  "consultas_estimadas": "media ≈ 7.600, percentil 90 ≈ 11.200 (Fase 5, casos calibrados)",
+  "tope": 15000,
+  "si_se_agota": "se reporta la mejor configuración evaluada sobre las 100 instancias hasta ese momento"
+ },
+ "semilla": {
+  "instancias": 7300
+ },
+ "metadatos": {
+  "fecha": "2026-11-30 20:27:27",
+  "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.13.16",
+   "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+   "procesador": "x86_64",
+   "colab": true,
+   "gpu": "Tesla T4",
+   "torch": "2.14.1+cu130",
+   "cuda_torch": "13.0",
+   "gpu_capacidad": "7.5",
+   "gpu_memoria_gb": 15.64,
+   "driver": "580.82.07"
+  }
+ },
+ "datos": {
+  "completo": true,
+  "mejor_config": {
+   "rol": 5,
+   "estrategia": 7,
+   "formato": 0,
+   "estilo": 5,
+   "cierre": 1,
+   "temperatura": 0.0
+  },
+  "mejor_precision": 0.17,
+  "historia": [
+   {
+    "etapa": "coordenadas",
+    "config": {
+     "rol": 0,
+     "estrategia": 0,
+     "formato": 0,
+     "estilo": 5,
+     "cierre": 1,
+     "temperatura": 0.0
+    },
+    "precision": 0.13,
+    "consultas_acumuladas": 0
+   },
+   {
+    "etapa": "filtro SH 1",
+    "vecinos": 490,
+    "ganador": {
+     "rol": 5,
+     "estrategia": 7,
+     "formato": 0,
+     "estilo": 5,
+     "cierre": 1,
+     "temperatura": 0.0
+    },
+    "precision_ganador": 0.17,
+    "adoptado": true,
+    "rondas_sh": 9,
+    "consultas_acumuladas": 0
+   },
+   {
+    "etapa": "coordenadas 2",
+    "config": {
+     "rol": 5,
+     "estrategia": 7,
+     "formato": 0,
+     "estilo": 5,
+     "cierre": 1,
+     "temperatura": 0.0
+    },
+    "precision": 0.17,
+    "consultas_acumuladas": 0
+   },
+   {
+    "etapa": "filtro SH 2",
+    "vecinos": 490,
+    "ganador": {
+     "rol": 5,
+     "estrategia": 6,
+     "formato": 0,
+     "estilo": 3,
+     "cierre": 1,
+     "temperatura": 0.0
+    },
+    "precision_ganador": 0.15,
+    "adoptado": false,
+    "rondas_sh": 9,
+    "consultas_acumuladas": 1432
+   }
+  ],
+  "consultas_nuevas_sesion": 1432,
+  "consultas_nuevas_sesiones_previas": 8926,
+  "segundos_sesion": 3213.001699216
+ }
+}

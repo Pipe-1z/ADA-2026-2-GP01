@@ -1,0 +1,31 @@
+{
+ "descripcion": "Fase 7: caché de la T4 recalificado con a4cd966 y libro de consultas de la primera entrega",
+ "parametros": {
+  "cache_original": "/content/drive/MyDrive/proyecto_oraculo/cache_oraculo.json"
+ },
+ "semilla": null,
+ "metadatos": {
+  "fecha": "2026-11-25 02:29:20",
+  "git_hash": "a6fa1c9f042f3d6037c71487f565bbf286d7c5ba",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.13.16",
+   "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+   "procesador": "x86_64",
+   "colab": true,
+   "gpu": "Tesla T4",
+   "torch": "2.14.1+cu130",
+   "cuda_torch": "13.0",
+   "gpu_capacidad": "7.5",
+   "gpu_memoria_gb": 15.64,
+   "driver": "580.82.07"
+  }
+ },
+ "datos": {
+  "veredictos_distintos": 31,
+  "esperados_fase0": 31,
+  "consultas_en_libro": 6087,
+  "precision_configuracion_actual": 0.13
+ }
+}

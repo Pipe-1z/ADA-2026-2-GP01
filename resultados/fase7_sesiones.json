@@ -1,0 +1,157 @@
+[
+ {
+  "paso": "estrategia",
+  "inicio": "2026-11-29 05:57:59",
+  "ultimo_avance": "2026-11-29 07:51:01",
+  "fin": null,
+  "libro_al_empezar": 13415,
+  "cache_al_empezar": 13415,
+  "consultas_previas_del_paso": 7228,
+  "consultas_permitidas": 7772,
+  "consultas_nuevas": 744,
+  "eventos_gpu": [],
+  "metadatos": {
+   "fecha": "2026-11-29 05:57:59",
+   "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+   "git_sucio": false,
+   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+   "hardware": {
+    "python": "3.13.16",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "procesador": "x86_64",
+    "colab": true,
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda_torch": "13.0",
+    "gpu_capacidad": "7.5",
+    "gpu_memoria_gb": 15.64,
+    "driver": "580.82.07"
+   }
+  },
+  "asignador": "expandable_segments:True"
+ },
+ {
+  "paso": "estrategia",
+  "inicio": "2026-11-29 21:09:07",
+  "ultimo_avance": "2026-11-29 21:17:17",
+  "fin": null,
+  "libro_al_empezar": 14163,
+  "cache_al_empezar": 14163,
+  "consultas_previas_del_paso": 7976,
+  "consultas_permitidas": 7024,
+  "consultas_nuevas": 48,
+  "eventos_gpu": [],
+  "metadatos": {
+   "fecha": "2026-11-29 21:09:07",
+   "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+   "git_sucio": false,
+   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+   "hardware": {
+    "python": "3.13.16",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "procesador": "x86_64",
+    "colab": true,
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda_torch": "13.0",
+    "gpu_capacidad": "7.5",
+    "gpu_memoria_gb": 15.64,
+    "driver": "580.82.07"
+   }
+  },
+  "asignador": "expandable_segments:True"
+ },
+ {
+  "paso": "estrategia",
+  "inicio": "2026-11-30 03:50:59",
+  "ultimo_avance": "2026-11-30 05:24:32",
+  "fin": null,
+  "libro_al_empezar": 14215,
+  "cache_al_empezar": 14215,
+  "consultas_previas_del_paso": 8028,
+  "consultas_permitidas": 6972,
+  "consultas_nuevas": 890,
+  "eventos_gpu": [],
+  "metadatos": {
+   "fecha": "2026-11-30 03:50:59",
+   "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+   "git_sucio": false,
+   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+   "hardware": {
+    "python": "3.13.16",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "procesador": "x86_64",
+    "colab": true,
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda_torch": "13.0",
+    "gpu_capacidad": "7.5",
+    "gpu_memoria_gb": 15.64,
+    "driver": "580.82.07"
+   }
+  },
+  "asignador": "expandable_segments:True"
+ },
+ {
+  "paso": "estrategia",
+  "inicio": "2026-11-30 19:33:54",
+  "ultimo_avance": "2026-11-30 20:27:27",
+  "fin": "completo",
+  "libro_al_empezar": 15113,
+  "cache_al_empezar": 15113,
+  "consultas_previas_del_paso": 8926,
+  "consultas_permitidas": 6074,
+  "consultas_nuevas": 1432,
+  "eventos_gpu": [],
+  "metadatos": {
+   "fecha": "2026-11-30 19:33:54",
+   "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+   "git_sucio": false,
+   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+   "hardware": {
+    "python": "3.13.16",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "procesador": "x86_64",
+    "colab": true,
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda_torch": "13.0",
+    "gpu_capacidad": "7.5",
+    "gpu_memoria_gb": 15.64,
+    "driver": "580.82.07"
+   }
+  },
+  "asignador": "expandable_segments:True"
+ },
+ {
+  "paso": "subespacio",
+  "inicio": "2026-12-01 19:46:14",
+  "ultimo_avance": "2026-12-01 21:32:33",
+  "fin": "completo",
+  "libro_al_empezar": 16632,
+  "cache_al_empezar": 16632,
+  "consultas_previas_del_paso": 0,
+  "consultas_permitidas": 3200,
+  "consultas_nuevas": 3200,
+  "eventos_gpu": [],
+  "metadatos": {
+   "fecha": "2026-12-01 19:46:14",
+   "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+   "git_sucio": false,
+   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+   "hardware": {
+    "python": "3.13.16",
+    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "procesador": "x86_64",
+    "colab": true,
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "cuda_torch": "13.0",
+    "gpu_capacidad": "7.5",
+    "gpu_memoria_gb": 15.64,
+    "driver": "580.82.07"
+   }
+  },
+  "asignador": "expandable_segments:True"
+ }
+]

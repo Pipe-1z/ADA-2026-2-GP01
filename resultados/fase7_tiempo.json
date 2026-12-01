@@ -1,0 +1,320 @@
+{
+ "descripcion": "Fase 7 (a): tiempo real en la T4 contra n, sin caché, y costo por consulta",
+ "parametros": {
+  "objetivo": "costo por consulta en la T4 (regla 15) y comprobación de que el tiempo real crece linealmente con n",
+  "configuraciones": "4 configuraciones al azar del espacio (temperatura 0,0), semilla 7101",
+  "instancias": "las primeras n de una permutación al azar de las 100 de búsqueda, semilla 7102",
+  "n": [
+   10,
+   25,
+   50,
+   100
+  ],
+  "sin_reutilizar": "cada medición usa un caché vacío propio (carpeta fase7_tiempo/), así que genera todas sus respuestas; no se mezcla con el caché principal",
+  "calentamiento": "una evaluación de 2 instancias antes de medir (se descarta)",
+  "consultas": 742,
+  "tope": 742,
+  "analisis": "ajuste tiempo = a + b·n por mínimos cuadrados (b = segundos por consulta marginal); pendiente log-log; efecto del lote de 16 (el tiempo sube por escalones: ⌈n/16⌉ lotes nominales)"
+ },
+ "semilla": {
+  "configuraciones": 7101,
+  "instancias": 7102
+ },
+ "metadatos": {
+  "fecha": "2026-11-25 02:55:09",
+  "git_hash": "a6fa1c9f042f3d6037c71487f565bbf286d7c5ba",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.13.16",
+   "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+   "procesador": "x86_64",
+   "colab": true,
+   "gpu": "Tesla T4",
+   "torch": "2.14.1+cu130",
+   "cuda_torch": "13.0",
+   "gpu_capacidad": "7.5",
+   "gpu_memoria_gb": 15.64,
+   "driver": "580.82.07"
+  }
+ },
+ "datos": {
+  "mediciones": [
+   {
+    "config_indice": 0,
+    "config": {
+     "rol": 4,
+     "estrategia": 5,
+     "formato": 5,
+     "estilo": 6,
+     "cierre": 7,
+     "temperatura": 0.0
+    },
+    "n": 10,
+    "segundos": 36.71588239100004,
+    "segundos_por_consulta": 3.6715882391000036,
+    "precision": 0.1,
+    "lotes_nominales": 1
+   },
+   {
+    "config_indice": 0,
+    "config": {
+     "rol": 4,
+     "estrategia": 5,
+     "formato": 5,
+     "estilo": 6,
+     "cierre": 7,
+     "temperatura": 0.0
+    },
+    "n": 25,
+    "segundos": 56.90476687900002,
+    "segundos_por_consulta": 2.276190675160001,
+    "precision": 0.04,
+    "lotes_nominales": 2
+   },
+   {
+    "config_indice": 0,
+    "config": {
+     "rol": 4,
+     "estrategia": 5,
+     "formato": 5,
+     "estilo": 6,
+     "cierre": 7,
+     "temperatura": 0.0
+    },
+    "n": 50,
+    "segundos": 81.192872018,
+    "segundos_por_consulta": 1.6238574403600001,
+    "precision": 0.04,
+    "lotes_nominales": 4
+   },
+   {
+    "config_indice": 0,
+    "config": {
+     "rol": 4,
+     "estrategia": 5,
+     "formato": 5,
+     "estilo": 6,
+     "cierre": 7,
+     "temperatura": 0.0
+    },
+    "n": 100,
+    "segundos": 156.08328279300008,
+    "segundos_por_consulta": 1.5608328279300008,
+    "precision": 0.09,
+    "lotes_nominales": 7
+   },
+   {
+    "config_indice": 1,
+    "config": {
+     "rol": 0,
+     "estrategia": 2,
+     "formato": 7,
+     "estilo": 6,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 10,
+    "segundos": 38.02851765000014,
+    "segundos_por_consulta": 3.802851765000014,
+    "precision": 0.0,
+    "lotes_nominales": 1
+   },
+   {
+    "config_indice": 1,
+    "config": {
+     "rol": 0,
+     "estrategia": 2,
+     "formato": 7,
+     "estilo": 6,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 25,
+    "segundos": 58.27547155100001,
+    "segundos_por_consulta": 2.3310188620400005,
+    "precision": 0.04,
+    "lotes_nominales": 2
+   },
+   {
+    "config_indice": 1,
+    "config": {
+     "rol": 0,
+     "estrategia": 2,
+     "formato": 7,
+     "estilo": 6,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 50,
+    "segundos": 80.21726304100002,
+    "segundos_por_consulta": 1.6043452608200004,
+    "precision": 0.04,
+    "lotes_nominales": 4
+   },
+   {
+    "config_indice": 1,
+    "config": {
+     "rol": 0,
+     "estrategia": 2,
+     "formato": 7,
+     "estilo": 6,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 100,
+    "segundos": 156.348001673,
+    "segundos_por_consulta": 1.56348001673,
+    "precision": 0.05,
+    "lotes_nominales": 7
+   },
+   {
+    "config_indice": 2,
+    "config": {
+     "rol": 7,
+     "estrategia": 7,
+     "formato": 0,
+     "estilo": 3,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "n": 10,
+    "segundos": 37.86673206399996,
+    "segundos_por_consulta": 3.786673206399996,
+    "precision": 0.0,
+    "lotes_nominales": 1
+   },
+   {
+    "config_indice": 2,
+    "config": {
+     "rol": 7,
+     "estrategia": 7,
+     "formato": 0,
+     "estilo": 3,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "n": 25,
+    "segundos": 58.09261116499988,
+    "segundos_por_consulta": 2.3237044465999954,
+    "precision": 0.08,
+    "lotes_nominales": 2
+   },
+   {
+    "config_indice": 2,
+    "config": {
+     "rol": 7,
+     "estrategia": 7,
+     "formato": 0,
+     "estilo": 3,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "n": 50,
+    "segundos": 81.91360876199997,
+    "segundos_por_consulta": 1.6382721752399994,
+    "precision": 0.08,
+    "lotes_nominales": 4
+   },
+   {
+    "config_indice": 2,
+    "config": {
+     "rol": 7,
+     "estrategia": 7,
+     "formato": 0,
+     "estilo": 3,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "n": 100,
+    "segundos": 160.13976486900015,
+    "segundos_por_consulta": 1.6013976486900015,
+    "precision": 0.08,
+    "lotes_nominales": 7
+   },
+   {
+    "config_indice": 3,
+    "config": {
+     "rol": 5,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 10,
+    "segundos": 37.61801744799982,
+    "segundos_por_consulta": 3.761801744799982,
+    "precision": 0.0,
+    "lotes_nominales": 1
+   },
+   {
+    "config_indice": 3,
+    "config": {
+     "rol": 5,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 25,
+    "segundos": 58.23802347700007,
+    "segundos_por_consulta": 2.3295209390800027,
+    "precision": 0.0,
+    "lotes_nominales": 2
+   },
+   {
+    "config_indice": 3,
+    "config": {
+     "rol": 5,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 50,
+    "segundos": 82.36500586300008,
+    "segundos_por_consulta": 1.6473001172600015,
+    "precision": 0.02,
+    "lotes_nominales": 4
+   },
+   {
+    "config_indice": 3,
+    "config": {
+     "rol": 5,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 5,
+     "temperatura": 0.0
+    },
+    "n": 100,
+    "segundos": 159.0099231229999,
+    "segundos_por_consulta": 1.590099231229999,
+    "precision": 0.03,
+    "lotes_nominales": 7
+   }
+  ],
+  "n": [
+   10,
+   25,
+   50,
+   100
+  ],
+  "segundos_medios": [
+   37.55728738824999,
+   57.877718267999995,
+   81.42218742100002,
+   157.89524311450003
+  ],
+  "ajuste_a_mas_b_n": {
+   "a": 22.260685875000284,
+   "b": 1.3281605010364796
+  },
+  "segundos_por_consulta_marginal": 1.3281605010364796,
+  "segundos_por_consulta_n100": 1.5789524311450003,
+  "pendiente_loglog": 0.6057259931355428
+ }
+}
