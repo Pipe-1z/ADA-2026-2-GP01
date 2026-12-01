@@ -195,8 +195,9 @@ class OraculoReal(OraculoBase):
             raise RuntimeError(f"el oráculo respondió {r.n} instancias y se pidieron {len(instancias)}")
         # Solo aquí, con la evaluación completa, se anota en el libro: si la generación falla (OOM,
         # corte, interrupción) la excepción sale antes y ni el libro ni los contadores cambian.
-        self._libro[clave] = vistas | set(ids)
-        self._guardar_libro()
+        if nuevas:                             # sin nada nuevo no se reescribe el libro (en Drive es lento)
+            self._libro[clave] = vistas | set(ids)
+            self._guardar_libro()
         self._respaldar_si_toca()
         if self.al_avanzar:
             self.al_avanzar(self)

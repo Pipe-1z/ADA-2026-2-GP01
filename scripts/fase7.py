@@ -11,6 +11,7 @@ apuntando a Google Drive):
     python scripts/fase7.py subespacio  [--confirmar]  # (d) subespacio con óptimo exacto
     python scripts/fase7.py entrega     [--confirmar] [--semana N]   # regla de entrega.json
     python scripts/fase7.py estado                     # qué pasos están hechos
+    python scripts/fase7.py subespacio --solo-cache    # (d) sin GPU: 0 consultas nuevas o falla
     python scripts/fase7.py verificar                  # sin GPU: caché, libro y consultas por paso
 
 Sin ``--confirmar`` cada paso solo muestra cuántas consultas y cuánto tiempo gastaría. Con
@@ -25,6 +26,7 @@ modifica), de modo que las respuestas viejas y las nuevas tienen veredictos de l
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -48,6 +50,7 @@ from oraculo_ada.analisis.ajuste import ajustar_combinacion, pendiente_loglog
 from oraculo_ada.hardware import verificar_hardware
 from oraculo_ada.oraculos.base import OraculoBase
 from oraculo_ada.oraculos.integridad import asegurar_cache, escribir_atomico, leer_cache, revisar_cache
+from oraculo_ada.oraculos.subespacio import OraculoSubespacio, sortear_subespacio
 from oraculo_ada.registro import cargar_resultado, guardar_resultado, metadatos
 
 PLAN = {
@@ -123,6 +126,7 @@ PLAN = {
 
 SEMILLA_CONFIGS_TIEMPO, SEMILLA_PERMUTACION_TIEMPO = 7101, 7102
 SEMILLA_SH, SEMILLA_SUBESPACIO = 7300, 7400
+REPETICIONES_SUBESPACIO = 100                # permutaciones 1 a 100 (plan)
 NS_TIEMPO = [10, 25, 50, 100]
 MARGEN_ENTREGA = 0.03
 CONFIG_ACTUAL = {"rol": 0, "estrategia": 0, "formato": 0, "estilo": 5, "cierre": 1, "temperatura": 0.0}
@@ -403,38 +407,60 @@ def paso_estrategia(args):
     print(("completa" if completo else "truncada en el tope"), "· mejor:", config, p)
 
 
-def paso_subespacio(args):
-    from oraculo_ada.oraculos.subespacio import OraculoSubespacio, sortear_subespacio
+def faltan_en_subespacio(oraculo, opciones):
+    """Consultas del subespacio que el libro no tiene."""
+    sub = OraculoSubespacio(oraculo, opciones, temperatura=0.0)
+    return sum(oraculo.costo_evaluacion(c) for c in sub.espacio())
 
+
+def paso_subespacio(args):
     tope = PLAN["pasos"]["subespacio"]["tope"]
     busqueda, validacion = datos()
     previo = oraculo_solo_cache(busqueda, validacion)            # sin modelo: solo para contar lo ya evaluado
-    opciones_previas = sortear_subespacio(previo, 2, SEMILLA_SUBESPACIO)
-    faltan = sum(previo.n - len(previo.consultas_hechas(c))
-                 for c in OraculoSubespacio(previo, opciones_previas).espacio())
-    print("opciones del subespacio (semilla 7400):", opciones_previas)
+    opciones = sortear_subespacio(previo, 2, SEMILLA_SUBESPACIO)
+    faltan = faltan_en_subespacio(previo, opciones)
+    print("opciones del subespacio (semilla 7400):", opciones)
     mostrar_estimacion("subespacio", faltan)
-    if not args.confirmar:
+    if args.solo_cache and faltan:
+        raise SystemExit(f"--solo-cache: faltan {faltan} consultas del subespacio en el libro; no se generó nada")
+    if not args.confirmar and not args.solo_cache:
         return
-    o, _, _ = oraculo_t4(None)
-    restante, gastadas = limite_restante("subespacio", o, tope)
-    o.limite_consultas_nuevas = restante                       # protección adicional del oráculo
-    opciones = sortear_subespacio(o, 2, SEMILLA_SUBESPACIO)
-    sub = OraculoSubespacio(o, opciones)
-    sesion = Sesion("subespacio", o, gastadas, restante)
-    fb = fuerza_bruta(sub, presupuesto=restante)
-    sesion.terminar(o, "tope" if fb.presupuesto_agotado else "completo")
-    if fb.presupuesto_agotado:
-        guardar_resultado("fase7_subespacio", descripcion="Fase 7 (d): detenido en el tope", parametros={},
-                          semilla=SEMILLA_SUBESPACIO, datos={"completo": False,
-                                                             "configuraciones_evaluadas": fb.configuraciones_evaluadas})
-        print("DETENIDO EN EL TOPE")
-        return
-    verdad = {sub.clave(c): sub.evaluar(c).precision for c in sub.espacio()}       # todo en caché
+    if faltan:                                                   # única parte que usa la GPU
+        o, _, _ = oraculo_t4(None)
+        restante, gastadas = limite_restante("subespacio", o, tope)
+        o.limite_consultas_nuevas = restante                     # protección adicional del oráculo
+        sesion = Sesion("subespacio", o, gastadas, restante)
+        fb = fuerza_bruta(OraculoSubespacio(o, opciones, temperatura=0.0), presupuesto=restante)
+        sesion.terminar(o, "tope (fuerza bruta)" if fb.presupuesto_agotado else "fuerza bruta completa")
+        if fb.presupuesto_agotado:
+            guardar_resultado("fase7_subespacio", descripcion="Fase 7 (d): detenido en el tope", parametros={},
+                              semilla=SEMILLA_SUBESPACIO,
+                              datos={"completo": False, "configuraciones_evaluadas": fb.configuraciones_evaluadas})
+            print("DETENIDO EN EL TOPE")
+            return
+    analizar_subespacio(oraculo_solo_cache(busqueda, validacion), opciones)
+
+
+def analizar_subespacio(o, opciones):
+    """Óptimo exacto y comparación de algoritmos, solo desde el caché (sin modelo ni GPU).
+
+    Si alguna respuesta falta, falla sin escribir resultado: por el libro (tope de 0 consultas
+    nuevas, ``PresupuestoAgotado``) o por el caché (``ConsultaFueraDeCache``: no hay modelo).
+    """
+    cache = rutas.dir_cache() / "cache_oraculo.json"
+    huella = hashlib.sha256(cache.read_bytes()).hexdigest()
+    libro = o.total_registrado()
+    o.limite_consultas_nuevas = 0
+    sub = OraculoSubespacio(o, opciones, temperatura=0.0)
+    fb = fuerza_bruta(sub)
+    assert not fb.presupuesto_agotado and fb.consultas_cobradas == 0
+    verdad = {sub.clave(c): sub.evaluar(c).precision for c in sub.espacio()}
     mejor = max(verdad.values())
     # Comparaciones sobre configuraciones ya evaluadas: el presupuesto de cada algoritmo cuenta
     # sus consultas propias (como si empezara con el caché vacío), no las nuevas para el caché.
-    coord = ascenso_coordenadas(sub, hipotesis=HIPOTESIS_PRIMERA_ENTREGA)
+    reps = REPETICIONES_SUBESPACIO
+    coord = ascenso_coordenadas(sub, hipotesis=HIPOTESIS_PRIMERA_ENTREGA, presupuesto=len(verdad) * sub.n,
+                                modo_presupuesto="propias")
     comparacion = {"coordenadas": {"config": coord.mejor_config, "precision": coord.mejor_precision,
                                    "regret": mejor - coord.mejor_precision,
                                    "consultas_si_fuera_nuevo": coord.configuraciones_distintas() * sub.n}}
@@ -444,25 +470,29 @@ def paso_subespacio(args):
         regrets = [mejor - verdad[sub.clave(successive_halving(sub, candidatos, n0=n0, semilla_instancias=s,
                                                                 evaluar_ganador=False, presupuesto=B_sh,
                                                                 modo_presupuesto="propias").ganador)]
-                   for s in range(1, 101)]
-        comparacion[f"successive_halving_n0_{n0}"] = {"prob_elegir_mejor": sum(r <= 1e-12 for r in regrets) / 100,
+                   for s in range(1, reps + 1)]
+        comparacion[f"successive_halving_n0_{n0}"] = {"prob_elegir_mejor": sum(r <= 1e-12 for r in regrets) / reps,
                                                       "regret_medio": statistics.fmean(regrets),
                                                       "consultas": costo_sh(32, n0, sub.n)["con_reutilizar"]}
     for nombre, funcion in (("uniforme", reparto_uniforme), ("ucb1", reparto_ucb1)):
         for b in (2, 4, 8, 16, 32):
             regrets = [mejor - verdad[sub.clave(funcion(sub, candidatos, 32 * b, semilla_instancias=s,
                                                         modo_presupuesto="propias").elegido)]
-                       for s in range(1, 101)]
-            comparacion[f"{nombre}_B{32 * b}"] = {"prob_elegir_mejor": sum(r <= 1e-12 for r in regrets) / 100,
+                       for s in range(1, reps + 1)]
+            comparacion[f"{nombre}_B{32 * b}"] = {"prob_elegir_mejor": sum(r <= 1e-12 for r in regrets) / reps,
                                                   "regret_medio": statistics.fmean(regrets), "presupuesto": 32 * b}
+    if o.consultas or o.total_registrado() != libro or hashlib.sha256(cache.read_bytes()).hexdigest() != huella:
+        raise RuntimeError("el análisis desde el caché gastó consultas o cambió el caché: no se escribe el resultado")
     guardar_resultado("fase7_subespacio", descripcion="Fase 7 (d): subespacio real con óptimo exacto y comparación "
                       "de algoritmos", parametros=PLAN["pasos"]["subespacio"],
-                      semilla={"subespacio": SEMILLA_SUBESPACIO, "permutaciones": "1 a 100"},
-                      datos={"completo": True, "opciones": opciones, "optimo": mejor, "optimas": fb.optimas,
+                      semilla={"subespacio": SEMILLA_SUBESPACIO, "permutaciones": f"1 a {reps}"},
+                      datos={"completo": True, "opciones": opciones, "temperatura": 0.0, "optimo": mejor, "optimas": fb.optimas,
                              "precision_por_configuracion": {",".join(map(str, k)): v for k, v in verdad.items()},
-                             "comparacion": comparacion, "consultas_fuerza_bruta_nuevas": fb.consultas_cobradas,
-                             "consultas_nuevas_sesiones_previas": gastadas})
-    print(f"óptimo exacto del subespacio: {mejor:.0%}; consultas nuevas: {fb.consultas_cobradas}")
+                             "comparacion": comparacion, "consultas_nuevas_del_analisis": o.consultas,
+                             "cache_sin_cambios_sha256": huella, "consultas_en_libro": libro,
+                             "consultas_generadas_en_todo_el_paso": consultas_del_paso("subespacio", o)[1]})
+    print(f"óptimo exacto del subespacio: {mejor:.0%}; Algoritmo 3: {coord.mejor_precision:.0%}; consultas nuevas del "
+          f"análisis: {o.consultas}; caché sin cambios ({respuestas_en_cache()} respuestas)")
 
 
 def paso_entrega(args):
@@ -532,6 +562,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("paso", choices=list(PASOS))
     ap.add_argument("--confirmar", action="store_true", help="autoriza el gasto de GPU del paso")
+    ap.add_argument("--solo-cache", action="store_true", help="(d) sin modelo: todo del caché o falla")
     ap.add_argument("--cache-original", help="(preparar) caché de la T4 de la primera entrega")
     ap.add_argument("--semana", type=int, help="(entrega) semana para entrega.json")
     PASOS[ap.parse_args().paso](ap.parse_args())
