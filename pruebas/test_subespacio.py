@@ -167,6 +167,23 @@ def test_paso_d_se_repite_desde_el_cache_sin_modelo_y_sin_consultas(paso, modo):
     assert d["comparacion"]["coordenadas"]["config"]["temperatura"] == 0.0
 
 
+def test_exportar_la_tabla_reproduce_las_precisiones_del_paso(paso):
+    paso.correr()
+    antes = paso.cache.read_bytes(), paso.libro.read_bytes()
+    paso.fase7.paso_exportar(None)
+    assert (paso.cache.read_bytes(), paso.libro.read_bytes()) == antes
+    from oraculo_ada.oraculos.tabla import OraculoTabla
+
+    o = OraculoTabla.desde_archivo(paso.resultado.with_name("fase7_tabla_subespacio.json"))
+    d = json.loads(paso.resultado.read_text(encoding="utf-8"))["datos"]
+    assert {",".join(map(str, o.clave(c))): o.evaluar(c).precision for c in o.espacio()} == \
+        pytest.approx(d["precision_por_configuracion"])
+    tabla = ascenso_coordenadas(OraculoTabla.desde_archivo(paso.resultado.with_name("fase7_tabla_subespacio.json")),
+                                hipotesis=HIPOTESIS_PRIMERA_ENTREGA)
+    assert tabla.mejor_config == d["comparacion"]["coordenadas"]["config"]       # mismo camino que con el caché
+    assert tabla.configuraciones_distintas() * o.n == d["comparacion"]["coordenadas"]["consultas_si_fuera_nuevo"]
+
+
 def test_paso_d_falla_si_falta_una_consulta_en_el_libro(paso):
     libro = json.loads(paso.libro.read_text(encoding="utf-8"))
     libro["consultas"][next(iter(libro["consultas"]))].pop()

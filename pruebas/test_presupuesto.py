@@ -13,6 +13,7 @@ from oraculo_ada.algoritmos import (
     dos_ranuras_sh,
     fuerza_bruta,
     muestra_configuraciones,
+    recocido_simulado,
     sh_muestra,
     successive_halving,
 )
@@ -37,6 +38,8 @@ ALGORITMOS = [
                                          movimientos_dobles=DOBLES))),
     ("reinicios", generar_calibrado,
      lambda o, B: _r(reinicios(o, 3, semilla_inicios=4, presupuesto=B))),
+    ("recocido", generar_calibrado,
+     lambda o, B: _r(recocido_simulado(o, semilla_busqueda=6, tau0=0.05, alfa=0.95, max_propuestas=40, presupuesto=B))),
     ("fuerza_bruta", caso_pequeno,
      lambda o, B: _r(fuerza_bruta(o, presupuesto=B))),
     ("backtracking", caso_pequeno,

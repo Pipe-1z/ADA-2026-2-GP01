@@ -12,6 +12,7 @@ apuntando a Google Drive):
     python scripts/fase7.py entrega     [--confirmar] [--semana N]   # regla de entrega.json
     python scripts/fase7.py estado                     # qué pasos están hechos
     python scripts/fase7.py subespacio --solo-cache    # (d) sin GPU: 0 consultas nuevas o falla
+    python scripts/fase7.py exportar                   # sin GPU: tabla de veredictos del subespacio
     python scripts/fase7.py verificar                  # sin GPU: caché, libro y consultas por paso
 
 Sin ``--confirmar`` cada paso solo muestra cuántas consultas y cuánto tiempo gastaría. Con
@@ -495,6 +496,30 @@ def analizar_subespacio(o, opciones):
           f"análisis: {o.consultas}; caché sin cambios ({respuestas_en_cache()} respuestas)")
 
 
+def paso_exportar(_):
+    """Sin GPU: tabla de veredictos (configuración × instancia) del subespacio, para OraculoTabla."""
+    busqueda, validacion = datos()
+    o = oraculo_solo_cache(busqueda, validacion)
+    opciones = sortear_subespacio(o, 2, SEMILLA_SUBESPACIO)
+    faltan = faltan_en_subespacio(o, opciones)
+    if faltan:
+        raise SystemExit(f"exportar: faltan {faltan} consultas del subespacio en el libro; no se generó nada")
+    o.limite_consultas_nuevas = 0
+    sub = OraculoSubespacio(o, opciones, temperatura=0.0)
+    fallos = {",".join(map(str, sub.clave(c))): {str(t["id"]): t["violo"] for t in sub.evaluar(c).trazas}
+              for c in sub.espacio()}
+    precisiones = {k: 1 - len(f) / sub.n for k, f in fallos.items()}
+    medidas = cargar_resultado("fase7_subespacio")["datos"]["precision_por_configuracion"]
+    if o.consultas or any(abs(medidas[k] - v) > 1e-9 for k, v in precisiones.items()) or len(medidas) != len(fallos):
+        raise RuntimeError("la tabla no coincide con fase7_subespacio.json o gastó consultas: no se escribe")
+    guardar_resultado("fase7_tabla_subespacio", descripcion="Fase 7 (d): veredictos por instancia del subespacio real "
+                      "(T4, temperatura 0,0), leídos del caché", parametros={"opciones": "2 por ranura, semilla 7400"},
+                      semilla=SEMILLA_SUBESPACIO,
+                      datos={"opciones": opciones, "temperaturas": [0.0], "ids": [str(x["id"]) for x in busqueda],
+                             "fallos": fallos, "consultas_nuevas": o.consultas})
+    print(f"tabla escrita: {len(fallos)} configuraciones × {sub.n} instancias; consultas nuevas: {o.consultas}")
+
+
 def paso_entrega(args):
     est = cargar_resultado("fase7_estrategia")["datos"]
     o_actual = cargar_resultado("fase7_preparar")["datos"]["precision_configuracion_actual"]
@@ -556,7 +581,7 @@ def paso_estado(_):
 
 PASOS = {"plan": paso_plan, "preparar": paso_preparar, "tiempo": paso_tiempo, "pendiente": paso_pendiente,
          "estrategia": paso_estrategia, "subespacio": paso_subespacio, "entrega": paso_entrega, "estado": paso_estado,
-         "verificar": paso_verificar}
+         "verificar": paso_verificar, "exportar": paso_exportar}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
