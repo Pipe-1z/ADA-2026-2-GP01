@@ -19,6 +19,24 @@ def _nombre_gpu():
     return torch.cuda.get_device_name(0)
 
 
+# Paquetes que pueden cambiar las respuestas (generación) o los veredictos (verificadores). Hasta el 2-dic-2026
+# no se registraban y la versión de transformers de la Fase 7 tuvo que inferirse (docs/notas_informe_final.md, §14).
+PAQUETES_REGISTRADOS = ["transformers", "accelerate", "bitsandbytes", "tokenizers", "huggingface_hub", "nltk",
+                        "spacy", "langdetect", "emoji", "immutabledict"]
+
+
+def versiones_de_paquetes():
+    import importlib.metadata
+
+    versiones = {}
+    for p in PAQUETES_REGISTRADOS:
+        try:
+            versiones[p] = importlib.metadata.version(p)
+        except importlib.metadata.PackageNotFoundError:
+            versiones[p] = None
+    return versiones
+
+
 def info_hardware():
     """Diccionario con el sistema, Python y, si hay GPU NVIDIA, sus datos."""
     info = {
@@ -27,6 +45,7 @@ def info_hardware():
         "procesador": platform.processor() or platform.machine(),
         "colab": "COLAB_RELEASE_TAG" in os.environ or "google.colab" in sys.modules,
         "gpu": None,
+        "paquetes": versiones_de_paquetes(),
     }
     try:
         import torch

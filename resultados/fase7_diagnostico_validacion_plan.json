@@ -1,0 +1,42 @@
+{
+ "descripcion": "Diagnóstico de la diferencia de validación de la configuración entregada: 13/87 en el paso entrega de la Fase 7 (30-nov) frente a 14/87 en notebook_evaluacion.ipynb (2-dic)",
+ "hipotesis": "la versión de transformers: ninguno de los dos notebooks la fijaba (pip install -U). Según las fechas de PyPI, el paso entrega corrió con 5.24.1 y el notebook de evaluación con 5.25.0 o 5.25.1. Las demás dependencias instaladas no publicaron versiones entre el 24-nov y el 2-dic, salvo huggingface_hub 2.5.0 (26-nov), que ya estaba vigente el 30-nov",
+ "corridas": {
+  "transformers-5.24.1": "la versión del paso entrega (y de los pasos tiempo, pendiente y estrategia)",
+  "transformers-5.25.0": "la versión vigente en la sesión 7 (subespacio, 1-dic 19:46 UTC) y quizá en el notebook de evaluación"
+ },
+ "versiones_fijadas_en_las_dos": {
+  "accelerate": "1.16.0",
+  "bitsandbytes": "0.50.2",
+  "nltk": "3.10.4",
+  "spacy": "3.8.20",
+  "emoji": "2.16.0",
+  "langdetect": "1.0.9",
+  "immutabledict": "4.3.1"
+ },
+ "evaluacion": "Oraculo.validar(config, n=None, semilla=1) con lote=16 y presupuesto=32_000_000, como el paso entrega y el notebook de evaluación, en Colab T4",
+ "consultas": "a lo sumo 87 por corrida (caché aparte y vacío al empezar): 174 en total",
+ "cache": "cache_validacion_<etiqueta>.json en la carpeta de cachés de Drive; el caché principal de la T4 solo se lee",
+ "comparacion": "por clave del caché (contiene el modelo, la configuración, la instancia y la semilla): misma respuesta o no, mismo veredicto o no, contra el caché principal (paso entrega). Opcional, sin GPU: el caché del notebook de evaluación del 2-dic, si todavía existe",
+ "criterio": "si con 5.24.1 las 87 respuestas son idénticas a las del paso entrega y con 5.25.x cambian, la causa es la versión de transformers. Si con 5.24.1 también cambian, la causa no es (solo) transformers y se informa al autor antes de decidir nada",
+ "decision_previa": "la validación oficial es la del paso entrega (13/87): se midió con el mismo entorno que todos los números de búsqueda de la Fase 7 y es la que fijaba el plan. El resultado del notebook de evaluación se reporta como comprobación de reproducibilidad, con su causa. Este diagnóstico no cambia entrega.json",
+ "fecha": "2026-12-02 15:16:34",
+ "metadatos": {
+  "fecha": "2026-12-02 15:16:34",
+  "git_hash": "ed1b28612f1f8f9b33b1d032eb7eca555358f065",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ }
+}

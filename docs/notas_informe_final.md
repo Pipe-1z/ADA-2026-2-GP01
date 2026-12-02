@@ -118,3 +118,51 @@ El archivo completo de la retroalimentación todavía no está en `docs/referenc
 ## 13. Correcciones de la primera entrega
 
 - Ver `docs/correcciones_primera_entrega.md` (Fases 8 y 9).
+
+## 14. Validación de la configuración entregada: 13/87 en la Fase 7 frente a 14/87 en el notebook de evaluación (2 de diciembre de 2026)
+
+**Hechos.**
+- **Paso entrega de la Fase 7** (30-nov, Colab T4): 13/87 = 14,9 % (`resultados/fase7_entrega.json`).
+- **`notebook_evaluacion.ipynb`** (2-dic, Colab T4, cancelando la subida de archivos): 14/87 = 16,1 %. Copia con salidas en `notebooks/ejecuciones/notebook_evaluacion_2026-12-02_sin_versiones_fijadas.ipynb`. En su lista de restricciones violadas aparece `paragraphs:paragraphs2` (4).
+- Las dos usan `Oraculo.validar(config, n=None, semilla=1)` con `lote=16`.
+
+**Lo que es igual en los dos entornos (comprobado).**
+- `oraculo.py`, `ayudas.py` y `datos_visibles.json`: el notebook de evaluación los baja del repositorio original del curso y la Fase 7 usa los del fork. Son idénticos byte a byte (SHA-256 con fines de línea LF).
+- open-instruct en a4cd966: la celda 1 del notebook imprime ese commit, y `fase7_entrega.json` registra el mismo.
+- La configuración (`entrega.json`, leído del fork), la semilla, el lote y la GPU (Tesla T4).
+
+**Lo que no estaba fijado.** Los dos notebooks instalaban `transformers`, `accelerate`, `bitsandbytes`, `nltk`, `spacy`, `emoji`, `langdetect` e `immutabledict` con `pip install -U`, es decir, la última versión publicada ese día, y los metadatos no registraban sus versiones. Según las fechas de publicación en PyPI:
+- **transformers** es el único que publicó versiones nuevas entre el 24-nov y el 2-dic:
+  - 5.24.1: 24-nov, 16:11 UTC;
+  - 5.25.0: 1-dic, 18:03 UTC;
+  - 5.25.1: 2-dic, 17:29 UTC.
+- Por eso, todas las sesiones con GPU del 25 al 30 de noviembre corrieron con 5.24.1: preparar, tiempo, pendiente, estrategia y entrega.
+- La sesión 7 (subespacio) empezó el 1-dic a las 19:46 UTC y por eso habría corrido con 5.25.0.
+- El notebook de evaluación del 2-dic corrió con 5.25.0 o 5.25.1.
+- `huggingface_hub` 2.5.0 (26-nov) solo maneja descargas y ya estaba vigente el 30-nov.
+- torch es 2.14.1+cu130 en todas las corridas T4 que lo registran.
+
+**Hipótesis y diagnóstico (plan en `resultados/fase7_diagnostico_validacion_plan.json`, escrito antes de correr).** La causa sería la versión de `transformers`: en fp16, un cambio en la implementación puede cambiar algunas respuestas.
+- `notebooks/diagnostico_validacion.ipynb` regenera las 87 respuestas con transformers 5.24.1 y con 5.25.0. Usa un caché aparte; el caché principal de la T4 solo se lee.
+- `scripts/diagnostico_validacion.py` compara las respuestas instancia por instancia con las del paso entrega, separando dos casos: cambió el texto generado, o el texto es el mismo y solo cambió el veredicto.
+- Costo: 2 × 87 consultas.
+- **Pendiente de correr; hasta entonces la causa es una hipótesis, no un hecho.**
+
+**Decisión (fijada en el plan antes del diagnóstico).** La validación oficial es **13/87 (14,9 %)**, la del paso entrega:
+- se midió con el mismo entorno que todos los números de búsqueda de la Fase 7 (17 % y 13 %);
+- era la que fijaba el plan de la Fase 7.
+
+El 14/87 se reporta como comprobación de reproducibilidad, junto con su causa una vez confirmada. **No se ajusta nada para hacer coincidir los números.** La diferencia es de 1 de 87 instancias y no cambia ninguna conclusión. La validación no decide nada (regla 16), así que `entrega.json` no cambia.
+
+**Corrección para que sea reproducible.** El notebook de evaluación y el lanzador fijan ahora las versiones vigentes el 30-nov (transformers 5.24.1, accelerate 1.16.0, bitsandbytes 0.50.2, nltk 3.10.4, spacy 3.8.20, emoji 2.16.0, langdetect 1.0.9 e immutabledict 4.3.1). El notebook de evaluación imprime y guarda las versiones instaladas, y los metadatos de todo resultado nuevo registran las versiones de estos paquetes (`hardware.versiones_de_paquetes`).
+- **Límite:** la docente corre el notebook en el Colab de ese día. Si Colab cambia de torch o de Python y la versión fijada deja de instalarse, el número puede volver a diferir. El notebook lo deja visible con su aviso de versiones.
+
+**Consecuencia para la sesión 7 (subespacio), si el diagnóstico confirma que 5.24.1 y 5.25.0 generan respuestas distintas.** Las 3.200 respuestas del subespacio se habrían generado con otra versión que las de la estrategia (c).
+- El análisis del subespacio (óptimo, óptimos locales, poda, variantes del nivel b) es internamente consistente, porque todas sus respuestas son de la misma versión.
+- Las comparaciones entre números del subespacio y de (c) mezclan versiones y deben decirlo.
+
+**Paso de temperatura (variante c, 2-dic, 0 consultas nuevas).** Las respuestas con temperatura 0,3 y 0,7 de la ganadora ya estaban en el caché: las generó el último paso del Algoritmo 3 en la estrategia (c), con 5.24.1.
+- Resultado: 17 % (0,0), 13 % (0,3) y 14 % (0,7).
+- McNemar exacto frente a 0,0: p = 0,125 y p = 0,375.
+- No supera el margen de entrega.
+- Copia en `notebooks/ejecuciones/lanzador_fase7_2026-12-02_temperatura.ipynb`; falta traer `resultados/fase7_temperatura.json` desde Drive.
