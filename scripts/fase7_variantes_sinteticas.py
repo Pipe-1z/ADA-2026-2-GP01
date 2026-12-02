@@ -292,10 +292,11 @@ def figuras(d):
     fig, ejes = plt.subplots(1, len(variantes), figsize=(4.2 * len(variantes), 4), facecolor=SUPERFICIE, sharey=True)
     for ax, v in zip(ejes, variantes):
         estilo(ax)
-        for color, m in zip(colores, metodos):
+        for color, m, linea, marca in zip(colores, metodos, ["-", "--", "-", "-", "-"], ["o", "s", "^", "D", "v"]):
             fs = sorted((f for f in tabla if f["variante"] == v and f["metodo"] == m), key=lambda f: f["B"])
-            ax.plot([f["B"] for f in fs], [100 * f["regret_medio"] for f in fs], "-o", color=color, label=m,
-                    markersize=4)
+            ax.plot([f["B"] for f in fs], [100 * f["regret_medio"] for f in fs], linestyle=linea, marker=marca,
+                    color=color, label=m, markersize=5 if m == "algoritmo3" else 4,
+                    linewidth=2.6 if m == "algoritmo3" else 1.4, zorder=1 if m == "algoritmo3" else 2)
         ax.set_xscale("log")
         ax.set_xticks([2000, 5000, 10000])
         ax.set_xticklabels(["2.000", "5.000", "10.000"])
