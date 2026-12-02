@@ -100,6 +100,21 @@ El archivo completo de la retroalimentación todavía no está en `docs/referenc
 - **Espacio extendido con temperatura:** `OraculoTabla(..., temperatura_como_ranura=True)` la trata como una ranura más (hojas: |T|·Π k_p). El subespacio medido solo tiene temperatura 0,0, así que con datos reales hoy |T| = 1.
 - Referencia por verificar antes de citarla: Kirkpatrick, Gelatt y Vecchi (1983), para el recocido simulado.
 
+**Metodología de las variantes (acordada por el autor con el monitor: una variante por algoritmo).** Backtracking + temperatura, reparto/SH + UCB1 y coordenadas + recocido simulado, en tres niveles: (a) oráculo sintético sin GPU, con T(n) deducida, repeticiones y gráficas de teoría frente a práctica (`resultados/fase7_variantes_sinteticas*.json`, `figuras/fase7_*.png`); (b) oráculo de tabla con los datos reales del subespacio, sin GPU, contra el óptimo exacto; (c) un único experimento real pequeño, la configuración ganadora con temperatura 0,3 y 0,7 (`resultados/fase7_temperatura_plan.json`). UCB1 no tiene corridas nuevas en (a): ya está en las Fases 5 y 6.
+
+**Nivel (b): resultados** (`resultados/fase7_variantes.json` y `.md`):
+- La causa del estancamiento del Algoritmo 3 queda confirmada con las trazas: formato = 3 se descartó en (2,3,1,7,2) por "detectable_format +5" (camino completo en `camino_algoritmo3`).
+- Sin poda, el Algoritmo 3 con el orden de la hipótesis no llega al óptimo: termina en el único óptimo local no global del subespacio. La poda permanente no es la única causa posible de estancamiento.
+- Con el mismo B, el recocido mejora al Algoritmo 3, y Successive Halving es el que mejor aprovecha un B intermedio. El azar es un control difícil de superar en un espacio de solo 32 configuraciones: decirlo así y no extrapolar a C.
+- Backtracking: exacto en la tabla con una fracción de las hojas; recordar que su cota usa la tabla completa.
+- Todo esto es **un** subespacio de 32 configuraciones a temperatura 0,0.
+
+**Nivel (a): resultados** (`resultados/fase7_variantes_sinteticas.json` y `.md`, `figuras/fase7_backtracking_temperatura.png`, `figuras/fase7_recocido_costo.png`, `figuras/fase7_recocido_calidad.png`). Hay **dos planes**: el primero (`fase7_variantes_sinteticas_plan.json`) falló antes de producir resultados, porque con k = 2 no caben 3 niveles de temperatura; el segundo (`_plan_2.json`) solo cambia k = 2..6 por k = 3..7. Reportar los dos (regla 16).
+- **Backtracking con la temperatura como sexta ranura:** en el peor caso construido, Q y K coinciden **exactamente** con n·|T|·k^m y con Σ_{d=0}^{m} k^d para todos los tamaños. Las pendientes log-log de Q son las de la teoría (5 en k; 1 en n y en |T|). El tiempo de CPU sigue la misma forma, con desviaciones en los tamaños más pequeños (costo fijo). En el caso típico, el óptimo coincide con la fuerza bruta en las 90 corridas, y la fracción de hojas evaluadas baja al crecer |T|.
+- **Recocido: costo.** Q queda bajo su cota n·min(1 + P, |C|). En n la pendiente es la de la cota. En P la pendiente observada es menor, porque al enfriarse el recocido vuelve a configuraciones ya evaluadas, que el caché no cobra. Explicarlo así: la cota es de peor caso y no se alcanza.
+- **Recocido: calidad.** En el sintético **no** mejora de forma sistemática al Algoritmo 3. En los calibrados (24 y 28 %) los reinicios son los mejores con B grande y el recocido queda cerca del Algoritmo 3 o por detrás; en "sin limpias", con B = 10.000, el recocido es el mejor; en el disyuntivo, todos quedan cerca del óptimo. Empezar al azar le va peor que empezar en la inicial por defecto. Contrastarlo con el nivel (b), donde sí mejoró al Algoritmo 3: el resultado depende del caso y no permite elegir un ganador general.
+- Tiempos de CPU: oráculo sintético en la máquina local; no son tiempos de GPU.
+
 ## 13. Correcciones de la primera entrega
 
 - Ver `docs/correcciones_primera_entrega.md` (Fases 8 y 9).
