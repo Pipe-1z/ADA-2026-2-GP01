@@ -2,7 +2,7 @@
 
 **Análisis y Diseño de Algoritmos · 2026-B**
 **Autor:** Juan Felipe Henao (trabajo individual) · **Subproyecto:** Proyecto Oráculo (Grupo 1)
-**Versión:** primera entrega (solución base), rama `main`
+**Versión:** entrega final en preparación (el README completo se rehace en la Fase 9), rama `main`
 
 > Este repositorio es un fork de [JuManoel/ADA-2026-2-GP01](https://github.com/JuManoel/ADA-2026-2-GP01). Los archivos del curso (`oraculo.py`, `ayudas.py`, `datos_visibles.json`, `proyecto_oraculo.ipynb`) se conservan sin cambios, y el README original está en [`README_curso.md`](README_curso.md).
 
@@ -12,13 +12,14 @@ Búsqueda de una configuración de prompt (un índice por ranura `rol`, `estrate
 
 | | |
 |---|---|
-| Configuración entregada | `{"rol": 0, "estrategia": 0, "formato": 0, "estilo": 5, "cierre": 1, "temperatura": 0.0}` |
-| Precisión en búsqueda (100 instancias) | 14,0 % |
-| Precisión en validación (87 instancias, `oraculo.validar`) | 10,3 % |
-| Método | Ascenso por coordenadas guiado por trazas de fallos |
-| Costo | 60 configuraciones distintas evaluadas (68 evaluaciones, 6.800 consultas, ≈ 3,4 h de GPU T4) |
+| Configuración entregada | `{"rol": 5, "estrategia": 7, "formato": 0, "estilo": 5, "cierre": 1, "temperatura": 0.0}` (semana 11, provisional) |
+| Precisión en búsqueda (100 instancias, verificadores a4cd966) | 17 % (`resultados/fase7_estrategia.json`) |
+| Precisión en validación (87 instancias, `oraculo.validar`) | 14,9 %, 13 de 87 (`resultados/fase7_entrega.json`); se mide después y no decide |
+| Configuración de la primera entrega | `(0, 0, 0, 5, 1)` con temperatura 0,0: 13 % en búsqueda con a4cd966 (14 % con los verificadores de entonces) |
+| Método | Algoritmo 3 (ascenso por coordenadas) seguido de movimientos de dos ranuras filtrados con Successive Halving (Fase 7, paso c), en Colab T4 |
+| Regla de cambio | Solo se cambia si la nueva supera a la anterior por al menos 3 puntos en búsqueda, con los mismos verificadores y las mismas instancias |
 
-Es la **mejor configuración encontrada**, no un óptimo global demostrado: se exploró el 0,18 % de las 32.768 configuraciones.
+Es la **mejor configuración encontrada**, no un óptimo global demostrado. `python pruebas/verificar_entrega.py` comprueba estos datos contra `resultados/`.
 
 ## Contenido del repositorio
 
@@ -34,9 +35,10 @@ ADA-2026-2-GP01/  (fork)
 │   ├── notebook_busqueda.ipynb    proyecto_oraculo.ipynb con el punto 4 implementado (con todas las salidas)
 │   └── notebook_evaluacion.ipynb  carga entrega.json y la evalúa sobre datos de prueba
 ├── resultados/
-│   └── registro_busqueda.csv      las 68 evaluaciones con su precisión y fallos por familia
+│   ├── registro_busqueda.csv      las 68 evaluaciones de la primera entrega
+│   └── fase7_*.json               experimentos en la T4 de la entrega final (incluida la nueva configuración)
 ├── pruebas/
-│   ├── verificar_entrega.py       valida entrega.json contra el registro (sin GPU)
+│   ├── verificar_entrega.py       valida entrega.json contra resultados/ (sin GPU)
 │   └── prueba_sintetica.py        prueba del algoritmo con un oráculo sintético (sin GPU)
 └── docs/
     └── Manual_tecnico.pdf         manual técnico en formato APA (entorno, arquitectura, funcionamiento, uso y límites)
@@ -74,7 +76,7 @@ python pruebas/prueba_sintetica.py
 Salida esperada:
 
 ```
-OK: entrega.json es válido y coincide con la mejor configuración del registro.
+OK: entrega.json es válido, es la mejor configuración de la Fase 7 y supera a la anterior por el margen.
 ...
 Pasadas: 2   Evaluaciones: 64   Cota teórica: 106
 OK: las 3 verificaciones pasaron.
@@ -85,6 +87,6 @@ OK: las 3 verificaciones pasaron.
 - Semilla fija (1) y temperatura 0,0 (generación determinista).
 - Parámetros de la búsqueda en una sola celda del notebook de búsqueda.
 - La prueba sintética usa la semilla 7 y su resultado esperado está arriba.
-- `entrega.json`, el notebook de búsqueda y el notebook de evaluación usan la misma configuración; `pruebas/verificar_entrega.py` lo comprueba.
+- `entrega.json` y el notebook de evaluación (que lo lee del repositorio) usan la misma configuración; `pruebas/verificar_entrega.py` la comprueba contra `resultados/`. El notebook de búsqueda documenta la primera entrega; la configuración final sale de la Fase 7 (`notebooks/lanzador_fase7.ipynb`).
 
 Más detalle en el manual técnico: [`docs/Manual_tecnico.pdf`](docs/Manual_tecnico.pdf).
