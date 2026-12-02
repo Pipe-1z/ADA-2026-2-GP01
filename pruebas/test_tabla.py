@@ -127,3 +127,20 @@ def test_efectos_de_un_modelo_aditivo_no_tienen_interaccion():
     principal, inter = analisis.efectos(acc, 3)
     assert [principal[i] for i in range(3)] == pytest.approx([5, -2, 0])
     assert all(abs(v["interaccion"]) < 1e-9 for v in inter.values())
+
+
+# ---------------------------------------------------------------- nivel (a): sintético
+
+def test_variantes_sinteticas_temperatura_como_ranura(monkeypatch):
+    monkeypatch.syspath_prepend(str(rutas.RAIZ / "scripts"))
+    import fase7_variantes_sinteticas as v
+
+    for k, n, T in ((2, 5, 1), (3, 4, 3), (2, 3, 2)):
+        o = v.peor_caso(3, k, n, T)
+        b = backtracking(o)
+        assert b.hojas_evaluadas == T * k ** 3 and b.consultas_cobradas == n * T * k ** 3
+        assert b.cotas_calculadas == sum(k ** d for d in range(4))
+    base = v.generar_disyuntivo(4, 3, 30, 2, interacciones=3, ranuras=["a", "b", "c", v.T])
+    sub = v.con_temperatura(base, 2)
+    assert backtracking(sub).mejor_precision == pytest.approx(fuerza_bruta(v.con_temperatura(base, 2)).mejor_precision)
+    assert {c[v.T] for c in sub.espacio()} == {0, 1}

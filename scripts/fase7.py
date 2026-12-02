@@ -12,6 +12,7 @@ apuntando a Google Drive):
     python scripts/fase7.py entrega     [--confirmar] [--semana N]   # regla de entrega.json
     python scripts/fase7.py estado                     # qué pasos están hechos
     python scripts/fase7.py subespacio --solo-cache    # (d) sin GPU: 0 consultas nuevas o falla
+    python scripts/fase7.py temperatura [--confirmar]  # ganadora con temperatura 0,3 y 0,7 (≤ 200 consultas)
     python scripts/fase7.py exportar                   # sin GPU: tabla de veredictos del subespacio
     python scripts/fase7.py verificar                  # sin GPU: caché, libro y consultas por paso
 
@@ -128,6 +129,35 @@ PLAN = {
 SEMILLA_CONFIGS_TIEMPO, SEMILLA_PERMUTACION_TIEMPO = 7101, 7102
 SEMILLA_SH, SEMILLA_SUBESPACIO = 7300, 7400
 REPETICIONES_SUBESPACIO = 100                # permutaciones 1 a 100 (plan)
+GANADORA = {"rol": 5, "estrategia": 7, "formato": 0, "estilo": 5, "cierre": 1}
+PLAN_TEMPERATURA = {
+    "descripcion": "Fase 7, experimento real (c) de las variantes: la configuración ganadora con temperatura 0,3 y 0,7",
+    "configuraciones": "(5, 7, 0, 5, 1) con temperatura 0,3 y con 0,7, en ese orden",
+    "instancias": "las 100 de búsqueda, todas a la vez (una evaluación por temperatura)",
+    "semilla": "1: el parámetro semilla de Oraculo.evaluar (interfaz pública), el mismo de toda la búsqueda",
+    "consultas": "a lo sumo 200 nuevas (tope); las que ya estén en el libro no se generan. La estrategia (c) termina "
+                 "con el Algoritmo 3, cuyo último paso prueba las temperaturas, así que pueden estar ya hechas",
+    "muestreo_no_determinista": "con temperatura > 0 la respuesta es una muestra aleatoria. Con la semilla fija la "
+                                "evaluación se puede repetir solo si corre completa y con los mismos lotes: si se corta "
+                                "a la mitad, las respuestas que falten se generan con otro estado del generador. No se "
+                                "repite con otras semillas (costo); el resultado es UNA muestra por temperatura y se "
+                                "reporta así, con la bitácora de la sesión",
+    "comparacion": "pareada con la temperatura 0,0 de la misma configuración (en el caché, 0 consultas): instancias "
+                   "que pasan con una y no con la otra, y prueba exacta de McNemar (binomial sobre los pares "
+                   "discordantes, dos colas)",
+    "que_permite_concluir": "con n = 100, el error estándar de una precisión cercana a 17 % es de unos 3,8 puntos; "
+                            "solo diferencias grandes (del orden de 8 a 10 puntos) se distinguen del azar del muestreo "
+                            "de instancias, y además está el azar de la generación. Permite: (1) completar para la "
+                            "configuración nueva el paso de temperatura del Algoritmo 3; (2) decir si alguna temperatura "
+                            "es claramente peor o mejor en estas 100 instancias. No permite afirmar que una temperatura "
+                            "sea mejor en general ni generalizar al test privado",
+    "entrega": "regla 16: entrega.json cambiaría solo si una temperatura llega a 17 % + 3 puntos = 20 % o más; como sería "
+               "una sola muestra de un proceso aleatorio, en ese caso se informa al autor y no se cambia nada sin su "
+               "confirmación",
+    "validacion": "no se mide en este experimento",
+    "tiempo_estimado": "costo fijo por evaluación más costo por consulta, de resultados/fase7_tiempo.json: "
+                       "T ≈ a + b·n por evaluación",
+}
 NS_TIEMPO = [10, 25, 50, 100]
 MARGEN_ENTREGA = 0.03
 CONFIG_ACTUAL = {"rol": 0, "estrategia": 0, "formato": 0, "estilo": 5, "cierre": 1, "temperatura": 0.0}
@@ -547,6 +577,59 @@ def paso_entrega(args):
     print("entrega_propuesta.json escrito; validación:", f"{val.precision:.1%}")
 
 
+def paso_temperatura(args):
+    """Experimento real pequeño: la ganadora con temperatura 0,3 y 0,7 (plan en resultados/fase7_temperatura_plan.json)."""
+    ruta_plan = rutas.RAIZ / "resultados" / "fase7_temperatura_plan.json"
+    if args.plan:
+        from oraculo_ada.experimentos.plan import escribir_plan
+
+        print("plan escrito en", escribir_plan("fase7_temperatura_plan", PLAN_TEMPERATURA))
+        return
+    guardado = json.loads(ruta_plan.read_text(encoding="utf-8"))
+    if {k: guardado.get(k) for k in PLAN_TEMPERATURA} != PLAN_TEMPERATURA:
+        raise SystemExit("el plan del repositorio no coincide con el del código (regla 16)")
+    huella = hashlib.sha256(ruta_plan.read_bytes()).hexdigest()
+    busqueda, validacion = datos()
+    previo = oraculo_solo_cache(busqueda, validacion)
+    configs = {t: previo.config([GANADORA[r] for r in previo.ranuras], temperatura=t) for t in (0.0, 0.3, 0.7)}
+    faltan = {t: previo.costo_evaluacion(c) for t, c in configs.items()}
+    if faltan[0.0]:
+        raise SystemExit("la ganadora con temperatura 0,0 no está completa en el libro")
+    ajuste = cargar_resultado("fase7_tiempo")["datos"]["ajuste_a_mas_b_n"]
+    segundos = sum(ajuste["a"] + ajuste["b"] * f for t, f in faltan.items() if f)
+    print(f"[temperatura] consultas nuevas: 0,3 → {faltan[0.3]}, 0,7 → {faltan[0.7]} (tope 200) · tiempo de GPU "
+          f"estimado: {segundos / 60:.1f} min (T ≈ {ajuste['a']:.1f} s + {ajuste['b']:.3f} s·n por evaluación, "
+          "más la carga del modelo)")
+    if not args.confirmar:
+        return
+    if any(faltan.values()):
+        o, _, _ = oraculo_t4(None)
+        o.limite_consultas_nuevas = 200
+        sesion = Sesion("temperatura", o, 0, 200)
+        for t in (0.3, 0.7):
+            o.evaluar(configs[t])
+        sesion.terminar(o, "completo")
+    o = oraculo_solo_cache(busqueda, validacion)
+    o.limite_consultas_nuevas = 0
+    pasa = {}
+    for t, c in configs.items():
+        r = o.evaluar(c)
+        pasa[t] = {x["id"] for x in busqueda} - {x["id"] for x in r.trazas}
+    resultado = {"precision": {str(t): len(p) / len(busqueda) for t, p in pasa.items()}, "consultas_nuevas_analisis": o.consultas,
+                 "generadas": {str(t): f for t, f in faltan.items()}, "plan_sha256": huella, "comparacion_con_0": {}}
+    for t in (0.3, 0.7):
+        solo_t, solo_0 = len(pasa[t] - pasa[0.0]), len(pasa[0.0] - pasa[t])
+        d = solo_t + solo_0
+        cola = sum(math.comb(d, i) for i in range(min(solo_t, solo_0) + 1)) / 2 ** d if d else 1.0
+        resultado["comparacion_con_0"][str(t)] = {"pasan_solo_con_t": solo_t, "pasan_solo_con_0": solo_0,
+                                                  "p_mcnemar_exacta": min(1.0, 2 * cola)}
+    mejor = max((0.3, 0.7), key=lambda t: len(pasa[t]))
+    resultado["supera_margen_de_entrega"] = len(pasa[mejor]) / len(busqueda) >= resultado["precision"]["0.0"] + MARGEN_ENTREGA - 1e-12
+    guardar_resultado("fase7_temperatura", descripcion=PLAN_TEMPERATURA["descripcion"], parametros=PLAN_TEMPERATURA,
+                      semilla=1, datos=resultado)
+    print(json.dumps(resultado, indent=1))
+
+
 def paso_verificar(_):
     """Sin GPU: integridad del caché, coherencia con el libro y consultas gastadas por paso."""
     busqueda, validacion = datos()
@@ -581,12 +664,14 @@ def paso_estado(_):
 
 PASOS = {"plan": paso_plan, "preparar": paso_preparar, "tiempo": paso_tiempo, "pendiente": paso_pendiente,
          "estrategia": paso_estrategia, "subespacio": paso_subespacio, "entrega": paso_entrega, "estado": paso_estado,
-         "verificar": paso_verificar, "exportar": paso_exportar}
+         "verificar": paso_verificar, "exportar": paso_exportar,
+         "temperatura": paso_temperatura}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("paso", choices=list(PASOS))
     ap.add_argument("--confirmar", action="store_true", help="autoriza el gasto de GPU del paso")
+    ap.add_argument("--plan", action="store_true", help="(temperatura) escribe el plan del experimento")
     ap.add_argument("--solo-cache", action="store_true", help="(d) sin modelo: todo del caché o falla")
     ap.add_argument("--cache-original", help="(preparar) caché de la T4 de la primera entrega")
     ap.add_argument("--semana", type=int, help="(entrega) semana para entrega.json")

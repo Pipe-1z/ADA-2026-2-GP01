@@ -1,0 +1,32 @@
+{
+ "descripcion": "Fase 7, experimento real (c) de las variantes: la configuración ganadora con temperatura 0,3 y 0,7",
+ "configuraciones": "(5, 7, 0, 5, 1) con temperatura 0,3 y con 0,7, en ese orden",
+ "instancias": "las 100 de búsqueda, todas a la vez (una evaluación por temperatura)",
+ "semilla": "1: el parámetro semilla de Oraculo.evaluar (interfaz pública), el mismo de toda la búsqueda",
+ "consultas": "a lo sumo 200 nuevas (tope); las que ya estén en el libro no se generan. La estrategia (c) termina con el Algoritmo 3, cuyo último paso prueba las temperaturas, así que pueden estar ya hechas",
+ "muestreo_no_determinista": "con temperatura > 0 la respuesta es una muestra aleatoria. Con la semilla fija la evaluación se puede repetir solo si corre completa y con los mismos lotes: si se corta a la mitad, las respuestas que falten se generan con otro estado del generador. No se repite con otras semillas (costo); el resultado es UNA muestra por temperatura y se reporta así, con la bitácora de la sesión",
+ "comparacion": "pareada con la temperatura 0,0 de la misma configuración (en el caché, 0 consultas): instancias que pasan con una y no con la otra, y prueba exacta de McNemar (binomial sobre los pares discordantes, dos colas)",
+ "que_permite_concluir": "con n = 100, el error estándar de una precisión cercana a 17 % es de unos 3,8 puntos; solo diferencias grandes (del orden de 8 a 10 puntos) se distinguen del azar del muestreo de instancias, y además está el azar de la generación. Permite: (1) completar para la configuración nueva el paso de temperatura del Algoritmo 3; (2) decir si alguna temperatura es claramente peor o mejor en estas 100 instancias. No permite afirmar que una temperatura sea mejor en general ni generalizar al test privado",
+ "entrega": "regla 16: entrega.json cambiaría solo si una temperatura llega a 17 % + 3 puntos = 20 % o más; como sería una sola muestra de un proceso aleatorio, en ese caso se informa al autor y no se cambia nada sin su confirmación",
+ "validacion": "no se mide en este experimento",
+ "tiempo_estimado": "costo fijo por evaluación más costo por consulta, de resultados/fase7_tiempo.json: T ≈ a + b·n por evaluación",
+ "fecha": "2026-12-01 21:55:25",
+ "metadatos": {
+  "fecha": "2026-12-01 21:55:25",
+  "git_hash": "f1bcbea49e52150a75949a85042c1cb08440e589",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ }
+}

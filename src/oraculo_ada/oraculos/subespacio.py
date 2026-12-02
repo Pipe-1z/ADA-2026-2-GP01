@@ -32,6 +32,10 @@ class OraculoSubespacio(OraculoBase):
                 raise ValueError(f"opciones fuera del espacio en la ranura {r}")
         super().__init__(base.ranuras, opciones, base.instancias, (temperatura,))
         self.base = base
+        if hasattr(base, "cota_superior"):
+            # Una cota admisible sobre el espacio del oráculo base lo es también en el subespacio,
+            # que es un subconjunto: el máximo sobre menos configuraciones no puede ser mayor.
+            self.cota_superior = base.cota_superior
 
     def validar_config(self, config):
         try:

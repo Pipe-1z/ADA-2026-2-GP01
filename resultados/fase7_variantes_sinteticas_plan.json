@@ -1,0 +1,135 @@
+{
+ "descripcion": "Variantes en el oráculo sintético (nivel a): backtracking con la temperatura como sexta ranura y recocido simulado frente al Algoritmo 3; plan escrito antes de correr",
+ "temperatura_como_ranura": {
+  "modelo": "la temperatura es una ranura más con |T| niveles: C' = C × T, |C'| = |T|·Π k_p. Se genera un sintético con m + 1 ranuras de k opciones y la última (nivel_temperatura) se restringe a sus |T| primeras opciones; la cota del sintético sobre el espacio completo es admisible en el restringido (es una cota sobre un conjunto mayor)",
+  "teoria": "peor caso: hojas = |T|·k^m, Q = n·|T|·k^m, cotas K = Σ_{d=0}^{m} k^d (nodos internos del árbol de m + 1 niveles, sin la última capa); con |T| = 3 y k = 8, m = 5: |C'| = 98.304",
+  "peor_caso": {
+   "generador": "generar_peor_caso_backtracking(m + 1, k, n) restringido a |T| niveles",
+   "m": 5,
+   "dimensiones": {
+    "k": {
+     "valores": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "n": 20,
+     "T": 3
+    },
+    "n": {
+     "valores": [
+      10,
+      20,
+      40,
+      80,
+      160
+     ],
+     "k": 3,
+     "T": 3
+    },
+    "T": {
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "k": 6,
+     "n": 20
+    }
+   },
+   "repeticiones_cpu": 3
+  },
+  "tipico": {
+   "generador": "generar_disyuntivo(6, 4, 50, s, interacciones=10), última ranura restringida",
+   "T": [
+    1,
+    2,
+    3
+   ],
+   "semillas": "1 a 30",
+   "comparacion": "óptimo del backtracking = óptimo de la fuerza bruta en el mismo espacio; fracción de hojas y de consultas frente al peor caso"
+  }
+ },
+ "recocido": {
+  "parametros": {
+   "tau0": 0.05,
+   "alfa": 0.95,
+   "max_propuestas": 500,
+   "vecindario": "una ranura al azar"
+  },
+  "por_que": "los mismos del nivel (b) (resultados/fase7_variantes_plan.json), sin ajuste",
+  "calidad": {
+   "variantes": [
+    "calibrado_24",
+    "calibrado_28",
+    "disyuntivo",
+    "sin_limpias"
+   ],
+   "presupuestos_B": [
+    2000,
+    5000,
+    10000
+   ],
+   "semillas_por_caso": "1 a 5 (recocido y reinicios); el Algoritmo 3 es determinista",
+   "metodos": [
+    "algoritmo3",
+    "algoritmo3_sin_poda",
+    "reinicios (hasta 50 inicios)",
+    "recocido",
+    "recocido_inicio_azar"
+   ],
+   "metricas": "regret medio (Acc* − Acc del elegido, Acc* por fuerza bruta), probabilidad de elegir una óptima, consultas medias"
+  },
+  "costo": {
+   "teoria": "Q ≤ n·min(1 + P, |C|) consultas nuevas (P propuestas; cada configuración se cobra una vez por el caché); tiempo de CPU ≈ a·(evaluaciones) + b·Q",
+   "dimension_P": {
+    "valores": [
+     25,
+     50,
+     100,
+     200,
+     400
+    ],
+    "caso": "calibrado_24, caso 1",
+    "n": 100
+   },
+   "dimension_n": {
+    "valores": [
+     25,
+     50,
+     100,
+     200,
+     400
+    ],
+    "P": 100,
+    "caso": "generar_conjuntivo(5, 8, n, 1, familias=14, limpias_por_ranura=0, interacciones=10)"
+   },
+   "semillas": "1 a 10"
+  }
+ },
+ "ucb1": "sin corridas nuevas: Fase 5 (resultados/fase5_reparto.json, figuras/fase5_reparto_*.png) y Fase 6 (resultados/fase6_validacion.json, figuras/fase6_ucb1.png)",
+ "fecha": "2026-12-01 21:55:22",
+ "metadatos": {
+  "fecha": "2026-12-01 21:55:22",
+  "git_hash": "f1bcbea49e52150a75949a85042c1cb08440e589",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ }
+}
