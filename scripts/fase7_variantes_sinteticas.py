@@ -27,7 +27,7 @@ from oraculo_ada.oraculos import generar_conjuntivo, generar_disyuntivo, generar
 from oraculo_ada.oraculos.subespacio import OraculoSubespacio
 from oraculo_ada.registro import cargar_resultado, guardar_resultado
 
-NOMBRE_PLAN = "fase7_variantes_sinteticas_plan"
+NOMBRE_PLAN = "fase7_variantes_sinteticas_plan_2"
 T = "nivel_temperatura"
 PLAN = {
     "descripcion": "Variantes en el oráculo sintético (nivel a): backtracking con la temperatura como sexta ranura "
@@ -40,7 +40,7 @@ PLAN = {
         "teoria": "peor caso: hojas = |T|·k^m, Q = n·|T|·k^m, cotas K = Σ_{d=0}^{m} k^d (nodos internos del árbol "
                   "de m + 1 niveles, sin la última capa); con |T| = 3 y k = 8, m = 5: |C'| = 98.304",
         "peor_caso": {"generador": "generar_peor_caso_backtracking(m + 1, k, n) restringido a |T| niveles",
-                      "m": 5, "dimensiones": {"k": {"valores": [2, 3, 4, 5, 6], "n": 20, "T": 3},
+                      "m": 5, "dimensiones": {"k": {"valores": [3, 4, 5, 6, 7], "n": 20, "T": 3},
                                               "n": {"valores": [10, 20, 40, 80, 160], "k": 3, "T": 3},
                                               "T": {"valores": [1, 2, 3, 4, 5, 6], "k": 6, "n": 20}},
                       "repeticiones_cpu": 3},
@@ -66,6 +66,10 @@ PLAN = {
                                           "interacciones=10)"},
                   "semillas": "1 a 10"},
     },
+    "reemplaza_a": "resultados/fase7_variantes_sinteticas_plan.json (commit 9ab2742). Único cambio: en el peor caso "
+                   "con la temperatura como ranura, k = 2 a 6 pasa a k = 3 a 7, porque con k = 2 la ranura de "
+                   "temperatura (que tiene k opciones en el generador) no admite |T| = 3 niveles. El plan anterior "
+                   "falló en ese punto antes de producir ningún resultado",
     "ucb1": "sin corridas nuevas: Fase 5 (resultados/fase5_reparto.json, figuras/fase5_reparto_*.png) y Fase 6 "
             "(resultados/fase6_validacion.json, figuras/fase6_ucb1.png)",
 }
@@ -73,6 +77,8 @@ PLAN = {
 
 def con_temperatura(base, T):
     """Restringe la última ranura (nivel de temperatura) a sus T primeras opciones."""
+    if T > len(base.opciones[base.ranuras[-1]]):
+        raise ValueError(f"|T| = {T} supera las {len(base.opciones[base.ranuras[-1]])} opciones de la ranura de temperatura")
     return OraculoSubespacio(base, {r: (range(T) if r == base.ranuras[-1] else base.opciones[r]) for r in base.ranuras})
 
 

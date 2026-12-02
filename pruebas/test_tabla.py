@@ -144,3 +144,15 @@ def test_variantes_sinteticas_temperatura_como_ranura(monkeypatch):
     sub = v.con_temperatura(base, 2)
     assert backtracking(sub).mejor_precision == pytest.approx(fuerza_bruta(v.con_temperatura(base, 2)).mejor_precision)
     assert {c[v.T] for c in sub.espacio()} == {0, 1}
+
+
+def test_temperatura_con_mas_niveles_que_opciones_se_rechaza(monkeypatch):
+    monkeypatch.syspath_prepend(str(rutas.RAIZ / "scripts"))
+    import fase7_variantes_sinteticas as v
+
+    with pytest.raises(ValueError, match="supera"):
+        v.peor_caso(3, 2, 5, 3)
+    for dim, d in v.PLAN["temperatura_como_ranura"]["peor_caso"]["dimensiones"].items():
+        for valor in d["valores"]:
+            k, T = d.get("k", valor if dim == "k" else None), d.get("T", valor if dim == "T" else None)
+            assert T <= k, (dim, valor)
