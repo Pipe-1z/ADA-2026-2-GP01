@@ -1,15 +1,15 @@
 {
- "descripcion": "Fase 7 (c), sesiones 1 y 2: salidas guardadas de los notebooks y reporte del autor",
+ "descripcion": "Fase 7: sesiones con GPU (numeración de la bitácora), ejecuciones sin GPU y reporte del autor",
  "parametros": {},
  "semilla": null,
  "metadatos": {
-  "fecha": "2026-11-28 15:41:51",
-  "git_hash": "4a101b1c9d7f5361c71075594e9fc2f294cc383d",
-  "git_sucio": false,
+  "fecha": "2026-12-01 21:54:37",
+  "git_hash": "39b76920a492470ef0c5e6f94eebe2257ad4b3b2",
+  "git_sucio": true,
   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
   "hardware": {
    "python": "3.12.10",
-   "sistema": "Windows-11-10.0.26200-SP0",
+   "sistema": "Windows-11-10.0.26300-SP0",
    "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
    "colab": false,
    "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
@@ -77,13 +77,89 @@
     "respuestas_vacias_o_menos_de_5_caracteres": 0,
     "respuestas_con_texto_de_error": 0
    },
-   "importacion": "ModuleNotFoundError 'ayudas' en real.py; resuelto en la sesión con %env PYTHONPATH y corregido después en el código"
+   "importacion": "ModuleNotFoundError 'ayudas' en real.py; resuelto en la sesión con %env PYTHONPATH y corregido después en el código",
+   "copias_faltantes": "el autor no tiene copias de los notebooks de las ejecuciones del 29 y del 30 de noviembre (reporte del 1 de diciembre de 2026); quedan respaldadas por la bitácora de Drive y por Verificar"
   },
   "inferido": {
    "consultas_antes_de_c": 6187,
    "consultas_de_c_segun_el_cache": 7228,
    "quedan_del_tope": 7772,
-   "nota": "inferido del tamaño del caché (6.087 de preparar + 100 del paso b); el valor definitivo según el libro lo da 'fase7.py verificar' en Drive. Los 6.411 con que cargó la ejecución guardada de la sesión 1 ya incluían consultas de (c) de una ejecución anterior interrumpida"
+   "nota": "inferido del tamaño del caché al final de la sesión 2 (6.087 de preparar + 100 del paso b). Los 6.411 con que cargó la ejecución guardada de la sesión 1 ya incluían consultas de (c) de una ejecución anterior interrumpida"
+  },
+  "numeracion": {
+   "criterio": "una sesión = una ejecución con GPU; 1 y 2 por las copias de los notebooks, desde la 3 por la bitácora de Drive (una entrada por ejecución de un paso con GPU)",
+   "sesiones_con_bitacora": [
+    {
+     "sesion": 3,
+     "paso": "estrategia",
+     "inicio_colombia": "2026-11-29 00:57",
+     "ultimo_avance_colombia": "2026-11-29 02:51",
+     "fin_registrado": null,
+     "libro_al_empezar": 13415,
+     "libro_al_empezar_la_siguiente": 14163,
+     "consultas_nuevas_segun_libro": 748,
+     "evidencia": "notebooks/ejecuciones/lanzador_fase7_sesion3.ipynb"
+    },
+    {
+     "sesion": 4,
+     "paso": "estrategia",
+     "inicio_colombia": "2026-11-29 16:09",
+     "ultimo_avance_colombia": "2026-11-29 16:17",
+     "fin_registrado": null,
+     "libro_al_empezar": 14163,
+     "libro_al_empezar_la_siguiente": 14215,
+     "consultas_nuevas_segun_libro": 52,
+     "evidencia": "bitácora de Drive (resultados/fase7_sesiones.json) y Verificar; sin copia del notebook"
+    },
+    {
+     "sesion": 5,
+     "paso": "estrategia",
+     "inicio_colombia": "2026-11-29 22:50",
+     "ultimo_avance_colombia": "2026-11-30 00:24",
+     "fin_registrado": null,
+     "libro_al_empezar": 14215,
+     "libro_al_empezar_la_siguiente": 15113,
+     "consultas_nuevas_segun_libro": 898,
+     "evidencia": "bitácora de Drive (resultados/fase7_sesiones.json) y Verificar; sin copia del notebook"
+    },
+    {
+     "sesion": 6,
+     "paso": "estrategia",
+     "inicio_colombia": "2026-11-30 14:33",
+     "ultimo_avance_colombia": "2026-11-30 15:27",
+     "fin_registrado": "completo",
+     "libro_al_empezar": 15113,
+     "libro_al_empezar_la_siguiente": 16632,
+     "consultas_nuevas_segun_libro": 1519,
+     "evidencia": "bitácora de Drive (resultados/fase7_sesiones.json) y Verificar; sin copia del notebook"
+    },
+    {
+     "sesion": 7,
+     "paso": "subespacio",
+     "inicio_colombia": "2026-12-01 14:46",
+     "ultimo_avance_colombia": "2026-12-01 16:32",
+     "fin_registrado": "completo",
+     "libro_al_empezar": 16632,
+     "libro_al_empezar_la_siguiente": 19832,
+     "consultas_nuevas_segun_libro": 3200,
+     "evidencia": "notebooks/ejecuciones/lanzador_fase7_2026-12-01_subespacio.ipynb"
+    }
+   ],
+   "nota_sesion_6": "el paso de entrega (validación, 87 consultas) corrió en la sesión 6 sin entrada propia en la bitácora (ese paso no la escribe); lo respaldan resultados/fase7_entrega.json y el libro",
+   "ejecuciones_sin_gpu": [
+    {
+     "fecha_colombia": "2026-12-01",
+     "que": "(d) solo desde el caché (subespacio --solo-cache)",
+     "notebook": "lanzador_fase7_2026-12-01_subespacio_cpu.ipynb",
+     "resultado": "resultados/fase7_subespacio.json"
+    },
+    {
+     "fecha_colombia": "2026-12-01",
+     "que": "Verificar y exportar la tabla del subespacio",
+     "notebook": "lanzador_fase7_2026-12-01_exportar_cpu.ipynb",
+     "resultado": "resultados/fase7_verificacion.json, resultados/fase7_tabla_subespacio.json"
+    }
+   ]
   }
  }
 }

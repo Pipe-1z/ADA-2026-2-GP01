@@ -1,0 +1,35 @@
+| Método | B | Consultas medias | Precisión media | Regret medio | Prob. de elegir una óptima |
+|---|---|---|---|---|---|
+| algoritmo3 | 700 | 700 | 9.00% | 5.00% | 0% |
+| algoritmo3 | 1600 | 700 | 9.00% | 5.00% | 0% |
+| algoritmo3 | 3200 | 700 | 9.00% | 5.00% | 0% |
+| algoritmo3_sin_poda | 700 | 700 | 9.00% | 5.00% | 0% |
+| algoritmo3_sin_poda | 1600 | 1300 | 12.00% | 2.00% | 0% |
+| algoritmo3_sin_poda | 3200 | 1300 | 12.00% | 2.00% | 0% |
+| algoritmo3_poda_instancias | 700 | 700 | 9.00% | 5.00% | 0% |
+| algoritmo3_poda_instancias | 1600 | 1100 | 12.00% | 2.00% | 0% |
+| algoritmo3_poda_instancias | 3200 | 1100 | 12.00% | 2.00% | 0% |
+| reinicios | 700 | 700 | 9.00% | 5.00% | 0% |
+| reinicios | 1600 | 1600 | 13.58% | 0.42% | 78% |
+| reinicios | 3200 | 3184 | 14.00% | 0.00% | 100% |
+| reinicios_sin_poda | 700 | 700 | 9.00% | 5.00% | 0% |
+| reinicios_sin_poda | 1600 | 1600 | 12.90% | 1.10% | 45% |
+| reinicios_sin_poda | 3200 | 3181 | 14.00% | 0.00% | 100% |
+| recocido | 700 | 700 | 10.81% | 3.19% | 24% |
+| recocido | 1600 | 1584 | 13.78% | 0.23% | 86% |
+| recocido | 3200 | 1990 | 13.95% | 0.06% | 97% |
+| recocido_inicio_azar | 700 | 700 | 11.99% | 2.01% | 44% |
+| recocido_inicio_azar | 1600 | 1559 | 13.79% | 0.21% | 88% |
+| recocido_inicio_azar | 3200 | 1886 | 13.96% | 0.05% | 98% |
+| azar | 700 | 700 | 12.52% | 1.48% | 37% |
+| azar | 1600 | 1600 | 13.63% | 0.37% | 77% |
+| azar | 3200 | 3200 | 14.00% | 0.00% | 100% |
+| uniforme | 700 | 672 | 11.91% | 2.10% | 25% |
+| uniforme | 1600 | 1600 | 12.81% | 1.19% | 40% |
+| uniforme | 3200 | 3200 | 14.00% | 0.00% | 100% |
+| successive_halving | 700 | 648 | 12.90% | 1.10% | 46% |
+| successive_halving | 1600 | 1600 | 13.97% | 0.03% | 98% |
+| successive_halving | 3200 | 3200 | 14.00% | 0.00% | 100% |
+| ucb1 | 700 | 700 | 12.45% | 1.56% | 34% |
+| ucb1 | 1600 | 1600 | 13.15% | 0.85% | 56% |
+| ucb1 | 3200 | 3200 | 14.00% | 0.00% | 100% |

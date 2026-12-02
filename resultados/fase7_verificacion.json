@@ -3,21 +3,18 @@
  "parametros": {},
  "semilla": null,
  "metadatos": {
-  "fecha": "2026-12-01 21:36:20",
-  "git_hash": "6bd01b4c88821474906742fa4ba355b997496c89",
+  "fecha": "2026-12-02 02:34:09",
+  "git_hash": "39b76920a492470ef0c5e6f94eebe2257ad4b3b2",
   "git_sucio": false,
   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
   "hardware": {
-   "python": "3.13.16",
+   "python": "3.13.18",
    "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
    "procesador": "x86_64",
    "colab": true,
-   "gpu": "Tesla T4",
-   "torch": "2.14.1+cu130",
-   "cuda_torch": "13.0",
-   "gpu_capacidad": "7.5",
-   "gpu_memoria_gb": 15.64,
-   "driver": "580.82.07"
+   "gpu": null,
+   "torch": "2.14.1+cpu",
+   "cuda_torch": null
   }
  },
  "datos": {
