@@ -57,7 +57,8 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
     4. Mezcla la Parte 1 con la Parte 2: el «presupuesto B» de consultas no es la cardinalidad k de Cobertura Máxima.
     5. No da la versión de decisión ni el umbral, ni prueba la pertenencia a NP.
   - **Por qué 3-SAT:**
-    - lo fija la guía de la primera entrega para ADAG1;
+    - lo fija la guía de la primera entrega para ADAG1. Cita exacta: `docs/referencia/Guia_Primera_Entrega_ADAG_2026B_Actualizada_Grupo1.pdf`, página 1, sección «4. En el mismo informe: demostración de NP-dureza», tabla con las columnas «Grupo | Qué componente justificar | Reducción indicada en el enunciado». La fila de ADAG1 dice: «Configuración óptima con oráculo exacto (parte 1).» | «Desde 3-SAT. La parte de consultas ruidosas se analiza por complejidad de muestreo.»
+    - **Inconsistencia que se reporta:** la columna dice «indicada en el enunciado», pero el enunciado (`docs/referencia/Proyecto_ADAG1.docx`, §4.4) no menciona 3-SAT. Pide la reducción «desde Cobertura Máxima (Maximum Coverage)». El informe sigue la guía, que fija la reducción por grupo, y explica la diferencia en este apartado;
     - se mapea directamente al modelo disyuntivo con k = 2, y la prueba de las dos direcciones es corta;
     - da la cota de inaproximabilidad 7/8 (Håstad, 2001).
   - **Comparación:** Cobertura Máxima, bien construida, daría la cota 1 − 1/e (Feige, 1998), también válida. Se menciona como alternativa correcta una vez reparada.
@@ -181,11 +182,11 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - Håstad, J. (2001). Some optimal inapproximability results. *Journal of the ACM, 48*(4), 798–859. https://doi.org/10.1145/502090.502098
 - Karnin, Z., Koren, T., & Somekh, O. (2013). Almost optimal exploration in multi-armed bandits. *Proceedings of the 30th International Conference on Machine Learning*, PMLR 28(3), 1238–1246. https://proceedings.mlr.press/v28/karnin13.html
 - Jamieson, K., & Talwalkar, A. (2016). Non-stochastic best arm identification and hyperparameter optimization. *Proceedings of the 19th International Conference on Artificial Intelligence and Statistics*, PMLR 51, 240–248. https://proceedings.mlr.press/v51/jamieson16.html
-- Feige, U. (1998). A threshold of ln n for approximating set cover. *Journal of the ACM, 45*(4), 634–652. Pendiente: confirmar el DOI en la página de la ACM antes de incluirlo.
+- Feige, U. (1998). A threshold of ln *n* for approximating set cover. *Journal of the ACM, 45*(4), 634–652. https://doi.org/10.1145/285055.285059
 
 **Notas:**
 - Successive Halving se atribuye a Karnin et al. (2013), que lo proponen para identificar el mejor brazo con presupuesto fijo; Jamieson y Talwalkar (2016) lo aplican a la optimización de hiperparámetros, que es el uso de este proyecto. Se citan los dos.
-- La revista no confirma el número de Auer et al. (2002): las fuentes dan «2–3» o «3». Revisarlo en Springer antes de la versión final.
+- DOI de Auer et al. (2002) y de Feige (1998) resueltos el 3-dic-2026 en doi.org (metadatos de Crossref): Auer, número 2–3, pp. 235–256, mayo de 2002; Feige, 45(4), pp. 634–652, julio de 1998. Coinciden con las entradas.
 
 ## Apéndices ☐
 - **A.** Repositorio y reproducibilidad: archivos, notebooks con salidas (regla 18) y pasos.
