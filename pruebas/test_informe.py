@@ -45,3 +45,41 @@ def test_datos_del_capitulo_2_coinciden_con_el_catalogo_del_curso():
     assert (c["m"], c["k_p"], c["espacio"], c["espacio_con_temperatura"]) == (5, [8] * 5, 32768, 98304)
     assert (d["busqueda"]["instancias"], d["validacion"]["instancias"], d["descartadas"]["instancias"]) == (100, 87, 263)
     assert d["total"] == 450
+
+
+INDICE_PRUEBA = "## 2. Formalización\n## 5. Heurísticas\n- **5.3 Coordenadas:** x\n- **D.** Errores\n"
+
+
+def _revisar(textos, base=None):
+    from pathlib import Path
+    return armar.revisar_referencias(textos, INDICE_PRUEBA, base or Path("."))
+
+
+def test_referencias_validas_y_pendientes():
+    textos = {"02.md": "# 2. Formalización\n## 2.1 Uno\n**Lema 2.1 (x).** y\n\nVer Sección 2.1, el Lema 2.1, "
+                       "la Sección 5.3, el Capítulo 5, el Apéndice D y la Proposición 5.2.\n"}
+    errores, pendientes = _revisar(textos)
+    assert errores == []
+    assert [r for _, r, _ in pendientes] == ["Apéndice D", "Capítulo 5", "Proposición 5.2", "Sección 5.3"]
+
+
+def test_referencia_a_seccion_o_resultado_inexistente_falla():
+    textos = {"02.md": "# 2. Formalización\n## 2.1 Uno\nVer Sección 2.4, Sección 8.1, Apéndice F y Teorema 2.9.\n"}
+    errores, _ = _revisar(textos)
+    assert {r for _, r, _ in errores} == {"Sección 2.4", "Sección 8.1", "Apéndice F", "Teorema 2.9"}
+
+
+def test_tabla_figura_o_ecuacion_sin_definicion_o_duplicada_falla():
+    textos = {"02.md": "# 2. F\n**Tabla {{tabla:a}}**\nTabla {{tabla:a}}, Tabla {{tabla:b}}, Figura {{figura:f}}, "
+                       "Ecuación {{ec:x}}.\nA = B.  ({{ec:y}})\nC = D.  ({{ec:y}})\n"}
+    errores, _ = _revisar(textos)
+    assert {r for _, r, _ in errores} == {"tabla:b", "figura:f", "ec:x", "ec:y"}
+
+
+def test_citas_y_texto_literal_no_se_revisan_y_la_letra_tras_una_seccion_no_es_apendice(tmp_path):
+    textos = {"02.md": "# 2. F\n## 2.1 U\nFeige (1998, Teorema 5.3) y (Feige, 1998, Proposición 5.1); "
+                       "«sección 4. En el mismo»; `Sección 9.9`; por la Sección 2.1, Q = n.\n"
+                       "![x](no_existe.png)\n"}
+    errores, pendientes = _revisar(textos, tmp_path)
+    assert pendientes == []
+    assert errores == [("02.md", "no_existe.png", "la imagen no existe")]

@@ -137,3 +137,18 @@ def test_errores():
         pass
     with pytest.raises(ValueError):
         backtracking(SinCota())
+
+
+@pytest.mark.parametrize("m, k, T", [(5, 8, 3), (3, 4, 2), (4, 3, 6), (2, 5, 5)])
+def test_cotas_con_la_temperatura_en_cualquier_nivel(m, k, T):
+    """Informe §4.3: con la temperatura en la posición q, hojas = |T|·k^m y
+    cotas = (k^q − 1)/(k − 1) + |T|·(k^m − k^{q−1})/(k − 1); con q = m + 1, Σ_{d=0}^{m} k^d."""
+    from oraculo_ada.algoritmos.backtracking import nodos_por_nivel_peor_caso
+    for q in range(1, m + 2):
+        ramas = [k] * m
+        ramas.insert(q - 1, T)
+        niveles = nodos_por_nivel_peor_caso(ramas)
+        assert niveles[-1] == T * k ** m
+        internos = sum(niveles[:-1])
+        assert internos == (k ** q - 1) // (k - 1) + T * (k ** m - k ** (q - 1)) // (k - 1)
+        assert internos - sum(k ** d for d in range(m + 1)) == (T - k) * (k ** m - k ** (q - 1)) // (k - 1)

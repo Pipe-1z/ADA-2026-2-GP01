@@ -31,7 +31,7 @@ nodos (serie geométrica, k ≥ 2), de los cuales k^m = |C| son hojas y (k^m −
 
 ### Cota Superior
 
-La cota se define sobre los dos modelos del oráculo sintético, que permiten calcular el óptimo exacto y crecer m, k y n sin gastar GPU. En el **conjuntivo**, que sigue la descripción del curso, cada opción (p, a) rompe un conjunto R(p, a) de familias de restricciones, cada instancia trae un conjunto F_i de familias y pasa si ninguna está rota. El **disyuntivo** es el de la reducción desde 3-SAT (Ecuación {{ec:disyuntivo}}). En los dos hay además interacciones entre pares de opciones de ranuras distintas que, cuando aparecen juntas, hacen fallar instancias adicionales; nunca hacen pasar una instancia. Para una asignación parcial σ, una instancia está **viva** si todavía puede pasar con alguna configuración que extienda a σ:
+La cota se define sobre los dos modelos del oráculo sintético, el conjuntivo y el disyuntivo, con sus interacciones (Sección 2.3, Ecuaciones {{ec:conjuntivo}} y {{ec:disyuntivo}}). Para una asignación parcial σ, una instancia está **viva** si todavía puede pasar con alguna configuración que extienda a σ:
 
 - **Modelo conjuntivo.** Sea rotas(σ) la unión de las familias siempre rotas, las familias R(p, σ_p) que rompe cada opción fijada y las familias que rompen las interacciones cuyas dos opciones ya están fijadas en σ. La instancia i, con familias F_i, está viva si F_i ∩ rotas(σ) = ∅.
 - **Modelo disyuntivo.** Sea anuladas(σ) el conjunto de instancias que anulan las interacciones cuyas dos opciones ya están fijadas en σ. La instancia i, con pares L_i, está viva si no está anulada y tiene algún par (p, a) ∈ L_i con la ranura p sin fijar o con σ_p = a.
@@ -161,15 +161,17 @@ En las fórmulas de 3-SAT con razón cláusulas/variables {{fase3.sat.razon}}, l
 
 ## 4.3 La Temperatura como Sexta Ranura
 
-La variante del proyecto agrega la temperatura de generación, con |T| = {{datos.num_temperaturas}} niveles {{datos.temperaturas}}. El espacio pasa a ser C′ = C × T, con |C′| = |T|·k^m = {{datos.C_temp}} configuraciones (Sección 2.5). Para los algoritmos exactos, la temperatura se trata como una ranura más, la última, con |T| opciones.
+La variante del proyecto agrega la temperatura de generación, con |T| = {{datos.num_temperaturas}} niveles {{datos.temperaturas}}. El espacio pasa a ser C′ = C × T, con |C′| = |T|·k^m = {{datos.C_temp}} configuraciones (Sección 2.5). Para los algoritmos exactos, la temperatura se trata como una ranura más, con |T| opciones.
+
+**Supuesto.** La temperatura ocupa el **último** nivel del árbol del backtracking: se decide después de las m ranuras del catálogo. Así está implementada la variante y así se midió. El número de hojas no depende de esa posición, pero el de cotas sí, como se muestra al final de esta sección.
 
 **Fuerza bruta.** Por el mismo conteo de la Sección 4.1, Q = n·|T|·k^m = Θ(n·|C′|).
 
-**Backtracking.** El árbol tiene m + 1 niveles de decisión: los m primeros con k hijos por nodo y el último con |T|. Sus hojas son |T|·k^m y sus nodos internos, los de niveles 0 a m, son Σ_{d=0}^{m} k^d. En el peor caso:
+**Backtracking.** Con el supuesto anterior, el árbol tiene m + 1 niveles de decisión: los m primeros con k hijos por nodo y el último con |T|. Sus hojas son |T|·k^m y sus nodos internos, los de niveles 0 a m, son Σ_{d=0}^{m} k^d. En el peor caso:
 
 Q′_peor = n·|T|·k^m,  K′_peor = Σ_{d=0}^{m} k^d = (k^{m+1} − 1)/(k − 1) cotas.  ({{ec:bt_temperatura}})
 
-El número de cotas no depende de |T|, porque la última capa son hojas, que no calculan cota. La cota del sintético sobre el espacio con k opciones en la última ranura sigue siendo admisible en el espacio restringido a |T| opciones, porque es una cota sobre un conjunto mayor; por eso el Lema 4.1, el Lema 4.2 y el Teorema 4.3 valen sin cambios.
+Con la temperatura en el último nivel, el número de cotas no depende de |T|, porque esa capa la forman las hojas, que no calculan cota. La cota del sintético sobre el espacio con k opciones en la última ranura sigue siendo admisible en el espacio restringido a |T| opciones, porque es una cota sobre un conjunto mayor; por eso el Lema 4.1, el Lema 4.2 y el Teorema 4.3 valen sin cambios.
 
 **Medición.** El experimento `scripts/fase7_variantes_sinteticas.py`, con su plan escrito antes de correr (`resultados/fase7_variantes_sinteticas_plan_2.json`), verificó las dos fórmulas de dos maneras:
 
@@ -193,3 +195,9 @@ El número de cotas no depende de |T|, porque la última capa son hojas, que no 
 *Nota.* Peor caso construido, variando k, n y |T| por separado. Fila superior: consultas Q, con la curva teórica n·|T|·k^m de la Ecuación {{ec:bt_temperatura}} sin escalar. Fila inferior: tiempo de CPU del oráculo sintético, que no es tiempo de GPU, con la misma función multiplicada por una constante ajustada; con los tamaños más pequeños pesa el costo fijo de cada corrida. Fuente: `resultados/fase7_variantes_sinteticas.json`.
 
 Con más niveles de temperatura la fracción evaluada baja, porque el espacio crece en un factor |T| mientras que la poda de los primeros niveles es la misma. El número absoluto de hojas evaluadas, en cambio, puede crecer, y en el peor caso crece en proporción a |T|: agregar la temperatura multiplica por {{datos.num_temperaturas}} el costo exhaustivo en consultas.
+
+**Si la temperatura estuviera en otro nivel.** Sea q, con 1 ≤ q ≤ m + 1, la posición de la temperatura entre las m + 1 decisiones. El nivel d tiene k^d nodos si d < q y |T|·k^{d−1} si d ≥ q, así que las hojas siguen siendo |T|·k^m (y Q′_peor no cambia), pero las cotas son
+
+K′_peor(q) = Σ_{d=0}^{q−1} k^d + |T|·Σ_{d=q}^{m} k^{d−1} = (k^q − 1)/(k − 1) + |T|·(k^m − k^{q−1})/(k − 1).  ({{ec:bt_temperatura_q}})
+
+Con q = m + 1 el segundo término se anula y se recupera la Ecuación {{ec:bt_temperatura}}. Para cualquier otra posición, K′_peor(q) − K′_peor(m + 1) = (|T| − k)·(k^m − k^{q−1})/(k − 1): el número de cotas pasa a depender de |T|, y es menor al poner la temperatura al final siempre que |T| < k, como en el proyecto. El orden asintótico no cambia, porque las dos expresiones son Θ(n·|C′|) en el peor caso, y la correctitud tampoco: el Lema 4.1 y el Lema 4.2 valen con cualquier orden de las ranuras. Lo que sí puede cambiar es la poda en los casos concretos, porque el orden decide qué ranuras están fijadas cuando se calcula cada cota; las fracciones medidas en la Tabla {{tabla:temp_tipico}} valen solo para la temperatura al final. La prueba `test_cotas_con_la_temperatura_en_cualquier_nivel` (`pruebas/test_backtracking.py`) comprueba la Ecuación {{ec:bt_temperatura_q}} contra el conteo de nodos por nivel del código para todas las posiciones.

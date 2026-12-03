@@ -13,7 +13,7 @@ La fuerza bruta recorre las configuraciones en orden lexicográfico de índices,
 
 **Conteo.** El ciclo externo da una vuelta por configuración, |C| = k_1·k_2·…·k_m = k^m vueltas (principio multiplicativo). En cada vuelta se hacen n consultas y una comparación con la mejor. Luego
 
-Q_FB(m, k, n) = Σ_{c ∈ C} n = n·k^m.  (9)
+Q_FB(m, k, n) = Σ_{c ∈ C} n = n·k^m.  (10)
 
 El número de consultas no depende de las respuestas del oráculo: el mejor y el peor caso coinciden, y por lo tanto Q_FB = Θ(n·k^m), que se abrevia Θ(n·|C|). Es lineal en n, pero exponencial en el número de ranuras m. Con el catálogo del curso son 3.276.800 consultas, y con el modelo de tiempo de la T4 cerca de 59 días de GPU (Sección 2.2). La fuerza bruta no calcula cotas (K = 0).
 
@@ -25,13 +25,13 @@ En el código (`src/oraculo_ada/algoritmos/fuerza_bruta.py`) recibe además el p
 
 Un nodo de nivel d, con 0 ≤ d ≤ m, es una asignación parcial σ = (σ_1, …, σ_d) de las primeras d ranuras. La raíz es la asignación vacía y las hojas, de nivel m, son las configuraciones completas. Cada nodo de nivel d < m tiene k hijos, uno por opción de la ranura d + 1. Por el principio multiplicativo, el nivel d tiene N_d = k^d nodos, y el árbol completo tiene
 
-N = Σ_{d=0}^{m} k^d = (k^{m+1} − 1)/(k − 1)  (10)
+N = Σ_{d=0}^{m} k^d = (k^{m+1} − 1)/(k − 1)  (11)
 
 nodos (serie geométrica, k ≥ 2), de los cuales k^m = |C| son hojas y (k^m − 1)/(k − 1) son internos. Se escribe c ⊒ σ cuando la configuración completa c extiende a σ, y P_σ = {1, …, d} es el conjunto de ranuras fijadas.
 
 ### Cota Superior
 
-La cota se define sobre los dos modelos del oráculo sintético, que permiten calcular el óptimo exacto y crecer m, k y n sin gastar GPU. En el **conjuntivo**, que sigue la descripción del curso, cada opción (p, a) rompe un conjunto R(p, a) de familias de restricciones, cada instancia trae un conjunto F_i de familias y pasa si ninguna está rota. El **disyuntivo** es el de la reducción desde 3-SAT (Ecuación 8). En los dos hay además interacciones entre pares de opciones de ranuras distintas que, cuando aparecen juntas, hacen fallar instancias adicionales; nunca hacen pasar una instancia. Para una asignación parcial σ, una instancia está **viva** si todavía puede pasar con alguna configuración que extienda a σ:
+La cota se define sobre los dos modelos del oráculo sintético, el conjuntivo y el disyuntivo, con sus interacciones (Sección 2.3, Ecuaciones 5 y 6). Para una asignación parcial σ, una instancia está **viva** si todavía puede pasar con alguna configuración que extienda a σ:
 
 - **Modelo conjuntivo.** Sea rotas(σ) la unión de las familias siempre rotas, las familias R(p, σ_p) que rompe cada opción fijada y las familias que rompen las interacciones cuyas dos opciones ya están fijadas en σ. La instancia i, con familias F_i, está viva si F_i ∩ rotas(σ) = ∅.
 - **Modelo disyuntivo.** Sea anuladas(σ) el conjunto de instancias que anulan las interacciones cuyas dos opciones ya están fijadas en σ. La instancia i, con pares L_i, está viva si no está anulada y tiene algún par (p, a) ∈ L_i con la ranura p sin fijar o con σ_p = a.
@@ -96,23 +96,23 @@ Sea V el conjunto de configuraciones ya **resueltas**: las hojas evaluadas, las 
 
 **Peor caso, ninguna poda.** Se visitan todos los nodos. Solo las hojas consultan, n consultas cada una, y cada nodo interno calcula una cota:
 
-Q_peor(m, k, n) = n·k^m,  K_peor(m, k, n) = (k^m − 1)/(k − 1) cotas, de costo c·n cada una.  (11)
+Q_peor(m, k, n) = n·k^m,  K_peor(m, k, n) = (k^m − 1)/(k − 1) cotas, de costo c·n cada una.  (12)
 
 Sumar los dos recursos mezcla segundos de GPU con nanosegundos de CPU, así que la suma solo sirve como cota de orden:
 
-T(m, k, n) = n·k^m + c·n·(k^m − 1)/(k − 1).  (12)
+T(m, k, n) = n·k^m + c·n·(k^m − 1)/(k − 1).  (13)
 
 ### Función de Eficiencia por Recurrencia
 
 Sea T_d el costo de recorrer completo un subárbol cuya raíz está en el nivel d. Una hoja cuesta sus n consultas; un nodo interno cuesta su cota más el recorrido de sus k hijos:
 
-T_m = n,  T_d = c·n + k·T_{d+1}  (0 ≤ d < m).  (13)
+T_m = n,  T_d = c·n + k·T_{d+1}  (0 ≤ d < m).  (14)
 
 Desplegando la recurrencia desde la raíz:
 
 T_0 = c·n + k·(c·n + k·T_2) = c·n·(1 + k) + k²·T_2 = … = c·n·(1 + k + … + k^{m−1}) + k^m·n = n·k^m + c·n·(k^m − 1)/(k − 1),
 
-que es la misma expresión de la Ecuación 12.
+que es la misma expresión de la Ecuación 13.
 
 ### Notación Asintótica
 
@@ -124,7 +124,7 @@ Con la definición de Θ para dos variables de las diapositivas del curso (exist
 
 **Teorema 4.4 (peor caso).** En el peor caso, T(m, k, n) = Θ(n·k^m) = Θ(n·|C|). Por recurso, Q_peor = n·|C|, exactamente igual que la fuerza bruta, y K_peor = Θ(n·|C|/k).
 
-**El peor caso ocurre.** El generador `generar_peor_caso_backtracking(m, k, n)` pone un solo par por instancia, siempre en la última ranura: la instancia i pasa si la última ranura vale i mod k. En cualquier nodo interno la última ranura está sin fijar, así que todas las instancias están vivas y UB = 1; pero ninguna configuración resuelve más de ⌈n/k⌉ instancias, y con k ≥ 2 y n ≥ 2 la mejor precisión es menor que 1. Ningún nodo se poda. Con el tamaño del proyecto, el algoritmo exploró los 37.449 nodos del árbol: 32.768 hojas con 3.276.800 consultas y 4.681 cotas, el valor exacto de las Ecuaciones 10 y 11.
+**El peor caso ocurre.** El generador `generar_peor_caso_backtracking(m, k, n)` pone un solo par por instancia, siempre en la última ranura: la instancia i pasa si la última ranura vale i mod k. En cualquier nodo interno la última ranura está sin fijar, así que todas las instancias están vivas y UB = 1; pero ninguna configuración resuelve más de ⌈n/k⌉ instancias, y con k ≥ 2 y n ≥ 2 la mejor precisión es menor que 1. Ningún nodo se poda. Con el tamaño del proyecto, el algoritmo exploró los 37.449 nodos del árbol: 32.768 hojas con 3.276.800 consultas y 4.681 cotas, el valor exacto de las Ecuaciones 11 y 12.
 
 **Mejor caso.** Si la primera hoja visitada alcanza la cota de la raíz, por ejemplo Acc = 1 cuando UB(raíz) = 1, el resto del árbol se descarta al sacarlo de la pila. Se exploran 1 + m·k nodos, se calculan 1 + (m − 1)·k cotas y se evalúa una sola hoja: Q_mejor = n y T_mejor = Θ(n·m·k).
 
@@ -165,23 +165,25 @@ La tabla muestra tres situaciones:
 - **Los casos conjuntivos**, incluidos los calibrados, podan casi todo el árbol. En el calibrado de 24 %, el orden por índice evalúa el 0,11 % de las hojas y el orden por cota el 0,02 %. Una sola opción que rompe una familia frecuente deja muertas muchas instancias desde los primeros niveles, y la cota cae por debajo de la mejor ya encontrada.
 - **El disyuntivo aleatorio** casi no poda (99,99 % de las hojas). Su óptimo ronda el 50 %, pero mientras quede alguna ranura sin fijar casi todas las instancias tienen un par disponible, así que la cota de los nodos internos sigue cerca de 1 y no baja de la mejor hasta el último nivel. Es la misma familia de la reducción, en la que el problema es NP-difícil.
 
-En las fórmulas de 3-SAT con razón cláusulas/variables 4,26, la fracción de hojas evaluadas baja de 2,60 % con 10 variables a 0,095 % con 16, porque al haber más cláusulas una asignación parcial falsifica antes alguna. La fracción baja, pero el número de hojas evaluadas sigue creciendo con el tamaño del espacio, y en el peor caso el crecimiento es el de la Ecuación 11. El Capítulo 6 mide Q y K para tamaños crecientes y los compara con estas funciones.
+En las fórmulas de 3-SAT con razón cláusulas/variables 4,26, la fracción de hojas evaluadas baja de 2,60 % con 10 variables a 0,095 % con 16, porque al haber más cláusulas una asignación parcial falsifica antes alguna. La fracción baja, pero el número de hojas evaluadas sigue creciendo con el tamaño del espacio, y en el peor caso el crecimiento es el de la Ecuación 12. El Capítulo 6 mide Q y K para tamaños crecientes y los compara con estas funciones.
 
 ## 4.3 La Temperatura como Sexta Ranura
 
-La variante del proyecto agrega la temperatura de generación, con |T| = 3 niveles {0,0; 0,3; 0,7}. El espacio pasa a ser C′ = C × T, con |C′| = |T|·k^m = 98.304 configuraciones (Sección 2.5). Para los algoritmos exactos, la temperatura se trata como una ranura más, la última, con |T| opciones.
+La variante del proyecto agrega la temperatura de generación, con |T| = 3 niveles {0,0; 0,3; 0,7}. El espacio pasa a ser C′ = C × T, con |C′| = |T|·k^m = 98.304 configuraciones (Sección 2.5). Para los algoritmos exactos, la temperatura se trata como una ranura más, con |T| opciones.
+
+**Supuesto.** La temperatura ocupa el **último** nivel del árbol del backtracking: se decide después de las m ranuras del catálogo. Así está implementada la variante y así se midió. El número de hojas no depende de esa posición, pero el de cotas sí, como se muestra al final de esta sección.
 
 **Fuerza bruta.** Por el mismo conteo de la Sección 4.1, Q = n·|T|·k^m = Θ(n·|C′|).
 
-**Backtracking.** El árbol tiene m + 1 niveles de decisión: los m primeros con k hijos por nodo y el último con |T|. Sus hojas son |T|·k^m y sus nodos internos, los de niveles 0 a m, son Σ_{d=0}^{m} k^d. En el peor caso:
+**Backtracking.** Con el supuesto anterior, el árbol tiene m + 1 niveles de decisión: los m primeros con k hijos por nodo y el último con |T|. Sus hojas son |T|·k^m y sus nodos internos, los de niveles 0 a m, son Σ_{d=0}^{m} k^d. En el peor caso:
 
-Q′_peor = n·|T|·k^m,  K′_peor = Σ_{d=0}^{m} k^d = (k^{m+1} − 1)/(k − 1) cotas.  (14)
+Q′_peor = n·|T|·k^m,  K′_peor = Σ_{d=0}^{m} k^d = (k^{m+1} − 1)/(k − 1) cotas.  (15)
 
-El número de cotas no depende de |T|, porque la última capa son hojas, que no calculan cota. La cota del sintético sobre el espacio con k opciones en la última ranura sigue siendo admisible en el espacio restringido a |T| opciones, porque es una cota sobre un conjunto mayor; por eso el Lema 4.1, el Lema 4.2 y el Teorema 4.3 valen sin cambios.
+Con la temperatura en el último nivel, el número de cotas no depende de |T|, porque esa capa la forman las hojas, que no calculan cota. La cota del sintético sobre el espacio con k opciones en la última ranura sigue siendo admisible en el espacio restringido a |T| opciones, porque es una cota sobre un conjunto mayor; por eso el Lema 4.1, el Lema 4.2 y el Teorema 4.3 valen sin cambios.
 
 **Medición.** El experimento `scripts/fase7_variantes_sinteticas.py`, con su plan escrito antes de correr (`resultados/fase7_variantes_sinteticas_plan_2.json`), verificó las dos fórmulas de dos maneras:
 
-- **Peor caso construido**, en 16 corridas que varían k, n y |T| por separado: Q y K coincidieron exactamente con la Ecuación 14 en todas. Con k de 3 a 7, la pendiente de log Q frente a log k es 5,00, igual a m, como corresponde a Q ∝ k^m (Figura 1).
+- **Peor caso construido**, en 16 corridas que varían k, n y |T| por separado: Q y K coincidieron exactamente con la Ecuación 15 en todas. Con k de 3 a 7, la pendiente de log Q frente a log k es 5,00, igual a m, como corresponde a Q ∝ k^m (Figura 1).
 - **Casos disyuntivos aleatorios con interacciones**, en 90 corridas (30 semillas por cada |T|): el óptimo del backtracking coincidió con el de la fuerza bruta en todas. La Tabla 7 muestra cuánto del espacio evaluó.
 
 **Tabla 7**
@@ -200,6 +202,12 @@ El número de cotas no depende de |T|, porque la última capa son hojas, que no 
 
 ![Consultas y tiempo de CPU del backtracking con temperatura](../../../figuras/fase7_backtracking_temperatura.png)
 
-*Nota.* Peor caso construido, variando k, n y |T| por separado. Fila superior: consultas Q, con la curva teórica n·|T|·k^m de la Ecuación 14 sin escalar. Fila inferior: tiempo de CPU del oráculo sintético, que no es tiempo de GPU, con la misma función multiplicada por una constante ajustada; con los tamaños más pequeños pesa el costo fijo de cada corrida. Fuente: `resultados/fase7_variantes_sinteticas.json`.
+*Nota.* Peor caso construido, variando k, n y |T| por separado. Fila superior: consultas Q, con la curva teórica n·|T|·k^m de la Ecuación 15 sin escalar. Fila inferior: tiempo de CPU del oráculo sintético, que no es tiempo de GPU, con la misma función multiplicada por una constante ajustada; con los tamaños más pequeños pesa el costo fijo de cada corrida. Fuente: `resultados/fase7_variantes_sinteticas.json`.
 
 Con más niveles de temperatura la fracción evaluada baja, porque el espacio crece en un factor |T| mientras que la poda de los primeros niveles es la misma. El número absoluto de hojas evaluadas, en cambio, puede crecer, y en el peor caso crece en proporción a |T|: agregar la temperatura multiplica por 3 el costo exhaustivo en consultas.
+
+**Si la temperatura estuviera en otro nivel.** Sea q, con 1 ≤ q ≤ m + 1, la posición de la temperatura entre las m + 1 decisiones. El nivel d tiene k^d nodos si d < q y |T|·k^{d−1} si d ≥ q, así que las hojas siguen siendo |T|·k^m (y Q′_peor no cambia), pero las cotas son
+
+K′_peor(q) = Σ_{d=0}^{q−1} k^d + |T|·Σ_{d=q}^{m} k^{d−1} = (k^q − 1)/(k − 1) + |T|·(k^m − k^{q−1})/(k − 1).  (16)
+
+Con q = m + 1 el segundo término se anula y se recupera la Ecuación 15. Para cualquier otra posición, K′_peor(q) − K′_peor(m + 1) = (|T| − k)·(k^m − k^{q−1})/(k − 1): el número de cotas pasa a depender de |T|, y es menor al poner la temperatura al final siempre que |T| < k, como en el proyecto. El orden asintótico no cambia, porque las dos expresiones son Θ(n·|C′|) en el peor caso, y la correctitud tampoco: el Lema 4.1 y el Lema 4.2 valen con cualquier orden de las ranuras. Lo que sí puede cambiar es la poda en los casos concretos, porque el orden decide qué ranuras están fijadas cuando se calcula cada cota; las fracciones medidas en la Tabla 7 valen solo para la temperatura al final. La prueba `test_cotas_con_la_temperatura_en_cualquier_nivel` (`pruebas/test_backtracking.py`) comprueba la Ecuación 16 contra el conteo de nodos por nivel del código para todas las posiciones.

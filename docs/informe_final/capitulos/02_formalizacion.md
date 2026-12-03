@@ -80,6 +80,21 @@ Acc(c) = (1/n) · Σ_{i ∈ I} e(c, i),  c* = arg max_{c ∈ C} Acc(c).  ({{ec:p
 
 **Versión de decisión (CONFIG-EXACTA).** Dados el catálogo, las instancias I, el oráculo e y un umbral t ∈ [0, 1], ¿existe una configuración c ∈ C tal que Acc(c) ≥ t? El Capítulo 3 demuestra que es NP-completa.
 
+
+### Oráculos Sintéticos
+
+Para analizar y medir los algoritmos con m, k y n crecientes sin gastar GPU, y para tener casos cuyo óptimo exacto se conoce, el proyecto usa oráculos sintéticos que cumplen la definición de esta sección: cada uno es una descripción explícita de e(c, i) que se calcula en tiempo polinomial (`src/oraculo_ada/oraculos/sintetico.py`). Todos sus parámetros salen de un generador con semilla fija. Hay dos modelos.
+
+- **Modelo conjuntivo.** Sigue la descripción del benchmark del curso. Hay un conjunto de familias de restricciones; cada opción (p, a) rompe un subconjunto R(p, a) de familias, y puede haber familias S que están siempre rotas. Cada instancia i trae un conjunto F_i de familias y pasa si ninguna está rota:
+
+  e(c, i) = 1  ⟺  F_i ∩ (S ∪ R(1, c_1) ∪ ⋯ ∪ R(m, c_m)) = ∅.  ({{ec:conjuntivo}})
+
+- **Modelo disyuntivo.** Es el de la reducción del Capítulo 3. Cada instancia i trae un conjunto L_i de pares (p, a), que significan «poner la opción a en la ranura p», y pasa si la configuración contiene al menos uno:
+
+  e(c, i) = 1  ⟺  ∃ (p, a) ∈ L_i : c_p = a.  ({{ec:disyuntivo}})
+
+En los dos modelos puede haber además **interacciones**: pares de opciones de ranuras distintas que, cuando aparecen juntas en la configuración, hacen fallar un conjunto adicional de instancias (en el conjuntivo, rompen familias adicionales). Las interacciones solo rompen, nunca hacen pasar una instancia; crean dependencias entre ranuras como la observada en el benchmark (Sección 5.3) y conservan la propiedad de la que depende la cota del Algoritmo 1: fijar más ranuras solo puede hacer fallar más instancias (Sección 4.2). Para la Parte 2, un parámetro de ruido invierte el resultado de cada consulta con una probabilidad dada. Los oráculos sintéticos devuelven la precisión y las trazas con la misma forma que el oráculo del curso, y cuentan las consultas igual.
+
 ## 2.4 Parte 2: Búsqueda con Consultas Limitadas y Ruidosas
 
 En la situación real cada consulta cuesta tiempo de GPU, y la precisión observada sobre una muestra de instancias es solo una estimación. Esta parte se analiza por número de consultas y por complejidad de muestreo, no por NP-dureza.

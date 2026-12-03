@@ -8,8 +8,17 @@
 - Revisión de números escritos a mano: lista las cifras de la plantilla que quedan fuera de los marcadores
   y que no están en la lista de constantes teóricas permitidas (por ejemplo 7/8 o t = 1). Con ``--estricto``
   falla si hay alguna.
+- Revisión de referencias cruzadas: cada «Sección/Capítulo/Apéndice X», cada «Teorema/Lema/… X.Y» y cada
+  marcador de tabla, figura o ecuación debe apuntar a algo que existe. Una sección de un capítulo escrito
+  debe tener su título; un resultado numerado de un capítulo escrito debe estar definido (en negrita); una
+  tabla, figura o ecuación debe tener su definición (``**Tabla {{tabla:id}}**``, ``**Figura {{figura:id}}**``,
+  ``({{ec:id}})`` al final de la línea) una sola vez; una imagen debe existir. Las referencias a capítulos
+  todavía no escritos que sí están en ``docs/informe_final/indice.md`` se listan como **pendientes**. Con
+  ``--estricto`` falla si hay errores; con ``--final`` falla también si queda alguna pendiente (Fase 10).
+  Las referencias dentro de citas con año (Feige, 1998, Teorema 5.3), de texto entre «» o de código no
+  se revisan, porque apuntan a otros documentos.
 
-Uso: python scripts/informe/armar.py [--estricto] [capítulo ...]
+Uso: python scripts/informe/armar.py [--estricto] [--final] [capítulo ...]
 """
 
 import argparse
@@ -24,6 +33,7 @@ from oraculo_ada import rutas  # noqa: E402
 
 CAPITULOS = rutas.RAIZ / "docs" / "informe_final" / "capitulos"
 GENERADO = rutas.RAIZ / "docs" / "informe_final" / "generado"
+BASE_IMAGENES = GENERADO        # las rutas de las imágenes se escriben relativas a los capítulos generados
 MARCADOR = re.compile(r"\{\{\s*([^{}\s]+)\s*\}\}")
 NUMERADOS = ("tabla", "figura", "ec")
 
@@ -45,6 +55,88 @@ PERMITIDO = re.compile(
     r"|\b[A-Za-zÁÉÍÓÚáéíóúñ]+\d+\b"                   # subíndices pegados (k1, i2, O5)
     r"|^#+ .*$"                                       # títulos
     , re.MULTILINE)
+
+
+INDICE = rutas.RAIZ / "docs" / "informe_final" / "indice.md"
+CITA_CON_ANO = re.compile(r"\(\s*[^()]*?\b(19|20)\d{2}[a-z]?\b[^()]*\)")
+LITERAL = re.compile(r"«[^»]*»|`[^`]*`")
+_NUM = r"(?:\d+(?:\.\d+)*|[A-Z]\b)"
+REF_SECCION = re.compile(rf"\b(Secci[oó]n(?:es)?|Cap[ií]tulos?|Ap[eé]ndices?)\s+({_NUM}(?:\s*(?:,|y)\s*{_NUM})*)")
+_RESULTADO = r"(Teorema|Proposici[oó]n|Lema|Corolario|Definici[oó]n)\s+(\d+\.\d+)\b"
+REF_RESULTADO = re.compile(r"\b" + _RESULTADO)
+DEF_RESULTADO = re.compile(r"\*\*" + _RESULTADO)
+DEF_TABLA_FIGURA = re.compile(r"\*\*(Tabla|Figura) \{\{(tabla|figura):([^{}\s]+)\}\}\*\*")
+DEF_EC = re.compile(r"\(\{\{ec:([^{}\s]+)\}\}\)\s*$", re.MULTILINE)
+IMAGEN = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def _resultado(nombre, numero):
+    return f"{nombre.replace('ó', 'o').lower()} {numero}"
+
+
+def destinos(textos, indice):
+    """Secciones existentes (títulos de los capítulos) y planeadas (índice)."""
+    existentes, planeadas = set(), set()
+    for texto in textos:
+        existentes |= set(re.findall(r"^#\s+(\d+)\.\s", texto, re.MULTILINE))
+        existentes |= set(re.findall(r"^##\s+(\d+\.\d+)\s", texto, re.MULTILINE))
+        existentes |= set(re.findall(r"^#\s+Ap[eé]ndice\s+([A-Z])\b", texto, re.MULTILINE))
+    planeadas |= set(re.findall(r"^##\s+(\d+)\.\s", indice, re.MULTILINE))
+    planeadas |= set(re.findall(r"^\s*-\s+\*\*(\d+\.\d+)\s", indice, re.MULTILINE))
+    planeadas |= set(re.findall(r"^\s*-\s+\*\*([A-Z])\.\*\*", indice, re.MULTILINE))
+    return existentes, planeadas
+
+
+def revisar_referencias(textos, indice, base):
+    """Devuelve (errores, pendientes): listas de (archivo, referencia, motivo).
+
+    ``textos``: {nombre: plantilla}; ``indice``: texto del índice; ``base``: carpeta desde la que se
+    resuelven las rutas de las imágenes (la de los capítulos generados)."""
+    existentes, planeadas = destinos(textos.values(), indice)
+    capitulos = {x for x in existentes if "." not in x and x.isdigit()}
+    definidos, numerados = {}, {}
+    for nombre, texto in textos.items():
+        for m in DEF_RESULTADO.finditer(texto):
+            definidos.setdefault(_resultado(*m.groups()), []).append(nombre)
+        for tipo_largo, tipo, clave in DEF_TABLA_FIGURA.findall(texto):
+            numerados.setdefault(f"{tipo}:{clave}", []).append(nombre)
+        for clave in DEF_EC.findall(texto):
+            numerados.setdefault(f"ec:{clave}", []).append(nombre)
+    errores, pendientes = [], []
+    for clave, donde in sorted(list(definidos.items()) + list(numerados.items())):
+        if len(donde) > 1:
+            errores.append((", ".join(donde), clave, "definido más de una vez"))
+    for nombre, texto in textos.items():
+        limpio = LITERAL.sub(" ", CITA_CON_ANO.sub(" ", texto))
+        for m in REF_SECCION.finditer(limpio):
+            for x in re.findall(_NUM, m.group(2)):
+                if x.isalpha() and not m.group(1).startswith("Ap"):
+                    break                      # «Sección 4.1, Q = …»: la letra ya no es parte de la referencia
+                capitulo = x.split(".")[0]
+                ref = f"{m.group(1)} {x}"
+                if x in existentes:
+                    continue
+                if capitulo in capitulos and not capitulo.isalpha():
+                    errores.append((nombre, ref, "el capítulo está escrito y no tiene esa sección"))
+                elif x in planeadas:
+                    pendientes.append((nombre, ref, "planeada en el índice, todavía sin escribir"))
+                else:
+                    errores.append((nombre, ref, "no existe ni en los capítulos ni en el índice"))
+        for m in REF_RESULTADO.finditer(limpio):
+            clave = _resultado(*m.groups())
+            if clave in definidos:
+                continue
+            if m.group(2).split(".")[0] in capitulos:
+                errores.append((nombre, f"{m.group(1)} {m.group(2)}", "no está definido en su capítulo"))
+            else:
+                pendientes.append((nombre, f"{m.group(1)} {m.group(2)}", "su capítulo todavía no está escrito"))
+        for clave in MARCADOR.findall(texto):
+            if clave.split(":")[0] in NUMERADOS and clave not in numerados:
+                errores.append((nombre, clave, "se usa pero no tiene definición"))
+        for ruta in IMAGEN.findall(texto):
+            if not (base / ruta).exists():
+                errores.append((nombre, ruta, "la imagen no existe"))
+    return sorted(set(errores)), sorted(set(pendientes))
 
 
 def numerar(plantillas):
@@ -85,6 +177,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("capitulos", nargs="*")
     p.add_argument("--estricto", action="store_true")
+    p.add_argument("--final", action="store_true", help="también falla si quedan referencias pendientes")
     args = p.parse_args(argv)
     archivos = sorted(CAPITULOS.glob("*.md"))
     textos = {a: a.read_text(encoding="utf-8") for a in archivos}
@@ -105,7 +198,16 @@ def main(argv=None):
         print(f"{a.name}: generado; cifras fuera de marcadores no permitidas: {len(sueltas)}")
         for linea, cifra, contexto in sueltas:
             print(f"   línea {linea}: «{cifra}»  ← {contexto}")
-    if args.estricto and total:
+    indice = INDICE.read_text(encoding="utf-8") if INDICE.exists() else ""
+    errores, pendientes = revisar_referencias({a.name: textos[a] for a in archivos}, indice, BASE_IMAGENES)
+    print(f"referencias cruzadas: {len(errores)} errores, {len(pendientes)} pendientes")
+    for archivo, ref, motivo in errores:
+        print(f"   ERROR {archivo}: «{ref}» ← {motivo}")
+    for archivo, ref, motivo in pendientes:
+        print(f"   pendiente {archivo}: «{ref}» ← {motivo}")
+    if (args.estricto or args.final) and (total or errores):
+        sys.exit(1)
+    if args.final and pendientes:
         sys.exit(1)
 
 

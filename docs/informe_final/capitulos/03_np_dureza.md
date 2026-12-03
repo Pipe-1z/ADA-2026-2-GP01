@@ -6,9 +6,7 @@ Este capítulo demuestra que la versión de decisión de la Parte 1, CONFIG-EXAC
 
 Con m = {{datos.m}} y k = {{datos.k}} fijos, el espacio tiene {{datos.C}} configuraciones y la búsqueda exhaustiva cuesta |C|·n = O(n) consultas: es polinomial porque |C| es una constante. La dificultad aparece cuando el número de ranuras m forma parte de la entrada, porque entonces |C| = k^m crece exponencialmente con ella (Sección 2.2). En este capítulo m, los k_p y n son parte de la entrada, y el oráculo es cualquier función e(c, i) que se pueda calcular en tiempo polinomial a partir de una descripción dada.
 
-Para la reducción basta con una subfamilia de casos, porque si un caso particular del problema es NP-difícil, el problema general también lo es. Se usa el **modelo disyuntivo**: cada instancia i trae un conjunto L_i de pares (p, a), que significan «poner la opción a en la ranura p», y pasa si la configuración contiene al menos uno de ellos:
-
-e(c, i) = 1  ⟺  ∃ (p, a) ∈ L_i : c_p = a.  ({{ec:disyuntivo}})
+Para la reducción basta con una subfamilia de casos, porque si un caso particular del problema es NP-difícil, el problema general también lo es. Se usa el **modelo disyuntivo** (Sección 2.3): cada instancia i trae un conjunto L_i de pares (p, a), que significan «poner la opción a en la ranura p», y pasa si la configuración contiene al menos uno de ellos (Ecuación {{ec:disyuntivo}}).
 
 Que la evaluación del benchmark sea todo o nada sobre las restricciones no impide usar este modelo. El problema general admite cualquier oráculo calculable en tiempo polinomial, y la Ecuación {{ec:disyuntivo}} es uno de ellos. Si el problema es difícil en esta subfamilia, lo es en general.
 

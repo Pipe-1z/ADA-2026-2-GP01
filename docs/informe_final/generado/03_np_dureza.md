@@ -6,11 +6,9 @@ Este capítulo demuestra que la versión de decisión de la Parte 1, CONFIG-EXAC
 
 Con m = 5 y k = 8 fijos, el espacio tiene 32.768 configuraciones y la búsqueda exhaustiva cuesta |C|·n = O(n) consultas: es polinomial porque |C| es una constante. La dificultad aparece cuando el número de ranuras m forma parte de la entrada, porque entonces |C| = k^m crece exponencialmente con ella (Sección 2.2). En este capítulo m, los k_p y n son parte de la entrada, y el oráculo es cualquier función e(c, i) que se pueda calcular en tiempo polinomial a partir de una descripción dada.
 
-Para la reducción basta con una subfamilia de casos, porque si un caso particular del problema es NP-difícil, el problema general también lo es. Se usa el **modelo disyuntivo**: cada instancia i trae un conjunto L_i de pares (p, a), que significan «poner la opción a en la ranura p», y pasa si la configuración contiene al menos uno de ellos:
+Para la reducción basta con una subfamilia de casos, porque si un caso particular del problema es NP-difícil, el problema general también lo es. Se usa el **modelo disyuntivo** (Sección 2.3): cada instancia i trae un conjunto L_i de pares (p, a), que significan «poner la opción a en la ranura p», y pasa si la configuración contiene al menos uno de ellos (Ecuación 6).
 
-e(c, i) = 1  ⟺  ∃ (p, a) ∈ L_i : c_p = a.  (8)
-
-Que la evaluación del benchmark sea todo o nada sobre las restricciones no impide usar este modelo. El problema general admite cualquier oráculo calculable en tiempo polinomial, y la Ecuación 8 es uno de ellos. Si el problema es difícil en esta subfamilia, lo es en general.
+Que la evaluación del benchmark sea todo o nada sobre las restricciones no impide usar este modelo. El problema general admite cualquier oráculo calculable en tiempo polinomial, y la Ecuación 6 es uno de ellos. Si el problema es difícil en esta subfamilia, lo es en general.
 
 **Lema 3.1 (CONFIG-EXACTA está en NP).** El certificado es una configuración c, es decir, m índices, de tamaño O(m·log k). Para verificarlo se calcula Acc(c) recorriendo cada par de cada L_i, en O(Σ_i |L_i|) pasos, y se compara con t. La verificación es polinomial en el tamaño de la entrada. Con un oráculo general que se calcula en tiempo T_e por instancia, la verificación cuesta O(n·T_e), que también es polinomial. ∎
 
@@ -43,7 +41,7 @@ La Tabla 4 muestra la transformación para φ = (x_1 ∨ ¬x_2 ∨ x_3) ∧ (¬x
 
 **Lema 3.2 (cada instancia es su cláusula).** Para toda configuración c ∈ {0, 1}^v, sea σ_c la asignación σ_c(x_p) = verdadero si c_p = 1 y falso si c_p = 0. Entonces e(c, i_j) = 1 si y solo si σ_c satisface la cláusula C_j.
 
-*Demostración.* e(c, i_j) = 1 si y solo si existe (p, a) ∈ L_j con c_p = a (Ecuación 8). Por la construcción, (p, 1) ∈ L_j exactamente cuando x_p es un literal de C_j, y (p, 0) ∈ L_j exactamente cuando ¬x_p lo es. Si a = 1, c_p = 1 significa que σ_c hace verdadero a x_p; si a = 0, c_p = 0 significa que σ_c hace verdadero a ¬x_p. Luego la instancia pasa si y solo si algún literal de C_j es verdadero bajo σ_c, que es la definición de que σ_c satisface C_j. ∎
+*Demostración.* e(c, i_j) = 1 si y solo si existe (p, a) ∈ L_j con c_p = a (Ecuación 6). Por la construcción, (p, 1) ∈ L_j exactamente cuando x_p es un literal de C_j, y (p, 0) ∈ L_j exactamente cuando ¬x_p lo es. Si a = 1, c_p = 1 significa que σ_c hace verdadero a x_p; si a = 0, c_p = 0 significa que σ_c hace verdadero a ¬x_p. Luego la instancia pasa si y solo si algún literal de C_j es verdadero bajo σ_c, que es la definición de que σ_c satisface C_j. ∎
 
 **Teorema 3.3 (correctitud).** φ es satisfacible si y solo si el caso construido tiene una configuración c con Acc(c) ≥ 1.
 
