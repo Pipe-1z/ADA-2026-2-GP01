@@ -109,7 +109,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - **5.8 Estrategias de mejora en el sintético calibrado** y elección de la estrategia para la Fase 7.
   - Fuentes: `fase2b_*`, `fase4_estrategias.json`, `fase5_estrategias.json`, `figuras/fase5_estrategias.png`.
 
-## 6. Validación experimental (10 %) ◐
+## 6. Validación experimental (10 %) ◐ (borrador: `docs/informe_final/capitulos/06_validacion_experimental.md`; figura nueva: `scripts/fase8_figura_tiempo.py` → `figuras/fase7_tiempo_t4.png`)
 - **6.1 Metodología:**
   - consultas (métrica principal) y cómputo en CPU por separado;
   - 5 tamaños o más, con repeticiones;

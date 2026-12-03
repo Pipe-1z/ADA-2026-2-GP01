@@ -83,3 +83,22 @@ def test_citas_y_texto_literal_no_se_revisan_y_la_letra_tras_una_seccion_no_es_a
     errores, pendientes = _revisar(textos, tmp_path)
     assert pendientes == []
     assert errores == [("02.md", "no_existe.png", "la imagen no existe")]
+
+
+def test_las_tablas_generadas_tienen_las_mismas_columnas_que_su_encabezado(tmp_path, monkeypatch):
+    """Una barra sin escapar dentro de una celda (por ejemplo |C|) rompe la tabla de Markdown."""
+    import re
+    monkeypatch.setattr(armar, "GENERADO", tmp_path)
+    armar.main([])
+    barra = re.compile(r"(?<!\\)\|")
+    for p in tmp_path.glob("*.md"):
+        bloque = []
+        for i, linea in enumerate(p.read_text(encoding="utf-8").splitlines() + [""], 1):
+            if linea.startswith("|"):
+                bloque.append((i, len(barra.findall(linea))))
+                continue
+            if bloque:
+                columnas = bloque[0][1]
+                malas = [n for n, c in bloque if c != columnas]
+                assert not malas, f"{p.name}: filas {malas} con distinto número de columnas que el encabezado"
+                bloque = []

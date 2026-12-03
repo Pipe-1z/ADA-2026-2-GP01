@@ -181,7 +181,7 @@ Con la temperatura en el último nivel, el número de cotas no depende de |T|, p
 **Tabla {{tabla:temp_tipico}}**
 *Backtracking con la Temperatura como Sexta Ranura en Casos Disyuntivos Aleatorios*
 
-| |T| | Hojas del peor caso | Corridas | Fracción de hojas evaluadas | Óptimo igual a la fuerza bruta |
+| \|T\| | Hojas del peor caso | Corridas | Fracción de hojas evaluadas | Óptimo igual a la fuerza bruta |
 |---|---|---|---|---|
 {{tabla.temp_tipico}}
 

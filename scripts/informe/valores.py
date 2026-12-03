@@ -98,6 +98,7 @@ def valores():
               "monitor.variantes": cita_monitor(MONITOR_FECHA_VARIANTES)})
     v.update(valores_capitulo_4())
     v.update(valores_capitulo_5())
+    v.update(valores_capitulo_6())
 
     mc = cargar_resultado("fase8_mcnemar")["datos"]
     for parte in ("busqueda", "validacion"):
@@ -433,4 +434,139 @@ def valores_estrategias():
               "estr5.elegida_promedio": _pts(tb[e5["elegida"]]["promedio"], 2),
               "estr5.segunda": dict(ESTRATEGIAS_5)[e5["elegibles_en_orden"][1]],
               "estr5.segunda_promedio": _pts(tb[e5["elegibles_en_orden"][1]]["promedio"], 2)})
+    return v
+
+
+# ---------------------------------------------------------------- capítulo 6
+
+ALG6 = {"fuerza_bruta": "Fuerza bruta", "backtracking_peor_caso": "Algoritmo 1, peor caso construido",
+        "backtracking_3sat": "Algoritmo 1, 3-SAT aleatorio", "successive_halving": "Algoritmo 2, Successive Halving",
+        "coordenadas": "Algoritmo 3, coordenadas", "uniforme": "Algoritmo 4, uniforme", "ucb1": "Algoritmo 4, UCB1"}
+DIM6 = {"n": "n", "C": "|C|", "S": "|S|", "m": "m", "B": "B"}
+MED6 = {"Q": "Q", "Q_sin": "Q sin reutilizar", "Q_con": "Q con reutilización", "K": "K", "CPU": "CPU (s)"}
+TEO6 = {
+    ("fuerza_bruta", "Q"): "|C|·n", ("fuerza_bruta", "CPU"): "a·|C| + b·|C|·n",
+    ("backtracking_peor_caso", "Q"): "|C|·n", ("backtracking_peor_caso", "K"): "(|C| − 1)/(k − 1)",
+    ("backtracking_peor_caso", "CPU"): "a·N + b·N·n, N = hojas + cotas",
+    ("backtracking_3sat", "Q"): "peor caso |C|·n", ("backtracking_3sat", "K"): "peor caso (|C| − 1)/(k − 1)",
+    ("backtracking_3sat", "CPU"): "peor caso, ∝ |C|·n",
+    ("successive_halving", "Q_sin"): "exacta, Teorema 5.2", ("successive_halving", "Q_con"): "exacta, Proposición 5.4",
+    ("successive_halving", "CPU"): "a·Σ|S_r| + b·Q_sin",
+    ("coordenadas", "Q"): "c·n·[1 + I·m(k − 1)]", ("coordenadas", "CPU"): "a·E + b·Q",
+    ("uniforme", "Q"): "|S|·n_u", ("uniforme", "CPU"): "a·|S| + b·|S|·n_u",
+    ("ucb1", "Q"): "B", ("ucb1", "CPU"): "a + b·B (y b·B·|S| con |S| variable)",
+}
+
+
+def valores_capitulo_6():
+    v = {}
+    r = cargar_resultado("fase6_validacion")
+    filas_json, par = r["datos"]["resumen"], r["parametros"]
+    assert all(len(f["tamanos"]) >= 5 for f in filas_json), "el enunciado pide al menos 5 tamaños"
+    filas, exactas = [], 0
+    for f in filas_json:
+        alg, dim, med = f["algoritmo"], f["dimension"], f["medida"]
+        xs = f["eje_x"]
+        dim_et = "n_u" if (alg == "uniforme" and dim == "m") else DIM6[dim]
+        c = f["cocientes_frente_al_ajuste"]
+        if f["curva_sin_ajuste"]:
+            coc = "frente al peor caso: " + f"{num(c['c1'], 4)} a {num(c['c2'], 3)}"
+        elif c["c1"] == c["c2"] == 1:
+            coc = "1 (exacto)"
+            exactas += 1
+        else:
+            coc = f"{num(c['c1'], 2)} a {num(c['c2'], 2)}"
+        teo = TEO6[(alg, med)]
+        celdas = [ALG6[alg], f"{dim_et}: {num(min(xs))} a {num(max(xs))} ({num(len(xs))})", MED6[med], teo,
+                  num(f["pendiente_loglog_observada"], 2), num(f["pendiente_loglog_ajuste"], 2), coc]
+        filas.append("| " + " | ".join(x.replace("|", r"\|") for x in celdas) + " |")
+    v["tabla.fase6"] = "\n".join(filas)
+    v.update({"f6.experimentos": num(len(par["experimentos"])), "f6.filas": num(len(filas_json)),
+              "f6.exactas": num(exactas), "f6.corridas": num(r["datos"]["corridas"]),
+              "f6.reps": num(len(par["repeticiones"])),
+              "f6.tam_min": num(min(len(f["tamanos"]) for f in filas_json)),
+              "f6.tam_max": num(max(len(f["tamanos"]) for f in filas_json))})
+    v["f6.git"] = r["metadatos"]["git_hash"][:7]
+    v["t4.git"] = cargar_resultado("fase7_tiempo")["metadatos"]["git_hash"][:7]
+    sat = next(f for f in filas_json if f["algoritmo"] == "backtracking_3sat" and f["medida"] == "Q")
+    v.update({"f6.sat.pend": num(sat["pendiente_loglog_observada"], 2), "f6.sat.pend_peor": num(sat["pendiente_loglog_ajuste"], 2),
+              "f6.sat.v_min": num(min(sat["tamanos"])), "f6.sat.v_max": num(max(sat["tamanos"])),
+              "f6.sat.c_max": num(sat["cocientes_frente_al_ajuste"]["c2"], 3),
+              "f6.sat.c_min": num(sat["cocientes_frente_al_ajuste"]["c1"], 5)})
+    shn = next(f for f in filas_json if f["algoritmo"] == "successive_halving" and f["dimension"] == "n" and f["medida"] == "Q_sin")
+    v["f6.sh_n.pend"] = num(shn["pendiente_loglog_observada"], 2)
+    co = next(f for f in filas_json if f["algoritmo"] == "coordenadas" and f["dimension"] == "n" and f["medida"] == "Q")
+    v["f6.coord.c"] = num(co["coeficientes"][0], 2)
+    cpu = [f for f in filas_json if f["medida"] == "CPU" and not f["curva_sin_ajuste"]]
+    v["f6.cpu.c1"] = num(min(f["cocientes_frente_al_ajuste"]["c1"] for f in cpu), 2)
+    v["f6.cpu.c2"] = num(max(f["cocientes_frente_al_ajuste"]["c2"] for f in cpu), 2)
+
+    # 6.3 tiempo real en la T4
+    t = cargar_resultado("fase7_tiempo")
+    d, p = t["datos"], t["parametros"]
+    a, b = d["ajuste_a_mas_b_n"]["a"], d["ajuste_a_mas_b_n"]["b"]
+    filas = []
+    for n, s in zip(d["n"], d["segundos_medios"]):
+        ms = [m["segundos"] for m in d["mediciones"] if m["n"] == n]
+        filas.append(f"| {num(n)} | {num(len(ms))} | {num(s, 1)} [{num(min(ms), 1)}; {num(max(ms), 1)}] | "
+                     f"{num(a + b * n, 1)} | {num(s / (a + b * n), 3)} | {num(s / n, 2)} |")
+    v["tabla.tiempo_t4"] = "\n".join(filas)
+    coc = [s / (a + b * n) for n, s in zip(d["n"], d["segundos_medios"])]
+    v.update({"t4.n_min": num(min(d["n"])), "t4.n_max": num(max(d["n"])), "t4.tamanos": num(len(d["n"])),
+              "t4.ns": ", ".join(num(x) for x in d["n"]),
+              "t4.mediciones": num(len(d["mediciones"])), "t4.consultas": num(p["consultas"]),
+              "t4.configs": num(len({str(m["config"]) for m in d["mediciones"]})),
+              "t4.pend": num(d["pendiente_loglog"], 2), "t4.coc_min": num(min(coc), 3), "t4.coc_max": num(max(coc), 3),
+              "t4.gpu": t["metadatos"]["hardware"]["gpu"], "t4.a_frac_n100": pct(a / (a + b * 100)),
+              "t4.spc_n_min": num(d["segundos_medios"][0] / d["n"][0], 2)})
+
+    # 6.4 costo fijo
+    c = cargar_resultado("fase8_costo_fijo")["datos"]
+    sh = c["successive_halving"]
+    filas = []
+    for x in sh["filas"]:
+        marca = " (plan)" if x["del_plan"] else ""
+        ext = "*" if x["primera_ronda_extrapolada"] else ""
+        filas.append(f"| {num(x['n0'])}{ext}{marca} | {num(x['evaluaciones'])} | {num(x['consultas'])} | "
+                     f"{num(x['segundos_predichos'] / 3600, 1)} | {num(x['segundos_por_consulta'], 2)} | "
+                     f"{pct(x['fraccion_consultas_frente_a_completo'], 1)} | {pct(x['fraccion_tiempo_frente_a_completo'], 1)} | "
+                     f"{pct(x['fraccion_del_tiempo_en_costo_fijo'])} |")
+    v["tabla.costo_fijo"] = "\n".join(filas)
+    plan = next(x for x in sh["filas"] if x["del_plan"])
+    v.update({"cf.vecinos": num(sh["vecinos"]), "cf.completo_q": num(sh["consultas_completo"]),
+              "cf.completo_h": num(sh["segundos_completo"] / 3600, 1), "cf.plan_n0": num(plan["n0"]),
+              "cf.plan_q": pct(plan["fraccion_consultas_frente_a_completo"], 1),
+              "cf.plan_t": pct(plan["fraccion_tiempo_frente_a_completo"], 1),
+              "cf.plan_fijo": pct(plan["fraccion_del_tiempo_en_costo_fijo"]),
+              "cf.plan_spc": num(plan["segundos_por_consulta"], 2), "cf.plan_evals": num(plan["evaluaciones"])})
+    filas = []
+    for x in c["sesiones"]:
+        pred = (f"{num(x['segundos_predichos'] / 3600, 2)} h (observado/predicho {num(x['cociente_observado_predicho'], 2)})"
+                if "segundos_predichos" in x else "—")
+        filas.append(f"| {num(x['sesion'])} | {x['paso']} | {num(x['consultas_nuevas'])} | {num(x['segundos'] / 3600, 2)} | "
+                     f"{num(x['segundos_por_consulta'], 2)} | {pred} |")
+    v["tabla.sesiones"] = "\n".join(filas)
+    s6 = next(x for x in c["sesiones"] if x["sesion"] == 6)
+    s7 = next(x for x in c["sesiones"] if "segundos_predichos" in x)
+    est = [x["segundos_por_consulta"] for x in c["sesiones"] if x["paso"] == "estrategia"]
+    v.update({"cf.s6.segundos": num(c["sesion_6_segundos_medidos_en_codigo"]), "cf.s6.consultas": num(c["sesion_6_consultas_nuevas"]),
+              "cf.s6.spc": num(s6["segundos_por_consulta"], 2), "cf.est.spc_min": num(min(est), 2),
+              "cf.est.spc_max": num(max(est), 2), "cf.s7.coc": num(s7["cociente_observado_predicho"], 2),
+              "cf.s7.sesion": num(s7["sesion"]), "cf.s6.sesion": num(s6["sesion"]), "cf.est.num": num(len(est))})
+    assert min(est) > cargar_resultado("fase7_tiempo")["datos"]["segundos_por_consulta_n100"]
+    # «En casi todas las filas, la desviación mayor está en el tamaño más pequeño; la excepción es coordenadas frente a m.»
+    excep = []
+    for f in filas_json:
+        if f["medida"] != "CPU" or f["curva_sin_ajuste"]:
+            continue
+        cs = [abs(x["cociente"] - 1) for x in f["cocientes_frente_al_ajuste"]["filas"]]
+        if cs.index(max(cs)) != 0:
+            excep.append((f["algoritmo"], f["dimension"]))
+    assert sorted(excep) == [("coordenadas", "m"), ("coordenadas", "n"), ("successive_halving", "n")], excep
+    n_cpu = sum(1 for f in filas_json if f["medida"] == "CPU" and not f["curva_sin_ajuste"])
+    v.update({"f6.cpu.filas": num(n_cpu), "f6.cpu.primero": num(n_cpu - len(excep)), "f6.cpu.otras": num(len(excep))})
+    sh_filas = [x for x in sh["filas"]]
+    assert all(a["fraccion_tiempo_frente_a_completo"] < b["fraccion_tiempo_frente_a_completo"] for a, b in zip(sh_filas, sh_filas[1:]))
+    gap = [x["fraccion_tiempo_frente_a_completo"] / x["fraccion_consultas_frente_a_completo"] for x in sh_filas]
+    assert gap == sorted(gap, reverse=True)
     return v
