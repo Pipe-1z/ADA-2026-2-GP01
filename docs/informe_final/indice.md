@@ -26,7 +26,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - **Fuentes:** `fase0_verificacion_cache.json`, `registro_busqueda_recalificado_a4cd966.csv`, `fase7_estrategia.json`.
 - **Correcciones que se atienden:** I11 y la sección 0 de `docs/correcciones_primera_entrega.md`.
 
-## 2. Formalización (10 %) ◐
+## 2. Formalización (10 %) ◐ (borrador: `docs/informe_final/capitulos/02_formalizacion.md`; datos: `scripts/fase8_datos.py`)
 - **2.1 Ranuras, catálogo, instancias y oráculo.**
   - Fuente del número de tipos de restricción por partición, generado por script: `datos_visibles.json`.
   - Corrección I10.
@@ -183,6 +183,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - Håstad, J. (2001). Some optimal inapproximability results. *Journal of the ACM, 48*(4), 798–859. https://doi.org/10.1145/502090.502098
 - Karnin, Z., Koren, T., & Somekh, O. (2013). Almost optimal exploration in multi-armed bandits. *Proceedings of the 30th International Conference on Machine Learning*, PMLR 28(3), 1238–1246. https://proceedings.mlr.press/v28/karnin13.html
 - Jamieson, K., & Talwalkar, A. (2016). Non-stochastic best arm identification and hyperparameter optimization. *Proceedings of the 19th International Conference on Artificial Intelligence and Statistics*, PMLR 51, 240–248. https://proceedings.mlr.press/v51/jamieson16.html
+- Allen Institute for AI. (2026). *open-instruct* (commit a4cd966) [Software]. GitHub. https://github.com/allenai/open-instruct (verificadores de las restricciones; commit del 21-nov-2026 comprobado en el clon local).
 - Feige, U. (1998). A threshold of ln *n* for approximating set cover. *Journal of the ACM, 45*(4), 634–652. https://doi.org/10.1145/285055.285059
 
 **Notas:**
@@ -207,6 +208,6 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
    - pruebas en `pruebas/test_derivaciones.py`.
 2. ✅ `docs/derivaciones/reduccion_cobertura_maxima.md` (§3.5), con `desde_cobertura_maxima`, sus pruebas y la explicación en `docs/sustentacion/`.
 3. ✅ Script de la tabla del costo fijo (§6.4): `scripts/fase8_costo_fijo.py`.
-4. ☐ Scripts de tablas y figuras del informe (`scripts/informe/`) y armado del HTML y el PDF.
+4. ◐ Scripts del informe: `scripts/informe/valores.py` (cada número desde `resultados/`) y `armar.py` (plantillas con `{{clave}}`, numeración de tablas y ecuaciones, revisión de cifras escritas a mano). Falta el HTML y el PDF.
 5. ☐ Redacción, capítulo por capítulo.
 6. ☐ Apéndice E y auditoría de números (Fase 10).
