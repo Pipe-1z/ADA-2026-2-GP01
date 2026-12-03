@@ -23,13 +23,14 @@
   "validacion"
  ],
  "prueba": "McNemar exacta bilateral: p = min(1, 2·P(X ≤ min(b, c))), X ~ Binomial(b + c, 1/2)",
- "fuente": "cache/cache_oraculo.json de la T4 (copia de MyDrive/proyecto_oraculo/), oráculo del curso sin modelo",
+ "fuente": "caché de la T4 recalificado con a4cd966 (19.832 respuestas), copia local de MyDrive/proyecto_oraculo/fase7_a4cd966/cache/cache_oraculo.json en cache/cache_oraculo_fase7.json; oráculo del curso sin modelo",
+ "correccion_del_plan": "la primera versión (commit 81f8a23) decía MyDrive/proyecto_oraculo/, que es el caché original de la primera entrega; se corrigió antes de correr, sin cambiar ningún parámetro",
  "consultas_nuevas_permitidas": 0,
  "uso": "se reporta el p tal cual en el informe (§7.6); no cambia entrega.json ni la regla del margen",
- "fecha": "2026-12-03 18:01:34",
+ "fecha": "2026-12-03 18:13:03",
  "metadatos": {
-  "fecha": "2026-12-03 18:01:34",
-  "git_hash": "1b01bfe2d358d7aedf10d2fbf0698796ec0e21e3",
+  "fecha": "2026-12-03 18:13:03",
+  "git_hash": "909de751ee597dc1d751e24a8f735882c82a9809",
   "git_sucio": true,
   "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
   "hardware": {

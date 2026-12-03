@@ -2,7 +2,8 @@
 
 Compara, instancia por instancia, (5, 7, 0, 5, 1) y (0, 0, 0, 5, 1), con temperatura 0,0 y semilla 1, sobre las
 100 instancias de búsqueda y las 87 de validación. Los veredictos salen del caché de la T4 recalificado con
-open-instruct a4cd966 (``cache/cache_oraculo.json``, copia del de Drive), consultado con el oráculo del curso
+open-instruct a4cd966 (``MyDrive/proyecto_oraculo/fase7_a4cd966/cache/cache_oraculo.json``, copiado a
+``cache/cache_oraculo_fase7.json``; el ``cache/cache_oraculo.json`` local es el original sin recalificar), consultado con el oráculo del curso
 **sin modelo**: si falta una respuesta, se detiene (``ConsultaFueraDeCache``) en lugar de generarla.
 
 Prueba: McNemar exacta bilateral. Con b = instancias que pasan solo con la entregada y c = las que pasan solo
@@ -12,7 +13,7 @@ decide nada (la entrega se decidió con la regla del margen, fijada antes).
 Uso:
   python scripts/fase8_mcnemar.py --plan       escribe resultados/fase8_mcnemar_plan.json (se sube antes de correr)
   python scripts/fase8_mcnemar.py              corre la comparación → resultados/fase8_mcnemar.json
-  python scripts/fase8_mcnemar.py --cache RUTA usa otro archivo de caché de la T4
+  python scripts/fase8_mcnemar.py --cache RUTA usa otro archivo de caché de la T4 (por defecto cache/cache_oraculo_fase7.json)
 """
 
 import argparse
@@ -31,7 +32,8 @@ PLAN = {
     "semilla_oraculo": 1,
     "particiones": ["busqueda", "validacion"],
     "prueba": "McNemar exacta bilateral: p = min(1, 2·P(X ≤ min(b, c))), X ~ Binomial(b + c, 1/2)",
-    "fuente": "cache/cache_oraculo.json de la T4 (copia de MyDrive/proyecto_oraculo/), oráculo del curso sin modelo",
+    "fuente": "caché de la T4 recalificado con a4cd966 (19.832 respuestas), copia local de MyDrive/proyecto_oraculo/fase7_a4cd966/cache/cache_oraculo.json en cache/cache_oraculo_fase7.json; oráculo del curso sin modelo",
+    "correccion_del_plan": "la primera versión (commit 81f8a23) decía MyDrive/proyecto_oraculo/, que es el caché original de la primera entrega; se corrigió antes de correr, sin cambiar ningún parámetro",
     "consultas_nuevas_permitidas": 0,
     "uso": "se reporta el p tal cual en el informe (§7.6); no cambia entrega.json ni la regla del margen",
 }
@@ -110,7 +112,7 @@ def main():
         print("plan escrito en", escribir_plan("fase8_mcnemar_plan", PLAN))
         return
     from pathlib import Path
-    correr(Path(args.cache) if args.cache else rutas.dir_cache() / "cache_oraculo.json")
+    correr(Path(args.cache) if args.cache else rutas.dir_cache() / "cache_oraculo_fase7.json")
 
 
 if __name__ == "__main__":
