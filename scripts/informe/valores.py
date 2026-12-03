@@ -18,9 +18,9 @@ DELTA = 0.05
 MARGEN_ENTREGA = 0.03
 # Comunicaciones personales del monitor (APA 7: solo en el texto, sin entrada en las referencias). Fechas dadas
 # por el autor el 3-dic-2026. El nombre queda pendiente de confirmar: el que se recibió es el del autor.
-MONITOR_NOMBRE_APA = None             # p. ej. "J. Pérez" (iniciales y apellido real)
-MONITOR_FECHA_TECHO = "18 de noviembre de 2026"
-MONITOR_FECHA_VARIANTES = "19 de noviembre de 2026"
+MONITOR_NOMBRE_APA = "J. Manoel"      # confirmado por el autor el 3-dic-2026
+MONITOR_FECHA_TECHO = "noviembre de 2026"       # sin día: el autor no tiene la fecha exacta
+MONITOR_FECHA_VARIANTES = "noviembre de 2026"
 PENDIENTE_MONITOR = "[PENDIENTE: iniciales y apellido del monitor]"
 
 

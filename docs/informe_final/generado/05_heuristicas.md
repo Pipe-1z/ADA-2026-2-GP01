@@ -4,7 +4,7 @@ Los algoritmos exactos del Capítulo 4 cuestan Θ(n·k^m) consultas en el peor c
 
 Los experimentos de este capítulo usan los oráculos sintéticos de la Sección 2.3 con m = 5, k = 8 y n = 100, en cuatro variantes:
 
-- **Calibrado 24 % y calibrado 28 %.** Casos conjuntivos cuyos parámetros se eligieron para reproducir las cifras públicas del problema real: precisión inicial entre 8 % y 10 %, resultado del Algoritmo 3 entre 13 % y 14 % y promedio al azar menor que 5 %, con un óptimo entre 23 % y 25 % o entre 27 % y 29 %. Los dos óptimos corresponden al techo que el monitor indicó para el problema real ([PENDIENTE: iniciales y apellido del monitor], comunicación personal, 18 de noviembre de 2026), que no es un resultado de este proyecto. La calibración usa solo esas estadísticas y el registro de la primera entrega (`resultados/calibracion_sintetico.json` y `resultados/calibracion_sintetico_28.json`).
+- **Calibrado 24 % y calibrado 28 %.** Casos conjuntivos cuyos parámetros se eligieron para reproducir las cifras públicas del problema real: precisión inicial entre 8 % y 10 %, resultado del Algoritmo 3 entre 13 % y 14 % y promedio al azar menor que 5 %, con un óptimo entre 23 % y 25 % o entre 27 % y 29 %. Los dos óptimos corresponden al techo que el monitor indicó para el problema real (J. Manoel, comunicación personal, noviembre de 2026), que no es un resultado de este proyecto. La calibración usa solo esas estadísticas y el registro de la primera entrega (`resultados/calibracion_sintetico.json` y `resultados/calibracion_sintetico_28.json`).
 - **Disyuntivo.** El modelo de la reducción (Ecuación 6), con interacciones.
 - **Conjuntivo, toda opción rompe alguna familia** (en las tablas, «conjuntivo exigente»). Un caso conjuntivo en el que cada opción de cada ranura rompe al menos una familia, con interacciones.
 
@@ -12,7 +12,7 @@ En todos, la precisión es la exacta del sintético y las consultas se cuentan c
 
 ## 5.1 Algoritmos y Variantes Elegidos
 
-El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, y el monitor pidió una variante por algoritmo ([PENDIENTE: iniciales y apellido del monitor], comunicación personal, 19 de noviembre de 2026). La Tabla 8 resume la elección.
+El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, y el monitor pidió una variante por algoritmo (J. Manoel, comunicación personal, noviembre de 2026). La Tabla 8 resume la elección.
 
 **Tabla 8**
 *Algoritmos, Variantes y Justificación*

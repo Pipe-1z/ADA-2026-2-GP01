@@ -5,7 +5,7 @@
 **Formato.** El mismo de la primera entrega: APA 7, HTML exportado a PDF con Chromium (así se produjo `docs/referencia/Informe_primera_entrega_APA.pdf`).
 - Las tablas y figuras se generan con scripts desde `resultados/`. **Ningún número se escribe a mano** (CLAUDE.md, regla 4).
 - Toda afirmación teórica se demuestra o se cita (regla 9).
-- Las comunicaciones del monitor van **solo en el texto**, en formato APA 7 de comunicación personal (iniciales, apellido real y fecha exacta), **sin entrada** en la lista de referencias. Son dos y se citan por separado: el techo de 24 a 28 % (18 de noviembre de 2026) y el pedido de una variante por algoritmo (19 de noviembre de 2026). Se generan con `cita_monitor` en `scripts/informe/valores.py`; el nombre está pendiente de confirmar (el recibido el 3-dic-2026 era el del autor), y `armar.py --final` falla mientras falte.
+- Las comunicaciones del monitor van **solo en el texto**, en formato APA 7 de comunicación personal «(J. Manoel, comunicación personal, noviembre de 2026)», **sin entrada** en la lista de referencias y sin día (el autor no tiene la fecha exacta). Son dos y se citan por separado, con la misma forma: el techo de 24 a 28 % y el pedido de una variante por algoritmo. Se generan con `cita_monitor` en `scripts/informe/valores.py`.
 
 **Pesos de la rúbrica** (enunciado, §7): formalización 10 %, NP-dureza 10 %, T(n) del exacto 10 %, heurísticas con T(n) y cota 15 %, validación experimental 10 % y sustentación 45 %.
 
