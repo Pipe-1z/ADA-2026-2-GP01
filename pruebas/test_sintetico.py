@@ -274,3 +274,13 @@ def test_ranuras_con_nombres_del_proyecto():
     x = o.config(rol=0, estrategia=0, formato=0, estilo=5, cierre=1)
     assert list(x) == nombres + ["temperatura"]
     assert o.tamano_espacio() == 8 ** 5
+
+
+@pytest.mark.parametrize("v,razon,semilla", [(5, 4.26, 1), (6, 3.0, 2), (8, 5.0, 3)])
+def test_proposicion_configuracion_al_azar_da_siete_octavos_en_promedio(v, razon, semilla):
+    """Informe §3.4, Proposición 1: en la familia de 3-SAT (k = 2, tres pares en ranuras distintas por instancia),
+    el promedio de Acc sobre todas las configuraciones (= esperanza con ranuras al azar) es exactamente 7/8."""
+    o = generar_3sat(v, razon, semilla=semilla)
+    precisiones = [o.precision_exacta(c) for c in o.espacio()]
+    assert sum(precisiones) / len(precisiones) == pytest.approx(7 / 8)
+    assert max(precisiones) >= 7 / 8 - 1e-12

@@ -43,7 +43,7 @@ def valores():
     k_unicos = sorted(set(cat["k_p"]))
     assert len(k_unicos) == 1, "el texto supone el mismo k en todas las ranuras"
     v.update({
-        "datos.m": num(cat["m"]), "datos.k": num(k_unicos[0]), "datos.suma_k": num(cat["suma_k_p"]),
+        "datos.m": num(cat["m"]), "datos.k": num(k_unicos[0]), "datos.k_relleno": num(k_unicos[0] - 2), "datos.suma_k": num(cat["suma_k_p"]),
         "datos.ranuras": ", ".join(f"`{r}`" for r in cat["ranuras"]),
         "datos.C": num(cat["espacio"]), "datos.log2C": num(cat["log2_espacio"]),
         "datos.num_temperaturas": num(cat["num_temperaturas"]),

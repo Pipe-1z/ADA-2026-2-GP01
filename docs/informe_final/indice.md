@@ -37,7 +37,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - **2.4 Parte 2:** consultas limitadas y ruidosas; presupuesto B; Hoeffding (1963).
 - **2.5 Variante: temperatura.** Espacio C′ = C × T; temperatura como sexta ranura.
 
-## 3. NP-dureza por reducción (10 %) ◐
+## 3. NP-dureza por reducción (10 %) ◐ (borrador: `docs/informe_final/capitulos/03_np_dureza.md`; sustentación: `docs/sustentacion/reduccion_3sat.md`)
 - **3.1 Pertenencia a NP.**
 - **3.2 3-SAT y la transformación:**
   - una ranura por variable, k = 2;

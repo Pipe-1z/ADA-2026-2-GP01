@@ -34,6 +34,13 @@ PERMITIDO = re.compile(
     r"|\b(19|20)\d{2}\b"                              # años sueltos en el texto de una cita narrativa
     r"|§\s*\d+(\.\d+)*"                               # referencias a secciones
     r"|\b(Secci[oó]n(es)?|Cap[ií]tulos?|Ap[eé]ndices?)\s+\d+(\.\d+)*(\s*(y|,)\s*\d+(\.\d+)*)*"  # referencias cruzadas
+    r"|\b(Teorema|Proposici[oó]n|Lema|Corolario|Definici[oó]n)\s+\d+(\.\d+)*"  # resultados numerados
+    r"|\bp\.\s*\d+"                                # páginas de una cita
+    r"|\b(MAX-)?E?\d+-SAT\b"                       # nombres de problemas (3-SAT, MAX-E3-SAT)
+    r"|\b[17]/8\b|1 − 1/e|\(1/2\)³"                # constantes de las cotas teóricas
+    r"|[A-Za-zσ]_\{?\d+\}?"                          # subíndices (x_1, i_2, S_{c_1})
+    r"|^\s*\d+\.\s"                                  # numeración de listas
+    r"|«[^»]*»"                                       # texto citado literalmente
     r"|`[^`]*`"                                       # código y nombres de archivo
     r"|\b[A-Za-zÁÉÍÓÚáéíóúñ]+\d+\b"                   # subíndices pegados (k1, i2, O5)
     r"|^#+ .*$"                                       # títulos

@@ -4,3 +4,5 @@
 0,0     # temperatura 0,0 (nombre del nivel, no un resultado)
 7       # índices del 0 al 7 del catálogo (descripción de la interfaz del curso)
 9       # ejemplo literal de una restricción del benchmark («menos de 9 veces»)
+100     # t = 1 escrito como 100 % de precisión (definición del umbral)
+3       # tres literales por cláusula (3-SAT) e índices de ranura del ejemplo de la reducción
