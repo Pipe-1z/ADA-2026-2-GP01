@@ -32,8 +32,9 @@ Cualquier configuración con c₃ = 1 aprueba las dos: Acc = 1, igual que x₃ =
 ## El 7/8: dos caras de la misma moneda
 
 - **Lo imposible (Håstad, 2001):** ningún algoritmo polinomial garantiza más de 7/8 + ε del óptimo en MAX-E3-SAT, salvo P = NP. Como en mi familia Acc es la fracción de cláusulas satisfechas, lo mismo vale para mis configuraciones.
-- **Lo posible (lo demuestro yo, Proposición 3.7):** si elijo cada ranura al azar, una instancia falla solo si no aparece ninguno de sus 3 pares. Cada uno aparece con probabilidad 1/2 y de forma independiente, porque están en ranuras distintas. Falla con probabilidad 1/8, así que la precisión esperada es 7/8.
-- Juntas: en esta familia 7/8 es el umbral exacto.
+- **Lo posible en esperanza (lo demuestro yo, Proposición 3.7):** si elijo cada ranura al azar, una instancia falla solo si no aparece ninguno de sus 3 pares. Cada uno aparece con probabilidad 1/2 y de forma independiente, porque están en ranuras distintas. Falla con probabilidad 1/8, así que la precisión esperada es 7/8.
+- Juntas: en esta familia 7/8 se alcanza **en esperanza** y nada mayor se puede garantizar (salvo P = NP).
+- **Cuidado al decirlo:** es un promedio sobre configuraciones aleatorias. Una configuración concreta puede dar menos, y no afirmo que exista un algoritmo determinista que garantice 7/8 con el oráculo como caja negra.
 - Ejemplo donde el óptimo es 7/8: las 8 cláusulas posibles sobre x₁, x₂, x₃; cada asignación falsifica exactamente una.
 
 ## Preguntas de práctica
