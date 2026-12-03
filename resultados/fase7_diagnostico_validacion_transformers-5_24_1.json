@@ -1,0 +1,85 @@
+{
+ "descripcion": "Diagnóstico de la diferencia de validación de la configuración entregada: 13/87 en el paso entrega de la Fase 7 (30-nov) frente a 14/87 en notebook_evaluacion.ipynb (2-dic)",
+ "parametros": {
+  "etiqueta": "transformers-5.24.1",
+  "config": {
+   "rol": 5,
+   "estrategia": 7,
+   "formato": 0,
+   "estilo": 5,
+   "cierre": 1,
+   "temperatura": 0.0
+  }
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-03 22:11:15",
+  "git_hash": "435631700ef407274607939581dc97a029a8211c",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.13.18",
+   "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+   "procesador": "x86_64",
+   "colab": true,
+   "gpu": null,
+   "paquetes": {
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "1.33.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.20",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.14.1+cpu",
+   "cuda_torch": null
+  }
+ },
+ "datos": {
+  "versiones": {
+   "python": "3.13.18",
+   "paquetes": {
+    "torch": "2.14.1+cpu",
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.20",
+    "en_core_web_sm": "3.8.0",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "open_instruct": "a4cd966a9e202843baba653115045e6fd6f473db",
+   "archivos_del_curso_sha256": {
+    "oraculo.py": "d6c3b4e4fdd3014b9a2f1ca9ca226f5ee69b9d829db9c26aaa4d4f9d7fce9ad4",
+    "ayudas.py": "6bcd7cbefe673b9926edc10cb526680dd5e5ff929af3f016b7495c7c6be4b46c",
+    "datos_visibles.json": "b50a6c384807b2a95e9e178339a3a91188467658d25108efa3bb23ec22415936"
+   }
+  },
+  "cache": "cache_validacion_transformers-5.24.1.json",
+  "comparacion_con_el_paso_entrega": {
+   "instancias": 87,
+   "sin_par_en_la_referencia": [],
+   "aciertos": {
+    "referencia": 13,
+    "nuevo": 13
+   },
+   "mismo_texto": 87,
+   "texto_distinto": 0,
+   "mismo_texto_veredicto_distinto": 0,
+   "texto_distinto_veredicto_distinto": 0,
+   "cambian_de_veredicto": [],
+   "diferencias": []
+  },
+  "consultas_generadas": 0,
+  "generado_con": "este script, que antes de generar comprueba que las versiones instaladas son las del plan con esta etiqueta y se detiene si no lo son; las versiones de 'versiones' son las del entorno de esta comparación, no necesariamente las de la generación"
+ }
+}

@@ -152,12 +152,26 @@ El archivo completo de la retroalimentación todavía no está en `docs/referenc
 - **Corrida con 5.25.0** (diagnóstico, copia en `notebooks/ejecuciones/diagnostico_validacion_2026-12-03_transformers-5.25.0.ipynb`): **14/87 (16,1 %)**, lo mismo que el notebook de evaluación del 2-dic.
 - **Notebook de evaluación con las versiones fijadas** (transformers 5.24.1; versiones impresas y guardadas en su salida): **13/87 (14,9 %)**, lo mismo que el paso entrega. Queda guardado con sus salidas en `notebooks/notebook_evaluacion.ipynb` (regla 18).
 - **Familias de la primera restricción violada:** entre 5.24.1 y 5.25.0 solo cambia `letters` (6 frente a 5). El reparto dentro de las familias también cambia: `paragraphs:paragraphs2` (4) entra en la lista de las 8 restricciones más violadas solo con 5.25.0, aunque la familia `paragraphs` suma 4 en los dos casos. Por eso puede haber más de una instancia con texto distinto.
-- **Conclusión, con lo medido:** con las mismas versiones se reproduce 13/87, y con 5.25.0 se reproduce 14/87 en dos sesiones distintas. La diferencia la explica la versión de transformers (junto con la de `huggingface_hub` que arrastra), no el azar de una corrida.
+- **Conclusión agregada:** con las mismas versiones se reproduce 13/87, y con 5.25.0 se reproduce 14/87 en dos sesiones distintas. La comparación instancia por instancia, más abajo, lo confirma.
 - **Comparación instancia por instancia:** falló dos veces por un error del script, no del experimento.
   - **Causa real:** en los datos los ids son enteros (`315`, partición de validación), y en la clave del caché (`Qwen/Qwen3-1.7B|b28b4bcb|315|1`: modelo, configuración, instancia, semilla) son texto. El script comparaba texto con enteros y nunca encontraba la instancia.
   - **Diagnóstico equivocado:** la primera corrección suponía que el problema era la semilla «1» de la clave, y no resolvía nada. La prueba usaba ids de texto y por eso no reproducía el fallo.
   - **Corrección:** ahora los ids se pasan a texto y la clave se lee con el formato observado: cuatro campos, el tercero es el id. Hay una prueba de punta a punta (`--solo-comparar`, con los ids reales de `dividir` y claves con ese formato) que falla con el script anterior con el mismo error de Colab y pasa con el corregido. Corrida localmente sobre las 87 claves reales de validación del caché de la primera entrega, identifica las 87 instancias.
-  - **Pendiente:** correr `--solo-comparar` en Colab (sin GPU). Hasta tenerla, no se puede decir qué instancias cambiaron ni si cambió el texto o solo el veredicto.
+  - Corrida en Colab sin GPU el 3-dic (commit `4356317`; copia en `notebooks/ejecuciones/diagnostico_validacion_2026-12-03_comparacion_cpu.ipynb`; resultados abajo).
+
+**Comparación instancia por instancia (cerrada).** Resultados en `resultados/fase7_diagnostico_validacion_transformers-5_24_1.json` y `..._5_25_0.json`. La referencia son las respuestas del paso entrega del 30-nov, en el caché principal de la T4.
+- **transformers 5.24.1:** las **87 respuestas son idénticas, texto por texto**, a las del paso entrega: 13/87 en los dos casos y 0 diferencias. Esto confirma de forma directa lo que solo estaba inferido por fechas: el paso entrega se generó con un entorno que produce exactamente las mismas respuestas que 5.24.1.
+- **transformers 5.25.0:** **12 de 87 textos cambian** (ids 341, 354, 396, 438, 486, 510, 514, 617, 641, 715, 728 y 751).
+- **Texto o veredicto:**
+  - **0 instancias** tienen el mismo texto con otro veredicto. Los verificadores (a4cd966) se comportan igual; lo que cambia es el texto que genera el modelo.
+  - **10 de los 12** textos distintos tienen el mismo veredicto.
+  - **2 cambian de veredicto:**
+    - **354** pasa de fallar (`paragraphs:paragraphs`) a aprobar. El texto diverge desde el carácter 15: con 5.24.1 el modelo copia la instrucción («your entire response should be in english…») y con 5.25.0 la cumple. Es la única instancia que cambia el resultado: **13 → 14**.
+    - **438** sigue fallando, pero por otra restricción: `letters:letter_counting2` con 5.24.1 y `paragraphs:paragraphs2` con 5.25.0. Por eso `paragraphs:paragraphs2` aparecía en la lista del notebook del 2-dic, y `letters` bajaba de 6 a 5: es una reasignación de la primera restricción violada, no un fallo nuevo.
+- **Dónde empiezan a divergir:** en la mayoría, a mitad del texto o más adelante (del 21 % al 100 % de la respuesta de referencia). En 396, el texto de 5.24.1 termina donde el de 5.25.0 continúa, con el mismo prefijo de 797 caracteres. En 354 y 728 la divergencia es casi inmediata (carácter 15 y 73). Es lo esperable de un cambio numérico pequeño en fp16 que, con decodificación voraz, cambia un token y desde ahí todo lo que sigue.
+- **Conclusión:** la diferencia 13/87 frente a 14/87 la causa **el cambio de transformers 5.24.1 → 5.25.0** (con `huggingface_hub`, que se actualiza con él), que cambia el texto generado en 12 de 87 instancias y el veredicto en 1. No la causan los verificadores, ni los archivos del curso, ni el azar de una corrida.
+  - **Consecuencia para la sesión 7 (subespacio, 1-dic, transformers inferida 5.25.0):** se confirma que las versiones generan respuestas distintas. Las 3.200 respuestas del subespacio pertenecen a otra versión que las de la estrategia (c). Esto se dice al comparar números de los dos pasos; el análisis interno del subespacio no cambia.
+- **Aviso de instalación (3-dic):** pip avisa que spacy 3.8.20 fue retirada de PyPI («yanked», «incomplete due to size limit»). Con la versión fijada exacta se sigue instalando y los verificadores dan lo mismo: 0 veredictos distintos con el mismo texto. Si algún día dejara de instalarse, el notebook de evaluación fallaría en la celda 1, de forma visible.
 - **Fuera de la bitácora:** estas corridas no entran en la bitácora ni en el libro de la Fase 7, porque usan cachés aparte. Son 2 × 87 consultas del diagnóstico y 87 del notebook de evaluación, con su propio caché.
 - **Ejecución accidental de preparar:** la sesión del 3-dic volvió a ejecutar `preparar`. No cambió el caché (ya existía) ni generó consultas, pero reescribió `fase7_preparar.json` en Drive con el libro de ese día (19.832). El repositorio conserva el original del 25-nov (6.087), y `preparar` ya no reescribe su resultado si existe.
 
@@ -165,12 +179,12 @@ El archivo completo de la retroalimentación todavía no está en `docs/referenc
 - se midió con el mismo entorno que todos los números de búsqueda de la Fase 7 (17 % y 13 %);
 - era la que fijaba el plan de la Fase 7.
 
-El 14/87 se reporta como comprobación de reproducibilidad, junto con su causa una vez confirmada. **No se ajusta nada para hacer coincidir los números.** La diferencia es de 1 de 87 instancias y no cambia ninguna conclusión. La validación no decide nada (regla 16), así que `entrega.json` no cambia.
+El 14/87 se reporta como comprobación de reproducibilidad, con su causa ya confirmada: el texto de la instancia 354 cambia con transformers 5.25.0. El notebook de evaluación con versiones fijadas reproduce 13/87. **No se ajusta nada para hacer coincidir los números.** La diferencia es de 1 de 87 instancias y no cambia ninguna conclusión. La validación no decide nada (regla 16), así que `entrega.json` no cambia.
 
 **Corrección para que sea reproducible.** El notebook de evaluación y el lanzador fijan ahora las versiones vigentes el 30-nov (transformers 5.24.1, accelerate 1.16.0, bitsandbytes 0.50.2, nltk 3.10.4, spacy 3.8.20, emoji 2.16.0, langdetect 1.0.9 e immutabledict 4.3.1). El notebook de evaluación imprime y guarda las versiones instaladas, y los metadatos de todo resultado nuevo registran las versiones de estos paquetes (`hardware.versiones_de_paquetes`).
 - **Límite:** la docente corre el notebook en el Colab de ese día. Si Colab cambia de torch o de Python y la versión fijada deja de instalarse, el número puede volver a diferir. El notebook lo deja visible con su aviso de versiones.
 
-**Consecuencia para la sesión 7 (subespacio), si el diagnóstico confirma que 5.24.1 y 5.25.0 generan respuestas distintas.** Las 3.200 respuestas del subespacio se habrían generado con otra versión que las de la estrategia (c).
+**Consecuencia para la sesión 7 (subespacio); confirmado el 3-dic que 5.24.1 y 5.25.0 generan respuestas distintas.** Las 3.200 respuestas del subespacio se habrían generado con otra versión que las de la estrategia (c).
 - El análisis del subespacio (óptimo, óptimos locales, poda, variantes del nivel b) es internamente consistente, porque todas sus respuestas son de la misma versión.
 - Las comparaciones entre números del subespacio y de (c) mezclan versiones y deben decirlo.
 
