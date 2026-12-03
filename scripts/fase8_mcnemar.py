@@ -80,6 +80,18 @@ def correr(ruta_cache):
         inst = particiones[nombre]
         pasa = {k: aciertos(curso, config(v), inst, PLAN["semilla_oraculo"]) for k, v in PLAN["configuraciones"].items()}
         datos[nombre] = comparar(pasa["entregada"], pasa["anterior"], [x["id"] for x in inst])
+    # Control del caché: debe estar recalificado con a4cd966. La anterior da 13/100 en búsqueda con a4cd966 y
+    # 14/100 con los verificadores de la primera entrega; la entregada, la precisión del paso entrega.
+    from oraculo_ada.registro import cargar_resultado
+    e = cargar_resultado("fase7_entrega")["datos"]
+    esperado = {"aciertos_anterior": round(e["actual"] * len(busqueda)),
+                "aciertos_entregada": round(e["precision_nueva"] * len(busqueda))}
+    obtenido = {k: datos["busqueda"][k] for k in esperado}
+    if obtenido != esperado:
+        raise SystemExit(f"el caché no reproduce fase7_entrega.json ({obtenido} frente a {esperado}): "
+                         "¿es el caché original sin recalificar con a4cd966?")
+    if datos["validacion"]["aciertos_entregada"] != e["validacion"]["aciertos"]:
+        raise SystemExit("la validación de la entregada no coincide con fase7_entrega.json")
     guardar_resultado("fase8_mcnemar", descripcion=PLAN["descripcion"], parametros=PLAN,
                       semilla=PLAN["semilla_oraculo"], datos=datos)
     for nombre in PLAN["particiones"]:
