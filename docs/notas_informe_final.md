@@ -119,7 +119,7 @@ El archivo completo de la retroalimentación todavía no está en `docs/referenc
 
 - Ver `docs/correcciones_primera_entrega.md` (Fases 8 y 9).
 
-## 14. Validación de la configuración entregada: 13/87 en la Fase 7 frente a 14/87 en el notebook de evaluación (2 de diciembre de 2026)
+## 14. Validación de la configuración entregada: 13/87 en la Fase 7 frente a 14/87 en el notebook de evaluación (2 y 3 de diciembre de 2026)
 
 **Hechos.**
 - **Paso entrega de la Fase 7** (30-nov, Colab T4): 13/87 = 14,9 % (`resultados/fase7_entrega.json`).
@@ -139,14 +139,23 @@ El archivo completo de la retroalimentación todavía no está en `docs/referenc
 - Por eso, todas las sesiones con GPU del 25 al 30 de noviembre corrieron con 5.24.1: preparar, tiempo, pendiente, estrategia y entrega.
 - La sesión 7 (subespacio) empezó el 1-dic a las 19:46 UTC y por eso habría corrido con 5.25.0.
 - El notebook de evaluación del 2-dic corrió con 5.25.0 o 5.25.1.
-- `huggingface_hub` 2.5.0 (26-nov) solo maneja descargas y ya estaba vigente el 30-nov.
+- `huggingface_hub` no se instala de forma explícita. Con transformers 5.24.1 queda la versión de Colab (1.33.0, registrada el 3-dic en `fase7_preparar.json` de Drive). Con 5.25.0, pip la sube a 2.5.0 (aviso de conflicto con `datasets` en las copias del 2 y del 3-dic). Las dos cosas cambian juntas y no se pueden separar con estas corridas; `huggingface_hub` solo maneja descargas.
 - torch es 2.14.1+cu130 en todas las corridas T4 que lo registran.
 
 **Hipótesis y diagnóstico (plan en `resultados/fase7_diagnostico_validacion_plan.json`, escrito antes de correr).** La causa sería la versión de `transformers`: en fp16, un cambio en la implementación puede cambiar algunas respuestas.
 - `notebooks/diagnostico_validacion.ipynb` regenera las 87 respuestas con transformers 5.24.1 y con 5.25.0. Usa un caché aparte; el caché principal de la T4 solo se lee.
 - `scripts/diagnostico_validacion.py` compara las respuestas instancia por instancia con las del paso entrega, separando dos casos: cambió el texto generado, o el texto es el mismo y solo cambió el veredicto.
 - Costo: 2 × 87 consultas.
-- **Pendiente de correr; hasta entonces la causa es una hipótesis, no un hecho.**
+
+**Resultados del 3 de diciembre (Colab T4).**
+- **Corrida con 5.24.1** (diagnóstico): generó sus 87 respuestas en `cache_validacion_transformers-5.24.1.json`. Su salida no quedó guardada, porque la segunda corrida se hizo en el mismo notebook.
+- **Corrida con 5.25.0** (diagnóstico, copia en `notebooks/ejecuciones/diagnostico_validacion_2026-12-03_transformers-5.25.0.ipynb`): **14/87 (16,1 %)**, lo mismo que el notebook de evaluación del 2-dic.
+- **Notebook de evaluación con las versiones fijadas** (transformers 5.24.1; versiones impresas y guardadas en su salida): **13/87 (14,9 %)**, lo mismo que el paso entrega. Queda guardado con sus salidas en `notebooks/notebook_evaluacion.ipynb` (regla 18).
+- **Familias de la primera restricción violada:** entre 5.24.1 y 5.25.0 solo cambia `letters` (6 frente a 5). El reparto dentro de las familias también cambia: `paragraphs:paragraphs2` (4) entra en la lista de las 8 restricciones más violadas solo con 5.25.0, aunque la familia `paragraphs` suma 4 en los dos casos. Por eso puede haber más de una instancia con texto distinto.
+- **Conclusión, con lo medido:** con las mismas versiones se reproduce 13/87, y con 5.25.0 se reproduce 14/87 en dos sesiones distintas. La diferencia la explica la versión de transformers (junto con la de `huggingface_hub` que arrastra), no el azar de una corrida.
+- **Comparación instancia por instancia:** falló por un error del script, no del experimento. La semilla, último campo de la clave, coincide con el id "1" de una instancia de validación. Está corregido, con prueba, y se rehace sin GPU con `--solo-comparar` sobre los dos cachés aparte (celda nueva del notebook de diagnóstico). **Pendiente:** hasta tenerla, no se puede decir qué instancias cambiaron ni si cambió el texto o solo el veredicto.
+- **Fuera de la bitácora:** estas corridas no entran en la bitácora ni en el libro de la Fase 7, porque usan cachés aparte. Son 2 × 87 consultas del diagnóstico y 87 del notebook de evaluación, con su propio caché.
+- **Ejecución accidental de preparar:** la sesión del 3-dic volvió a ejecutar `preparar`. No cambió el caché (ya existía) ni generó consultas, pero reescribió `fase7_preparar.json` en Drive con el libro de ese día (19.832). El repositorio conserva el original del 25-nov (6.087), y `preparar` ya no reescribe su resultado si existe.
 
 **Decisión (fijada en el plan antes del diagnóstico).** La validación oficial es **13/87 (14,9 %)**, la del paso entrega:
 - se midió con el mismo entorno que todos los números de búsqueda de la Fase 7 (17 % y 13 %);
@@ -165,4 +174,4 @@ El 14/87 se reporta como comprobación de reproducibilidad, junto con su causa u
 - Resultado: 17 % (0,0), 13 % (0,3) y 14 % (0,7).
 - McNemar exacto frente a 0,0: p = 0,125 y p = 0,375.
 - No supera el margen de entrega.
-- Copia en `notebooks/ejecuciones/lanzador_fase7_2026-12-02_temperatura.ipynb`; falta traer `resultados/fase7_temperatura.json` desde Drive.
+- Copia en `notebooks/ejecuciones/lanzador_fase7_2026-12-02_temperatura.ipynb`; resultado en `resultados/fase7_temperatura.json` (traído de Drive el 3-dic; la huella del plan coincide con la del commit).

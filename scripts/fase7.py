@@ -310,6 +310,12 @@ def paso_preparar(args):
         registrar_primera_entrega(o, rutas.RAIZ / "resultados" / "registro_busqueda.csv", busqueda,
                                   config_validada=o.config([0, 0, 0, 5, 1]), n_validacion=len(validacion))
     actual = o.evaluar(o.config([0, 0, 0, 5, 1])).precision
+    if (rutas.dir_resultados() / "fase7_preparar.json").exists():
+        # Volver a correr preparar no reescribe su resultado: es el registro de la primera preparación (el 3-dic
+        # una nueva ejecución lo reescribió con el libro de ese día; el repositorio conserva el original).
+        print(f"preparar ya estaba hecho; resultado sin cambios. Hoy: {o.total_registrado()} consultas en el libro; "
+              f"(0,0,0,5,1) = {actual:.0%} en búsqueda (a4cd966)")
+        return
     guardar_resultado("fase7_preparar", descripcion="Fase 7: caché de la T4 recalificado con a4cd966 y libro de "
                       "consultas de la primera entrega", parametros={"cache_original": args.cache_original},
                       semilla=None, datos={"veredictos_distintos": None if cambios is None else len(cambios),

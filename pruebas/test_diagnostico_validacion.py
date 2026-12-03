@@ -63,3 +63,10 @@ def test_notebooks_fijan_las_versiones_del_plan(diag):
 def test_metadatos_registran_versiones_de_paquetes():
     paquetes = info_hardware()["paquetes"]
     assert "transformers" in paquetes and "nltk" in paquetes
+
+
+def test_la_semilla_de_la_clave_no_se_confunde_con_el_id_1(diag):
+    # Fallo de la corrida del 3-dic: la clave termina en la semilla 1 y "1" también es un id de validación.
+    ids = {"1", "315"}
+    assert diag.id_de("Qwen/Qwen3-1.7B|b28b4bcb|315|1", ids) == "315"
+    assert diag.id_de("Qwen/Qwen3-1.7B|b28b4bcb|1|1", ids) == "1"

@@ -15,6 +15,7 @@ Uso (notebooks/diagnostico_validacion.ipynb, en Colab):
     python scripts/diagnostico_validacion.py --plan                      # (local) escribe el plan
     python scripts/diagnostico_validacion.py --etiqueta transformers-5.24.1          # estimación, sin GPU
     python scripts/diagnostico_validacion.py --etiqueta transformers-5.24.1 --confirmar   # ≤ 87 consultas
+    python scripts/diagnostico_validacion.py --etiqueta transformers-5.24.1 --solo-comparar   # sin GPU
     python scripts/diagnostico_validacion.py --comparar RUTA --etiqueta NOMBRE       # sin GPU: otro caché
 """
 
@@ -88,7 +89,9 @@ def versiones():
 
 
 def id_de(clave, ids):
-    partes = [p for p in clave.split("|") if p in ids]
+    # El último campo de la clave es la semilla (1), que coincide con el id de una instancia de validación:
+    # se busca el id solo en los campos anteriores (corrige el fallo de la corrida del 3-dic).
+    partes = [p for p in clave.split("|")[:-1] if p in ids]
     if len(partes) != 1:
         raise ValueError(f"no se pudo identificar la instancia de la clave {clave!r}")
     return partes[0]
@@ -152,6 +155,8 @@ def main():
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--etiqueta")
     ap.add_argument("--confirmar", action="store_true")
+    ap.add_argument("--solo-comparar", action="store_true",
+                    help="sin GPU ni comprobación de versiones: compara un caché aparte ya completo")
     ap.add_argument("--comparar", help="caché ajeno (p. ej. el del notebook de evaluación) para comparar sin GPU")
     ap.add_argument("--transformers-del-origen", help="(con --comparar) versión de transformers con que se generó")
     args = ap.parse_args()
@@ -184,6 +189,17 @@ def main():
 
     if args.etiqueta not in PLAN["corridas"]:
         raise SystemExit(f"etiqueta fuera del plan: {list(PLAN['corridas'])}")
+    if args.solo_comparar:
+        ruta_cache = rutas.dir_cache() / f"cache_validacion_{args.etiqueta}.json"
+        nuevo = leer_cache(ruta_cache)
+        if len(nuevo) != len(validacion):
+            raise SystemExit(f"el caché aparte tiene {len(nuevo)} respuestas, se esperaban {len(validacion)}")
+        guardar(args.etiqueta, ruta_cache, comparar(nuevo, principal, ids), {
+            "consultas_generadas": 0,
+            "generado_con": "este script, que antes de generar comprueba que las versiones instaladas son las del "
+                            "plan con esta etiqueta y se detiene si no lo son; las versiones de 'versiones' son las "
+                            "del entorno de esta comparación, no necesariamente las de la generación"})
+        return
     esperadas = dict(PLAN["versiones_fijadas_en_las_dos"], transformers=args.etiqueta.split("-", 1)[1])
     distintas = {p: (v["paquetes"].get(p), e) for p, e in esperadas.items() if v["paquetes"].get(p) != e}
     if distintas:

@@ -1,0 +1,62 @@
+{
+ "descripcion": "Fase 7, experimento real (c) de las variantes: la configuración ganadora con temperatura 0,3 y 0,7",
+ "parametros": {
+  "descripcion": "Fase 7, experimento real (c) de las variantes: la configuración ganadora con temperatura 0,3 y 0,7",
+  "configuraciones": "(5, 7, 0, 5, 1) con temperatura 0,3 y con 0,7, en ese orden",
+  "instancias": "las 100 de búsqueda, todas a la vez (una evaluación por temperatura)",
+  "semilla": "1: el parámetro semilla de Oraculo.evaluar (interfaz pública), el mismo de toda la búsqueda",
+  "consultas": "a lo sumo 200 nuevas (tope); las que ya estén en el libro no se generan. La estrategia (c) termina con el Algoritmo 3, cuyo último paso prueba las temperaturas, así que pueden estar ya hechas",
+  "muestreo_no_determinista": "con temperatura > 0 la respuesta es una muestra aleatoria. Con la semilla fija la evaluación se puede repetir solo si corre completa y con los mismos lotes: si se corta a la mitad, las respuestas que falten se generan con otro estado del generador. No se repite con otras semillas (costo); el resultado es UNA muestra por temperatura y se reporta así, con la bitácora de la sesión",
+  "comparacion": "pareada con la temperatura 0,0 de la misma configuración (en el caché, 0 consultas): instancias que pasan con una y no con la otra, y prueba exacta de McNemar (binomial sobre los pares discordantes, dos colas)",
+  "que_permite_concluir": "con n = 100, el error estándar de una precisión cercana a 17 % es de unos 3,8 puntos; solo diferencias grandes (del orden de 8 a 10 puntos) se distinguen del azar del muestreo de instancias, y además está el azar de la generación. Permite: (1) completar para la configuración nueva el paso de temperatura del Algoritmo 3; (2) decir si alguna temperatura es claramente peor o mejor en estas 100 instancias. No permite afirmar que una temperatura sea mejor en general ni generalizar al test privado",
+  "entrega": "regla 16: entrega.json cambiaría solo si una temperatura llega a 17 % + 3 puntos = 20 % o más; como sería una sola muestra de un proceso aleatorio, en ese caso se informa al autor y no se cambia nada sin su confirmación",
+  "validacion": "no se mide en este experimento",
+  "tiempo_estimado": "costo fijo por evaluación más costo por consulta, de resultados/fase7_tiempo.json: T ≈ a + b·n por evaluación"
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-02 19:38:37",
+  "git_hash": "ed1b28612f1f8f9b33b1d032eb7eca555358f065",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.13.16",
+   "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+   "procesador": "x86_64",
+   "colab": true,
+   "gpu": "Tesla T4",
+   "torch": "2.14.1+cu130",
+   "cuda_torch": "13.0",
+   "gpu_capacidad": "7.5",
+   "gpu_memoria_gb": 15.64,
+   "driver": "580.82.07"
+  }
+ },
+ "datos": {
+  "precision": {
+   "0.0": 0.17,
+   "0.3": 0.13,
+   "0.7": 0.14
+  },
+  "consultas_nuevas_analisis": 0,
+  "generadas": {
+   "0.0": 0,
+   "0.3": 0,
+   "0.7": 0
+  },
+  "plan_sha256": "c299d57d3b2e6260a1d3146ccf4567f19af56bb693d9674e12ad2c89d3dffee1",
+  "comparacion_con_0": {
+   "0.3": {
+    "pasan_solo_con_t": 0,
+    "pasan_solo_con_0": 4,
+    "p_mcnemar_exacta": 0.125
+   },
+   "0.7": {
+    "pasan_solo_con_t": 1,
+    "pasan_solo_con_0": 4,
+    "p_mcnemar_exacta": 0.375
+   }
+  },
+  "supera_margen_de_entrega": false
+ }
+}
