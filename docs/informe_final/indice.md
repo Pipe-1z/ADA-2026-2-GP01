@@ -65,7 +65,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
     - da la cota de inaproximabilidad 7/8 (Håstad, 2001).
   - **Comparación:** la construcción reparada (q ranuras con la colección completa como opciones, una instancia por elemento) cumple Acc·u = cobertura. Da una segunda prueba de NP-completitud y la cota de inaproximabilidad de Feige (1998, Teorema 5.3, p. 648): ninguna garantía polinomial mayor que 1 − 1/e + ε, salvo P = NP (en Cobertura Máxima el voraz sí garantiza 1 − 1/e). Es **más fuerte** que la de 7/8 porque 1 − 1/e < 7/8, pero para una familia con k_p = r opciones por ranura, que crece con la entrada; la de 3-SAT vale ya con k_p = 2.
 
-## 4. Algoritmos exactos y deducción de T(n) (10 %) ✅
+## 4. Algoritmos exactos y deducción de T(n) (10 %) ◐ (borrador: `docs/informe_final/capitulos/04_algoritmos_exactos.md`; sustentación: `docs/sustentacion/algoritmo1_backtracking.md`)
 - **4.1 Fuerza bruta:** T = n·k^m.
 - **4.2 Algoritmo 1, backtracking con poda por cota:** árbol, cota, Lemas 1 y 2 (admisibilidad), peor caso por conteo paso a paso y medición de la poda.
   - Fuente: `docs/derivaciones/algoritmo1_backtracking.md`.
