@@ -193,3 +193,16 @@ El 14/87 se reporta como comprobación de reproducibilidad, con su causa ya conf
 - McNemar exacto frente a 0,0: p = 0,125 y p = 0,375.
 - No supera el margen de entrega.
 - Copia en `notebooks/ejecuciones/lanzador_fase7_2026-12-02_temperatura.ipynb`; resultado en `resultados/fase7_temperatura.json` (traído de Drive el 3-dic; la huella del plan coincide con la del commit).
+
+## 15. Semana de entrega y familias del test privado (3 de diciembre de 2026)
+
+**Semana 16, confirmada por el monitor.** `entrega.json` pasa de la semana 11 (provisional, la que escribió la propuesta de la Fase 7 en `resultados/fase7_entrega.json`) a la **16**. La configuración no cambia. `pruebas/verificar_entrega.py` exige la semana 16 y acepta que la propuesta de la Fase 7 diga 11.
+- El notebook de evaluación lee `entrega.json` del fork en GitHub cada vez que se ejecuta, y la semana no interviene en la evaluación: solo se imprime y se copia a `resultado_evaluacion.json`.
+- La copia con salidas del 3-dic (`notebooks/notebook_evaluacion.ipynb`, 13/87) muestra la semana 11 porque se ejecutó antes del cambio. Su precisión sigue siendo válida y **no se vuelve a correr** (no se gasta GPU por un dato que no cambia la evaluación).
+
+**Familias que no están en `datos_visibles.json`.** Se supone que el test privado puede traerlas.
+- *Nuestro código es genérico:* el conteo de fallos del notebook de evaluación usa `Counter` sobre el prefijo de `violo`, y el resto (`src/`, `scripts/`) no tiene listas fijas de familias. `pruebas/test_notebook_evaluacion_familias.py` ejecuta el código real de las celdas de localización, evaluación y guardado con instancias sintéticas de familias desconocidas (incluidos ids sin prefijo y con varios «:») y un oráculo de reemplazo, sin GPU: no hay excepciones y `resultado_evaluacion.json` cuenta las familias nuevas.
+- *Lo que no depende de nosotros:* calificar una restricción nueva exige que los verificadores la conozcan. El registro de IFEvalG de open-instruct en `a4cd966` tiene 54 ids y cubre los 50 de los datos visibles. Para otras, el constructor del `Oraculo` tiene el parámetro `registros` («Verificadores extra (el de IFBench al calificar)», según su documentación pública), cuyo formato no está documentado en ninguna fuente pública; no se averigua leyendo los internos (regla 12).
+- *Pregunta para el monitor:* si la calificación con el test privado la hace la docente con su propio programa (con IFBench) o con nuestro notebook; en este último caso, qué valor de `registros` hay que pasar.
+- *Si hay que cambiar el notebook:* invalida la copia con salidas del 3-dic (regla 18) y hay que volver a correrlo una vez en la T4: 87 consultas, ≈ 22,3 + 1,328 × 87 ≈ 138 s de generación según `resultados/fase7_tiempo.json`, unos 10 min de sesión con la instalación. Esa nueva corrida también mostraría la semana 16.
+- *Limitación para el informe (§9):* la configuración se eligió con las familias visibles. Su rendimiento en familias nuevas no está garantizado.

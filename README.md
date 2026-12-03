@@ -12,7 +12,7 @@ Búsqueda de una configuración de prompt (un índice por ranura `rol`, `estrate
 
 | | |
 |---|---|
-| Configuración entregada | `{"rol": 5, "estrategia": 7, "formato": 0, "estilo": 5, "cierre": 1, "temperatura": 0.0}` (semana 11, provisional) |
+| Configuración entregada | `{"rol": 5, "estrategia": 7, "formato": 0, "estilo": 5, "cierre": 1, "temperatura": 0.0}` (semana 16, confirmada por el monitor) |
 | Precisión en búsqueda (100 instancias, verificadores a4cd966) | 17 % (`resultados/fase7_estrategia.json`) |
 | Precisión en validación (87 instancias, `oraculo.validar`) | 14,9 %, 13 de 87 (`resultados/fase7_entrega.json`); se mide después y no decide |
 | Configuración de la primera entrega | `(0, 0, 0, 5, 1)` con temperatura 0,0: 13 % en búsqueda con a4cd966 (14 % con los verificadores de entonces) |

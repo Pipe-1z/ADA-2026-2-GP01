@@ -158,6 +158,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - n = 100.
 - Límites del sintético calibrado.
 - Versiones de software (§14 de las notas).
+- Familias del test privado: la configuración se eligió con las familias de `datos_visibles.json`; su rendimiento en familias nuevas no está garantizado, y calificarlas depende de los verificadores del curso (`registros`; §15 de las notas).
 
 ## 10. Conclusiones ☐
 
