@@ -1,0 +1,60 @@
+{
+ "descripcion": "McNemar exacta entre la configuración entregada y la anterior, en búsqueda y en validación, desde el caché de la T4 (a4cd966), sin GPU",
+ "configuraciones": {
+  "entregada": [
+   5,
+   7,
+   0,
+   5,
+   1
+  ],
+  "anterior": [
+   0,
+   0,
+   0,
+   5,
+   1
+  ]
+ },
+ "temperatura": 0.0,
+ "semilla_oraculo": 1,
+ "particiones": [
+  "busqueda",
+  "validacion"
+ ],
+ "prueba": "McNemar exacta bilateral: p = min(1, 2·P(X ≤ min(b, c))), X ~ Binomial(b + c, 1/2)",
+ "fuente": "cache/cache_oraculo.json de la T4 (copia de MyDrive/proyecto_oraculo/), oráculo del curso sin modelo",
+ "consultas_nuevas_permitidas": 0,
+ "uso": "se reporta el p tal cual en el informe (§7.6); no cambia entrega.json ni la regla del margen",
+ "fecha": "2026-12-03 18:01:34",
+ "metadatos": {
+  "fecha": "2026-12-03 18:01:34",
+  "git_hash": "1b01bfe2d358d7aedf10d2fbf0698796ec0e21e3",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ }
+}

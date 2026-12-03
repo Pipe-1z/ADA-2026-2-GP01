@@ -147,13 +147,14 @@ Por el Lema 1 y el Corolario 2, la cobertura de J′ es al menos Acc(c)·u ≥ (
 | Opciones por ranura | k_p = 2 | k_p = r, crece con la entrada |
 | Instancias n | N (una por cláusula) | u (una por elemento) |
 | Tamaño de L_i | 3 | q × (conjuntos que contienen a e) |
-| Razón que no se puede garantizar (salvo P = NP) | mejor que 7/8 (Håstad, 2001) | mejor que 1 − 1/e ≈ 0,632 (Feige, 1998) |
+| Ninguna garantía polinomial mayor que (salvo P = NP) | 7/8 + ε (Håstad, 2001) | 1 − 1/e + ε ≈ 0,632 + ε (Feige, 1998) |
 
 - **Las dos cotas no se contradicen:** valen para familias de casos distintas.
-- **Cobertura Máxima da una cota más fuerte:** dice que ni siquiera el 63,3 % del óptimo se puede garantizar, frente al 87,5 % de 3-SAT. Pero necesita que el número de opciones por ranura crezca con la entrada.
+- **Qué dice cada cota.** Una razón de aproximación α significa que el algoritmo siempre devuelve una configuración con Acc(c) ≥ α·max Acc. La de 3-SAT dice que ningún algoritmo polinomial garantiza α = 7/8 + ε; la de Feige, que ninguno garantiza α = 1 − 1/e + ε (salvo P = NP, en los dos casos). Ninguna dice que la razón 1 − 1/e se pueda alcanzar en el problema de las configuraciones.
+- **La de Feige es más fuerte** porque 1 − 1/e < 7/8: descarta también las garantías α con 1 − 1/e < α ≤ 7/8, que la de 3-SAT deja abiertas. Pero necesita que el número de opciones por ranura crezca con la entrada.
 - **La de 3-SAT vale ya con dos opciones por ranura.** Es la más cercana al proyecto, donde el catálogo tiene pocas opciones por ranura (k_p = 8).
 - **Alcance de las dos:** el caso del curso (m = 5, k_p = 8 fijos) tiene tamaño constante y se resuelve por fuerza bruta en tiempo O(n). Ninguna de las dos cotas dice que ese caso concreto sea difícil. Dicen que no existe un método eficiente con garantía para la familia general, que es la razón para usar heurísticas sin garantía de optimalidad.
-- Feige (1998, Proposición 5.1, p. 647) demuestra también que el algoritmo voraz alcanza 1 − 1/e en Cobertura Máxima. Eso **no** se traslada al problema de las configuraciones: el voraz de Feige elige conjuntos libremente, y aquí cada ranura elige uno. No se afirma ninguna garantía para el voraz en este proyecto.
+- Feige (1998, Proposición 5.1, p. 647) recuerda que, en Cobertura Máxima, el algoritmo voraz **sí garantiza** la razón 1 − 1/e ≈ 0,632; por eso el Teorema 5.3 es un umbral exacto para ese problema. Eso **no** se traslada al problema de las configuraciones: el voraz de Feige elige conjuntos libremente, y aquí cada ranura elige uno. No se afirma ninguna garantía para el voraz en este proyecto.
 
 ## 6. Por qué el informe usa 3-SAT como reducción principal
 

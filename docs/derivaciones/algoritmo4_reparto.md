@@ -4,7 +4,7 @@ Derivación para el informe final (Fase 8). Código: `src/oraculo_ada/algoritmos
 
 ## 1. Problema (Parte 2 de la formalización)
 
-Dado un conjunto S de configuraciones, n instancias y un presupuesto de B consultas, elegir una asignación (m_1, …, m_|S|) con Σ m_j ≤ B y 0 ≤ m_j ≤ n, y una configuración ganadora c*, para maximizar Acc(c*). Se mide con dos métricas, usando la verdad del oráculo sintético (que los esquemas no ven):
+Dado un conjunto S de configuraciones, n instancias y un presupuesto de B consultas, elegir una asignación (n_1, …, n_|S|) con Σ n_j ≤ B y 0 ≤ n_j ≤ n (el enunciado las llama m_j; aquí m se reserva para el número de ranuras), y una configuración ganadora c*, para maximizar Acc(c*). Se mide con dos métricas, usando la verdad del oráculo sintético (que los esquemas no ven):
 
 - **Probabilidad de elegir la mejor:** P(Acc(c*) = max_{c ∈ S} Acc(c)).
 - **Simple regret:** Acc*(S) − Acc(c*), la precisión que se pierde por no elegir la mejor.
@@ -17,9 +17,9 @@ Los tres esquemas usan la misma permutación al azar de las instancias (muestras
 
 ## 2. Reparto uniforme
 
-m = min(⌊B/|S|⌋, n) instancias por configuración; se elige la de mayor precisión observada (en empate, la primera de S). **Costo:** |S|·m ≤ B, es decir T(|S|, m) = Θ(|S|·m) (enunciado).
+n_u = min(⌊B/|S|⌋, n) instancias por configuración; se elige la de mayor precisión observada (en empate, la primera de S). **Costo:** |S|·n_u ≤ B, es decir T(|S|, n_u) = Θ(|S|·n_u) (el enunciado escribe Θ(|C|·m)).
 
-**Limitación (enunciado).** Con evaluación todo o nada y precisiones bajas, una configuración con precisión real μ tiene probabilidad (1 − μ)^m de no acertar ninguna de sus m instancias. Con μ = 0,24 y m = 2, por ejemplo, (0,76)² ≈ 0,58: más de la mitad de las veces la mejor configuración "parece 0 %". Con muchas configuraciones empatadas en 0 % o en 1/m, la elección es casi al azar entre ellas. Es la misma causa por la que Successive Halving con n₀ = 2 eliminó a la mejor del vecindario doble en cerca de la mitad de las repeticiones en el caso calibrado de 24 % (`resultados/fase4_probabilidad_sh.json`): las primeras rondas deciden con 2 o 4 instancias, donde el ruido de muestreo domina las diferencias reales.
+**Limitación (enunciado).** Con evaluación todo o nada y precisiones bajas, una configuración con precisión real μ tiene probabilidad (1 − μ)^{n_u} de no acertar ninguna de sus n_u instancias. Con μ = 0,24 y n_u = 2, por ejemplo, (0,76)² ≈ 0,58: más de la mitad de las veces la mejor configuración "parece 0 %". Con muchas configuraciones empatadas en 0 % o en 1/n_u, la elección es casi al azar entre ellas. Es la misma causa por la que Successive Halving con n₀ = 2 eliminó a la mejor del vecindario doble en cerca de la mitad de las repeticiones en el caso calibrado de 24 % (`resultados/fase4_probabilidad_sh.json`): las primeras rondas deciden con 2 o 4 instancias, donde el ruido de muestreo domina las diferencias reales.
 
 ## 3. Successive Halving con presupuesto
 

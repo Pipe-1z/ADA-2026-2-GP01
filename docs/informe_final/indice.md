@@ -63,7 +63,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
     - **Inconsistencia que se reporta:** la columna dice «indicada en el enunciado», pero el enunciado (`docs/referencia/Proyecto_ADAG1.docx`, §4.4) no menciona 3-SAT. Pide la reducción «desde Cobertura Máxima (Maximum Coverage)». El informe sigue la guía, que fija la reducción por grupo, y explica la diferencia en este apartado;
     - se mapea directamente al modelo disyuntivo con k = 2, y la prueba de las dos direcciones es corta;
     - da la cota de inaproximabilidad 7/8 (Håstad, 2001).
-  - **Comparación:** la construcción reparada (q ranuras con la colección completa como opciones, una instancia por elemento) cumple Acc·u = cobertura. Da una segunda prueba de NP-completitud y la cota 1 − 1/e (Feige, 1998, Teorema 5.3, p. 648), **más fuerte** que 7/8 pero para una familia con k_p = r opciones por ranura, que crece con la entrada; la de 3-SAT vale ya con k_p = 2.
+  - **Comparación:** la construcción reparada (q ranuras con la colección completa como opciones, una instancia por elemento) cumple Acc·u = cobertura. Da una segunda prueba de NP-completitud y la cota de inaproximabilidad de Feige (1998, Teorema 5.3, p. 648): ninguna garantía polinomial mayor que 1 − 1/e + ε, salvo P = NP (en Cobertura Máxima el voraz sí garantiza 1 − 1/e). Es **más fuerte** que la de 7/8 porque 1 − 1/e < 7/8, pero para una familia con k_p = r opciones por ranura, que crece con la entrada; la de 3-SAT vale ya con k_p = 2.
 
 ## 4. Algoritmos exactos y deducción de T(n) (10 %) ✅
 - **4.1 Fuerza bruta:** T = n·k^m.

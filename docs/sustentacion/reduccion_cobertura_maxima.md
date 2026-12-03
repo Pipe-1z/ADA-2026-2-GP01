@@ -32,9 +32,10 @@ Ejemplo de la pizarra: S₁ = {1, 2, 3}, S₂ = {3, 4}, S₃ = {4, 5}, q = 2. La
 
 ## Lo que gano: una cota más fuerte
 
-- Feige (1998, Teorema 5.3): Cobertura Máxima no se puede aproximar mejor que 1 − 1/e ≈ 63,2 % en tiempo polinomial, salvo P = NP.
-- Como la precisión es exactamente la cobertura dividida entre u, un algoritmo que garantizara más del 63,2 % del óptimo en mi problema lo haría también en Cobertura Máxima.
-- Es más fuerte que el 7/8 de 3-SAT, **pero** necesita muchas opciones por ranura (k_p = r). 3-SAT lo logra con solo 2 opciones por ranura. No se contradicen: son familias distintas.
+- En Cobertura Máxima, el voraz **garantiza** 1 − 1/e ≈ 63,2 % del óptimo (Feige, 1998, Proposición 5.1).
+- Feige (1998, Teorema 5.3): ningún algoritmo polinomial garantiza **más** de 1 − 1/e + ε, salvo P = NP. Es un umbral exacto, porque 1 − 1/e sí se puede garantizar.
+- Como la precisión es exactamente la cobertura dividida entre u, un algoritmo que garantizara más de 1 − 1/e + ε del óptimo en mi problema lo haría también en Cobertura Máxima. No afirmo que en mi problema se pueda alcanzar 1 − 1/e.
+- Es más fuerte que el 7/8 de 3-SAT porque 1 − 1/e < 7/8: prohíbe también garantías entre 63,2 % y 87,5 %, que 3-SAT deja abiertas. **Pero** necesita muchas opciones por ranura (k_p = r). 3-SAT lo logra con solo 2 opciones por ranura. No se contradicen: son familias distintas.
 
 ## Preguntas de práctica
 

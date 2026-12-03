@@ -86,19 +86,19 @@ En la situación real cada consulta cuesta tiempo de GPU, y la precisión observ
 
 **Entrada.** El catálogo, las instancias de búsqueda I (n = {{datos.n_busqueda}}), el oráculo e como caja negra y un presupuesto B ∈ ℤ⁺ de consultas.
 
-**Salida.** Una asignación de consultas (m_1, …, m_|C|), donde m_j ∈ {0, …, n} es el número de instancias con que se evalúa la configuración c_j, y una configuración ganadora c* ∈ C. Se conserva la notación m_j del enunciado; en esta sección, m sin subíndice es un tamaño de muestra y no el número de ranuras.
+**Salida.** Una asignación de consultas (n_1, …, n_|C|), donde n_j ∈ {0, …, n} es el número de instancias con que se evalúa la configuración c_j, y una configuración ganadora c* ∈ C. El enunciado llama m_j a estas cantidades; en este informe se escriben n_j porque m se reserva para el número de ranuras.
 
-**Objetivo.** El algoritmo solo observa la estimación Âcc(c_j) = (1/m_j) Σ_{i ∈ I_j} e(c_j, i) sobre el subconjunto I_j ⊆ I de tamaño m_j que asignó a c_j, y debe elegir la asignación y el ganador que maximicen la precisión real del ganador sin exceder el presupuesto:
+**Objetivo.** El algoritmo solo observa la estimación Âcc(c_j) = (1/n_j) Σ_{i ∈ I_j} e(c_j, i) sobre el subconjunto I_j ⊆ I de tamaño n_j que asignó a c_j, y debe elegir la asignación y el ganador que maximicen la precisión real del ganador sin exceder el presupuesto:
 
-max Acc(c*)  sujeto a  Σ_{j=1}^{|C|} m_j ≤ B,  0 ≤ m_j ≤ n.  ({{ec:parte2}})
+max Acc(c*)  sujeto a  Σ_{j=1}^{|C|} n_j ≤ B,  0 ≤ n_j ≤ n.  ({{ec:parte2}})
 
 Todos los algoritmos de búsqueda del proyecto reciben B y comprueban, antes de cada evaluación, que su costo no supere el presupuesto restante; si no alcanza, se detienen sin consultar y devuelven la mejor configuración encontrada (Sección 5.7).
 
 **Sin estructura no hay garantía.** Si el oráculo se trata como una caja negra sin estructura, ningún algoritmo puede garantizar el óptimo sin evaluar todas las configuraciones: si omite una, un adversario puede asignarle la precisión más alta sin contradecir nada de lo observado. La Sección 5.4 extiende este argumento a algoritmos aleatorios. Por eso los métodos del proyecto explotan la estructura del problema a través de las trazas, y su resultado se reporta como la **mejor configuración encontrada**, no como un óptimo garantizado.
 
-**Complejidad de muestreo.** Con temperatura 0,0 la evaluación sobre las instancias de búsqueda es determinista; el error aparece al usar la precisión sobre n instancias como estimación de la precisión sobre instancias nuevas, como las de validación o las del conjunto privado. Si las m instancias se consideran una muestra independiente de una misma distribución, la desigualdad de Hoeffding (1963) para variables en [0, 1], aplicada a las dos colas y, con la cota de la unión, a K configuraciones a la vez, da
+**Complejidad de muestreo.** Con temperatura 0,0 la evaluación sobre las instancias de búsqueda es determinista; el error aparece al usar la precisión sobre n instancias como estimación de la precisión sobre instancias nuevas, como las de validación o las del conjunto privado. Si las n instancias con que se evalúa cada configuración se consideran una muestra independiente de una misma distribución, la desigualdad de Hoeffding (1963) para variables en [0, 1], aplicada a las dos colas y, con la cota de la unión, a K configuraciones evaluadas sobre las mismas n instancias, da
 
-P(max_j |Âcc(c_j) − Acc(c_j)| ≥ ε) ≤ 2K·e^{−2mε²},  de donde  m ≥ ln(2K/δ) / (2ε²)  ({{ec:hoeffding}})
+P(max_j |Âcc(c_j) − Acc(c_j)| ≥ ε) ≤ 2K·e^{−2nε²},  de donde  n ≥ ln(2K/δ) / (2ε²)  ({{ec:hoeffding}})
 
 basta para que, con probabilidad al menos 1 − δ, ninguna de las K estimaciones se aleje más de ε de su valor real. La Tabla {{tabla:hoeffding}} aplica la cota a los tamaños del proyecto.
 
@@ -107,15 +107,17 @@ basta para que, con probabilidad al menos 1 − δ, ninguna de las K estimacione
 
 | Escenario | Resultado |
 |---|---|
-| Una configuración, m = {{datos.n_busqueda}} (búsqueda) | ε ≈ {{hoeff.eps_1}} (±{{hoeff.eps_1_pts}} puntos) |
-| Una configuración, m = {{datos.n_validacion}} (validación) | ε ≈ {{hoeff.eps_val}} (±{{hoeff.eps_val_pts}} puntos) |
-| Las {{datos.C}} configuraciones a la vez, m = {{datos.n_busqueda}} | ε ≈ {{hoeff.eps_C}} (±{{hoeff.eps_C_pts}} puntos) |
-| Garantizar ε = {{hoeff.margen}} ({{hoeff.margen_pts}} puntos) para una configuración | m ≥ {{hoeff.m_margen}} instancias |
-| Desviación estándar con p = {{hoeff.p_entregada}} y m = {{datos.n_busqueda}} | √(p(1 − p)/m) ≈ {{hoeff.de_entregada}} (±{{hoeff.de_entregada_pts}} puntos) |
+| Una configuración, n = {{datos.n_busqueda}} (búsqueda) | ε ≈ {{hoeff.eps_1}} (±{{hoeff.eps_1_pts}} puntos) |
+| Una configuración, n = {{datos.n_validacion}} (validación) | ε ≈ {{hoeff.eps_val}} (±{{hoeff.eps_val_pts}} puntos) |
+| Las {{datos.C}} configuraciones a la vez, n = {{datos.n_busqueda}} | ε ≈ {{hoeff.eps_C}} (±{{hoeff.eps_C_pts}} puntos) |
+| Garantizar ε = {{hoeff.margen}} ({{hoeff.margen_pts}} puntos) para una configuración | n ≥ {{hoeff.m_margen}} instancias |
+| Desviación estándar con p = {{hoeff.p_entregada}} y n = {{datos.n_busqueda}} | √(p(1 − p)/n) ≈ {{hoeff.de_entregada}} (±{{hoeff.de_entregada_pts}} puntos) |
 
 *Nota.* Calculada por `scripts/informe/valores.py` con la Ecuación {{ec:hoeffding}}. La p de la última fila es la precisión en búsqueda de la configuración entregada (`resultados/fase7_entrega.json`).
 
-Con {{datos.n_busqueda}} instancias solo se pueden separar con garantía diferencias grandes, y una diferencia de {{hoeff.margen_pts}} puntos es del orden de una desviación estándar. Por eso las configuraciones se comparan siempre sobre las mismas instancias (comparación pareada, que reduce la varianza de la diferencia), y el margen para cambiar la configuración entregada se fijó antes de ver resultados (Sección 7.6). La cota supone que las instancias son una muestra independiente; las particiones del curso son fijas y curadas, así que es un modelo de la generalización, no una garantía sobre el conjunto privado.
+Con {{datos.n_busqueda}} instancias solo se pueden separar con garantía diferencias grandes. Por eso las configuraciones se comparan siempre sobre las mismas instancias (comparación pareada, que reduce la varianza de la diferencia) y el resultado se reporta como la mejor configuración encontrada.
+
+**Margen de entrega.** La configuración entregada solo se cambia si la nueva la supera en búsqueda por al menos {{hoeff.margen_pts}} puntos, con los mismos verificadores y las mismas instancias. Es una **regla práctica**, fijada antes de correr los experimentos de la Fase 7, para no cambiar la entrega por diferencias de una o dos instancias; **no es un criterio de significancia estadística**. {{hoeff.margen_pts}} puntos es menos que una desviación estándar de la precisión estimada (±{{hoeff.de_entregada_pts}} puntos en la Tabla {{tabla:hoeffding}}), así que superar el margen no demuestra que la nueva configuración sea mejor. La Sección 7.6 compara las dos configuraciones con la prueba pareada de McNemar. La cota supone que las instancias son una muestra independiente; las particiones del curso son fijas y curadas, así que es un modelo de la generalización, no una garantía sobre el conjunto privado.
 
 ## 2.5 Variante: Temperatura
 
