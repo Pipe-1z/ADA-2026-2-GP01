@@ -118,13 +118,13 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
   - Fuentes: `fase6_validacion.json`, `figuras/fase6_*.png`, `fase7_variantes_sinteticas.json`.
 - **6.3 Tiempo real en la T4 frente a n:** T ≈ a + b·n por evaluación, con pendiente log-log menor que 1 por el costo fijo.
   - Fuente: `fase7_tiempo.json`.
-- **6.4 Consecuencia del costo fijo por evaluación:** Successive Halving con n₀ pequeño ahorra consultas, pero no tiempo de GPU en la misma proporción. ☐
+- **6.4 Consecuencia del costo fijo por evaluación:** Successive Halving con n₀ pequeño ahorra consultas, pero no tiempo de GPU en la misma proporción. ✅
+  - Tabla generada: `scripts/fase8_costo_fijo.py` → `resultados/fase8_costo_fijo.json` y `.md` (A medido, B modelo, C SH sobre 490 vecinos, D sesiones); notas, §16.
   - Una evaluación de n₀ instancias cuesta a + b·n₀ segundos, así que el tiempo por consulta es a/n₀ + b, mucho mayor con n₀ pequeño que con n = 100.
   - Se calcula por script con el ajuste de `fase7_tiempo.json` y se contrasta con las sesiones reales de la Fase 7:
     - consultas y duración por sesión: `fase7_sesiones.json`, `fase7_sesiones_transcritas.json`;
     - segundos de la sesión de la estrategia: `fase7_estrategia.json`.
   - Conclusión que hay que demostrar con esos datos: la métrica «consultas» subestima el costo real de las estrategias con muchas evaluaciones pequeñas.
-  - **Por escribir:** el script de esta tabla.
 
 ## 7. Experimentos con el modelo real (Colab T4) ◐
 - **7.1 Entorno y reproducibilidad:**
@@ -206,7 +206,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
    - explicaciones en `docs/sustentacion/`;
    - pruebas en `pruebas/test_derivaciones.py`.
 2. ✅ `docs/derivaciones/reduccion_cobertura_maxima.md` (§3.5), con `desde_cobertura_maxima`, sus pruebas y la explicación en `docs/sustentacion/`.
-3. ☐ Script de la tabla del costo fijo (§6.4).
+3. ✅ Script de la tabla del costo fijo (§6.4): `scripts/fase8_costo_fijo.py`.
 4. ☐ Scripts de tablas y figuras del informe (`scripts/informe/`) y armado del HTML y el PDF.
 5. ☐ Redacción, capítulo por capítulo.
 6. ☐ Apéndice E y auditoría de números (Fase 10).
