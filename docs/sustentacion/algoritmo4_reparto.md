@@ -33,3 +33,4 @@ Tengo B consultas y un conjunto S de configuraciones. ¿Cómo reparto las consul
 1. *¿Por qué el uniforme falla con B pequeño?* Por el todo o nada: con pocas instancias, la precisión observada es 0 o 1/m para casi todas, y la elección es casi al azar.
 2. *¿Qué garantiza UCB1?* Regret acumulado O(Σ ln n / Δ_i): juega los brazos malos un número logarítmico de veces.
 3. *¿Por qué SH necesita un presupuesto mínimo?* Porque aun con n₀ = 1 tiene que evaluar a todas al menos una vez y a las sobrevivientes más veces; si B no alcanza, no es factible.
+4. *¿Cuántas consultas gasta UCB1?* Exactamente min(B, K·n), si B ≥ K. Cada jugada es una consulta, y un brazo deja de jugarse cuando ya usó sus n instancias. El cálculo del índice es CPU: O(K) por jugada.

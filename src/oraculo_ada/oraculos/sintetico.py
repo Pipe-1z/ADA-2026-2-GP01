@@ -461,6 +461,27 @@ def generar_peor_caso_backtracking(m, k, n, *, ranuras=None):
                             parametros={"generador": "generar_peor_caso_backtracking"})
 
 
+def generar_contraejemplo_coordenadas(m, k, n, *, ranuras=None):
+    """Contraejemplo construido del Algoritmo 3 (docs/derivaciones/algoritmo3_coordenadas.md, §5).
+
+    Modelo conjuntivo; las ranuras 0 y 1 están acopladas y las demás no influyen. Familias: "h" (las
+    instancias 0..n−2) y "z" (la instancia n−1). Opciones 0 y 1 de las ranuras 0 y 1: no rompen nada
+    solas; opciones ≥ 2 de esas ranuras: rompen h y z. Interacciones (solo rompen):
+    (0,0)+(1,0) → {h}; (0,1)+(1,0) → {h, z}; (0,0)+(1,1) → {h, z}. Resultado:
+    Acc = 1/n si (x_0, x_1) = (0, 0), Acc = 1 si es (1, 1) y Acc = 0 en cualquier otro caso.
+    Desde la configuración inicial por defecto (todo 0) ningún cambio de una ranura mejora.
+    """
+    if m < 2 or k < 2 or n < 2:
+        raise ValueError("el contraejemplo necesita m >= 2, k >= 2 y n >= 2")
+    rompe = {(p, a): (frozenset({"h", "z"}) if p < 2 and a >= 2 else frozenset())
+             for p in range(m) for a in range(k)}
+    familias = [("h",)] * (n - 1) + [("z",)]
+    interacciones = [((0, 0), (1, 0), {"h"}), ((0, 1), (1, 0), {"h", "z"}), ((0, 0), (1, 1), {"h", "z"})]
+    return OraculoSintetico("conjuntivo", m, k, rompe=rompe, familias_instancia=familias,
+                            interacciones=interacciones, ranuras=ranuras,
+                            parametros={"generador": "generar_contraejemplo_coordenadas", "m": m, "k": k, "n": n})
+
+
 def desde_3sat(clausulas, num_variables, *, interacciones=(), ruido=0.0, semilla_ruido=0, cache=True):
     """Construye el caso de CONFIG-EXACTA de la reducción desde 3-SAT.
 

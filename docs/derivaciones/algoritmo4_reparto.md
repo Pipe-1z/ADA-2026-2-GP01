@@ -43,7 +43,30 @@ donde μ_i es la recompensa esperada del brazo i, μ* = max_i μ_i y Δ_i = μ* 
 
 1. *Es una garantía de regret acumulado, no de elegir la mejor.* Dice que UCB1 juega pocas veces los brazos malos (O(ln n / Δ_i²) veces cada uno, de lo que sale el término ln n / Δ_i), no que su recomendación final sea la mejor. El objetivo del Algoritmo 4 es el simple regret, que se mide empíricamente.
 2. *Supuestos.* El teorema supone recompensas independientes e idénticamente distribuidas para cada brazo (p. 236). Aquí cada brazo recorre las instancias de una permutación sin reemplazo de una población finita de n instancias, así que las recompensas no son independientes en sentido estricto. La herramienta de la demostración (la desigualdad de Chernoff-Hoeffding) sigue valiendo para muestras sin reemplazo (Hoeffding, 1963), pero el teorema se usa como referencia del comportamiento esperado, no como una garantía demostrada para este caso.
-3. *Costo.* Cada jugada es una consulta: UCB1 usa exactamente min(B, |S|·n) consultas. El cálculo del índice es cómputo en CPU de orden |S| por jugada (O(B·|S|) en total), que no consume consultas.
+3. *Costo.* Ver la Sección 4.1.
+
+### 4.1 Función de eficiencia de UCB1, paso a paso
+
+Sea K = |S| (número de brazos), n el número de instancias y B el presupuesto. **Operación básica:** la jugada, que es una consulta (una configuración sobre una instancia). Código: `reparto_ucb1` en `src/oraculo_ada/algoritmos/reparto.py`.
+
+1. **Factibilidad.** Si B < K no alcanza para la inicialización: el esquema se declara no factible y hace 0 consultas.
+2. **Inicialización.** Cada brazo se juega una vez: K jugadas, t = K.
+3. **Ciclo.** Cada iteración hace exactamente una jugada (t ← t + 1). El ciclo termina en una de dos situaciones:
+   - cuando t = B;
+   - cuando todos los brazos están agotados. Cada brazo j recorre su permutación de las n instancias, y un brazo con n_j = n ya no se juega: su precisión se conoce con exactitud. Como n_j ≤ n para todo j, el total de jugadas es Σ_j n_j ≤ K·n.
+4. **Total de jugadas (consultas).** Por el paso 3, el ciclo sigue mientras t < B y Σ_j n_j < K·n. Termina cuando una de las dos se vuelve igualdad, así que
+
+  **Q_UCB1(K, n, B) = min(B, K·n)**, si B ≥ K (y 0 si B < K).
+
+   Cada jugada es un par (brazo, instancia) distinto, así que en una corrida con caché vacío las consultas cobradas coinciden con las solicitadas (`test_ucb1_usa_exactamente_min_B_Kn_consultas`).
+5. **Cómputo en CPU.**
+   - Por jugada del ciclo: el índice x̄_j + √(2 ln t / n_j) de los K brazos y su máximo, O(K).
+   - Fijo: la permutación de las instancias, O(n), y la elección final del más jugado, O(K).
+   - Total: **Θ(K·(Q − K) + n + K) = O(K·Q + n)** operaciones, que no son consultas.
+
+**Lectura.** En consultas, UCB1 gasta todo lo que recibe, igual que el reparto uniforme: Q = min(B, K·n) frente a K·min(⌊B/K⌋, n). Su diferencia no está en cuánto gasta sino en **dónde**: concentra las jugadas en los brazos con mayor índice. Con B ≥ K·n se degenera en evaluar todo C sobre todas las instancias. Su costo extra en CPU es Θ(K) por consulta y no usa GPU.
+
+**Por qué es la variante del reparto y de SH.** El monitor pidió una variante por algoritmo. UCB1 es la variante adaptativa natural del Algoritmo 4 y la que propone el enunciado (§4.5): como Successive Halving, reparte B según lo observado, pero de forma secuencial (consulta por consulta) en lugar de por rondas, y con una garantía publicada (Auer, Cesa-Bianchi y Fischer, 2002), aunque para el regret acumulado (punto 1).
 
 ## 5. Medición
 
