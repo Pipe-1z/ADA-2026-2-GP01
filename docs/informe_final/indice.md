@@ -46,11 +46,13 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
   - tamaño de la construcción Θ(v + N).
 - **3.3 Correctitud:** las dos direcciones, por separado, y el ejemplo como ilustración (`pruebas/test_sintetico.py`).
 - **3.4 Optimización e inaproximabilidad:** 7/8 por MAX-3-SAT (Håstad, 2001). Alcance: familia general con m variable frente al proyecto con m = 5 fijo y la Parte 2.
-- **3.5 La reducción desde Cobertura Máxima del enunciado (§4.4): qué tiene de correcto, qué le falta y por qué se usa 3-SAT.** ☐
+- **3.5 La reducción desde Cobertura Máxima del enunciado (§4.4): qué tiene de correcto, qué le falta y por qué se usa 3-SAT.** ✅
+  - Fuente: `docs/derivaciones/reduccion_cobertura_maxima.md`; pruebas: `pruebas/test_reduccion_cobertura.py`.
   - **Correcto:**
     - el problema de partida es NP-difícil (Karp, 1972);
     - la idea de que cada elección de una ranura «cubre» un conjunto de reglas.
   - **Le falta o lo confunde:**
+    0. La dirección está invertida: describe el problema de las configuraciones como una cobertura (configuraciones ≤ Cobertura Máxima), en lugar de transformar cualquier caso de Cobertura Máxima en uno de configuraciones.
     1. No construye la transformación ni prueba las dos direcciones. «Isomórfica» se afirma, no se demuestra.
     2. Cobertura Máxima es una disyunción: un elemento queda cubierto si **algún** conjunto lo cubre. La evaluación es todo o nada sobre **todas** las reglas de una instancia, una conjunción. Si el universo son las reglas, la precisión no cuenta elementos cubiertos.
     3. Cobertura Máxima elige k conjuntos libremente. La configuración elige **exactamente una** opción por ranura. Falta el artilugio que lo resuelve: k ranuras, cada una con todos los conjuntos como opciones, y una instancia por elemento que pasa si alguna ranura elige un conjunto que la contiene. Es el modelo disyuntivo del proyecto.
@@ -61,8 +63,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
     - **Inconsistencia que se reporta:** la columna dice «indicada en el enunciado», pero el enunciado (`docs/referencia/Proyecto_ADAG1.docx`, §4.4) no menciona 3-SAT. Pide la reducción «desde Cobertura Máxima (Maximum Coverage)». El informe sigue la guía, que fija la reducción por grupo, y explica la diferencia en este apartado;
     - se mapea directamente al modelo disyuntivo con k = 2, y la prueba de las dos direcciones es corta;
     - da la cota de inaproximabilidad 7/8 (Håstad, 2001).
-  - **Comparación:** Cobertura Máxima, bien construida, daría la cota 1 − 1/e (Feige, 1998), también válida. Se menciona como alternativa correcta una vez reparada.
-  - **Por escribir:** `docs/derivaciones/reduccion_cobertura_maxima.md`, con la construcción reparada y su prueba.
+  - **Comparación:** la construcción reparada (q ranuras con la colección completa como opciones, una instancia por elemento) cumple Acc·u = cobertura. Da una segunda prueba de NP-completitud y la cota 1 − 1/e (Feige, 1998, Teorema 5.3, p. 648), **más fuerte** que 7/8 pero para una familia con k_p = r opciones por ranura, que crece con la entrada; la de 3-SAT vale ya con k_p = 2.
 
 ## 4. Algoritmos exactos y deducción de T(n) (10 %) ✅
 - **4.1 Fuerza bruta:** T = n·k^m.
@@ -204,7 +205,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
    - UCB1, en `algoritmo4_reparto.md`, §4.1;
    - explicaciones en `docs/sustentacion/`;
    - pruebas en `pruebas/test_derivaciones.py`.
-2. ☐ `docs/derivaciones/reduccion_cobertura_maxima.md` (§3.5).
+2. ✅ `docs/derivaciones/reduccion_cobertura_maxima.md` (§3.5), con `desde_cobertura_maxima`, sus pruebas y la explicación en `docs/sustentacion/`.
 3. ☐ Script de la tabla del costo fijo (§6.4).
 4. ☐ Scripts de tablas y figuras del informe (`scripts/informe/`) y armado del HTML y el PDF.
 5. ☐ Redacción, capítulo por capítulo.

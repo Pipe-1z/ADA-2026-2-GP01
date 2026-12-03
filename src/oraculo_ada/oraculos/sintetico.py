@@ -502,6 +502,29 @@ def desde_3sat(clausulas, num_variables, *, interacciones=(), ruido=0.0, semilla
     return oraculo
 
 
+def desde_cobertura_maxima(conjuntos, num_elementos, q, *, cache=True):
+    """Construye el caso de CONFIG-EXACTA de la reducción reparada desde Cobertura Máxima.
+
+    Ver ``docs/derivaciones/reduccion_cobertura_maxima.md``. ``conjuntos`` es la colección
+    S_1, …, S_r de subconjuntos de U = {0, …, num_elementos − 1} y ``q`` (1 ≤ q ≤ r) el número de
+    conjuntos que se eligen. Se crean q ranuras, cada una con las r opciones «elegir S_j», y una
+    instancia por elemento e con L_e = {(p, j) : 0 ≤ p < q, e ∈ S_j}: la instancia pasa si alguna
+    ranura elige un conjunto que contiene a e, de modo que Acc(c)·|U| = |S_{c_0} ∪ … ∪ S_{c_{q−1}}|.
+    """
+    conjuntos = [frozenset(int(e) for e in s) for s in conjuntos]
+    r = len(conjuntos)
+    if num_elementos < 1 or not 1 <= q <= r:
+        raise ValueError("se necesita al menos un elemento y 1 ≤ q ≤ r (con q ≥ r el caso es trivial)")
+    if any(not 0 <= e < num_elementos for s in conjuntos for e in s):
+        raise ValueError("hay elementos fuera del universo")
+    literales = [tuple((p, j) for p in range(q) for j, s in enumerate(conjuntos) if e in s)
+                 for e in range(num_elementos)]
+    parametros = {"generador": "desde_cobertura_maxima", "elementos": num_elementos, "conjuntos": r, "q": q}
+    oraculo = OraculoSintetico("disyuntivo", q, r, literales=literales, cache=cache, parametros=parametros)
+    oraculo.conjuntos = [sorted(s) for s in conjuntos]
+    return oraculo
+
+
 def generar_3sat(num_variables, razon, semilla, *, ruido=0.0, cache=True):
     """Fórmula 3-SAT aleatoria con round(razon · num_variables) cláusulas sobre variables distintas."""
     if num_variables < 3:
