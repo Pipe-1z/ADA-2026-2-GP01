@@ -84,4 +84,15 @@ def valores():
         "hoeff.p_entregada": pct(p), "hoeff.de_entregada": num(math.sqrt(p * (1 - p) / n), 3),
         "hoeff.de_entregada_pts": num(100 * math.sqrt(p * (1 - p) / n), 1),
     })
+    mc = cargar_resultado("fase8_mcnemar")["datos"]
+    for parte in ("busqueda", "validacion"):
+        d = mc[parte]
+        v.update({f"mcnemar.{parte}.n": num(d["instancias"]),
+                  f"mcnemar.{parte}.entregada": num(d["aciertos_entregada"]),
+                  f"mcnemar.{parte}.anterior": num(d["aciertos_anterior"]),
+                  f"mcnemar.{parte}.solo_entregada": num(d["solo_entregada"]),
+                  f"mcnemar.{parte}.solo_anterior": num(d["solo_anterior"]),
+                  f"mcnemar.{parte}.ambas": num(d["pasan_las_dos"]),
+                  f"mcnemar.{parte}.ninguna": num(d["fallan_las_dos"]),
+                  f"mcnemar.{parte}.p": num(d["p_mcnemar_exacta"], 3)})
     return v
