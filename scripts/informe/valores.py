@@ -85,6 +85,7 @@ def valores():
         "hoeff.de_entregada_pts": num(100 * math.sqrt(p * (1 - p) / n), 1),
     })
     v.update(valores_capitulo_4())
+    v.update(valores_capitulo_5())
 
     mc = cargar_resultado("fase8_mcnemar")["datos"]
     for parte in ("busqueda", "validacion"):
@@ -102,8 +103,15 @@ def valores():
 
 # ---------------------------------------------------------------- capítulo 4
 
-FAMILIAS_PODA = [("peor_caso", "Peor caso construido"), ("calibrado_24", "Calibrado 24 %"),
-                 ("calibrado_28", "Calibrado 28 %"), ("sin_limpias", "Conjuntivo sin opciones limpias"),
+def _techo(archivo):
+    return cargar_resultado(archivo)["datos"]["techo"]
+
+
+# Las variantes calibradas se nombran por su techo, que se lee de su archivo de calibración.
+ETIQUETA_C24 = f"Calibrado {_techo('calibracion_sintetico')} %"
+ETIQUETA_C28 = f"Calibrado {_techo('calibracion_sintetico_28')} %"
+FAMILIAS_PODA = [("peor_caso", "Peor caso construido"), ("calibrado_24", ETIQUETA_C24),
+                 ("calibrado_28", ETIQUETA_C28), ("sin_limpias", "Conjuntivo, toda opción rompe alguna familia"),
                  ("disyuntivo", "Disyuntivo aleatorio")]
 SAT_POR_VARIABLES = [10, 12, 14, 16]
 RAZON_SAT = 4.26
@@ -157,4 +165,240 @@ def valores_capitulo_4():
         filas.append(f"| {T} | {num(xs[0]['hojas_peor_caso'])} | {num(len(xs))} | {pct(sum(fr) / len(fr), 1)} "
                      f"[{pct(min(fr), 1)}; {pct(max(fr), 1)}] | {num(len(xs))} de {num(len(xs))} |")
     v["tabla.temp_tipico"] = "\n".join(filas)
+    return v
+
+
+# ---------------------------------------------------------------- capítulo 5
+
+VARIANTES = [("calibrado_24", ETIQUETA_C24), ("calibrado_28", ETIQUETA_C28), ("disyuntivo", "Disyuntivo"),
+             ("sin_limpias", "Conjuntivo, toda opción rompe alguna familia")]
+ETIQUETA_VARIANTE = dict(VARIANTES)
+ESTRATEGIAS_2B = [("original", "Algoritmo 3 original"), ("sin_poda", "Sin poda"),
+                  ("poda_por_pasada", "Poda que se olvida en cada pasada"), ("umbral_6", "Umbral de poda 6"),
+                  ("poda_por_instancias", "Poda por instancias"), ("desempate_trazas", "Desempate por trazas"),
+                  ("dos_ranuras", "Movimientos de dos ranuras (muestra)"), ("reinicios_5", "5 inicios"),
+                  ("combinada", "Desempate por trazas y poda por instancias"),
+                  ("combinada_reinicios_5", "Combinada con 5 inicios"),
+                  ("combinada_dos_ranuras", "Combinada con dos ranuras")]
+ESTRATEGIAS_4 = [("original", "Algoritmo 3 original"), ("dos_ranuras", "Movimientos de dos ranuras (muestra)"),
+                 ("sh_512_n1", "SH sobre 512 al azar, n₀ = 1"), ("sh_4096_n1", "SH sobre 4.096 al azar, n₀ = 1"),
+                 ("sh_4096_n4", "SH sobre 4.096 al azar, n₀ = 4"), ("sh_todo_n1", "SH sobre todo C, n₀ = 1"),
+                 ("dos_ranuras_sh_n2", "Dos ranuras con filtro SH, n₀ = 2"),
+                 ("dos_ranuras_sh_n8", "Dos ranuras con filtro SH, n₀ = 8")]
+ESTRATEGIAS_5 = [("dos_ranuras", "Movimientos de dos ranuras (muestra)"), ("reinicios", "Hasta 20 inicios"),
+                 ("dos_ranuras_sh_n2_r1", "Dos ranuras con filtro SH, n₀ = 2, 1 ronda"),
+                 ("dos_ranuras_sh_n4_r1", "Dos ranuras con filtro SH, n₀ = 4, 1 ronda"),
+                 ("dos_ranuras_sh_n8_r1", "Dos ranuras con filtro SH, n₀ = 8, 1 ronda"),
+                 ("dos_ranuras_sh_n2_r2", "Dos ranuras con filtro SH, n₀ = 2, 2 rondas"),
+                 ("dos_ranuras_sh_n4_r2", "Dos ranuras con filtro SH, n₀ = 4, 2 rondas"),
+                 ("dos_ranuras_sh_n8_r2", "Dos ranuras con filtro SH, n₀ = 8, 2 rondas")]
+METODOS_RECOCIDO = [("algoritmo3", "Algoritmo 3"), ("reinicios", "Reinicios"), ("recocido", "Recocido"),
+                    ("recocido_inicio_azar", "Recocido desde un inicio al azar")]
+ESQUEMAS = [("uniforme", "Uniforme"), ("successive_halving", "SH"), ("ucb1", "UCB1")]
+
+
+def _pts(x, decimales=1):
+    return num(100 * x, decimales)
+
+
+def valores_capitulo_5():
+    v = {}
+    # ---- 5.2 Successive Halving
+    f = cargar_resultado("fase4_formula_sh")["datos"]
+    assert not f["verificacion_formula"]["diferencias"] and not f["verificacion_codigo"]["diferencias"]
+    v["sh.casos_formula"] = num(f["verificacion_formula"]["casos"])
+    v["sh.casos_codigo"] = num(f["verificacion_codigo"]["casos"])
+    cif = {(c["C"], c["n0"]): c for c in f["cifras"]}
+    pr = cif[(32768, 1)]
+    rho = sum(1 for x in pr["tope_100"]["n_r"] if x < 100)
+    v.update({"sh.proy.rondas": num(pr["rondas"]), "sh.proy.rho": num(rho),
+              "sh.proy.sin": num(pr["tope_100"]["sin_reutilizar"]), "sh.proy.con": num(pr["tope_100"]["con_reutilizar"]),
+              "sh.proy.sin_tope": num(pr["sin_tope"]["sin_reutilizar"]),
+              "sh.proy.parte1": num(2 ** pr["rondas"] * rho), "sh.proy.parte2": num(100 * (2 ** (pr["rondas"] - rho + 1) - 2)),
+              "sh.proy.factor2": num(2 ** (pr["rondas"] - rho + 1) - 2),
+              "sh.proy.con1": num(2 ** (pr["rondas"] - 1) * rho), "sh.proy.con2": num(100 * (2 ** (pr["rondas"] - rho) - 1))})
+    assert 2 ** pr["rondas"] * rho + 100 * (2 ** (pr["rondas"] - rho + 1) - 2) == pr["tope_100"]["sin_reutilizar"]
+    assert 2 ** (pr["rondas"] - 1) * rho + 100 * (2 ** (pr["rondas"] - rho) - 1) + 100 == pr["tope_100"]["con_reutilizar"]
+    e = cif[(3840, 2)]
+    v.update({"sh.e.C": num(3840), "sh.e.n0": num(2), "sh.e.formula": num(e["formula_enunciado"], 2),
+              "sh.e.log2": num(e["log2_C"], 2), "sh.e.rondas": num(e["rondas"]),
+              "sh.e.exacto": num(e["sin_tope"]["sin_reutilizar"]),
+              "sh.e.t150_sin": num(e["tope_150"]["sin_reutilizar"]), "sh.e.t150_con": num(e["tope_150"]["con_reutilizar"]),
+              "sh.e.t100_sin": num(e["tope_100"]["sin_reutilizar"]), "sh.e.t100_con": num(e["tope_100"]["con_reutilizar"]),
+              "sh.e.ronda_tope": num(next(i for i, x in enumerate(e["sin_tope"]["n_r"]) if x > 150)),
+              "sh.e.nr_tope": num(next(x for x in e["sin_tope"]["n_r"] if x > 150))})
+    filas = []
+    for c in f["cifras"]:
+        filas.append(f"| {c['caso'].split(':')[0].capitalize()} | {num(c['C'])} | {num(c['n0'])} | {num(c['rondas'])} | "
+                     f"{num(c['formula_enunciado'], 2)} | {num(c['sin_tope']['sin_reutilizar'])} | "
+                     f"{num(c['tope_150']['sin_reutilizar'])} / {num(c['tope_150']['con_reutilizar'])} | "
+                     f"{num(c['tope_100']['sin_reutilizar'])} / {num(c['tope_100']['con_reutilizar'])} |")
+    v["tabla.sh_cifras"] = "\n".join(filas)
+    pb = cargar_resultado("fase4_probabilidad_sh")["datos"]["filas"]
+    assert all(x["cota"] > 1 for x in pb), "el texto dice que la cota no informa en ningún caso"
+    v["sh.prob.reps"] = num(pb[0]["repeticiones"])
+    v["sh.tope_e"] = num(int(next(k for k in f["cifras"][0] if k.startswith("tope_") and k != "tope_100")[5:]))
+    filas = []
+    for x in pb:
+        conj = "Muestra al azar" if x["conjunto"].startswith("muestra") else "Vecindario doble"
+        filas.append(f"| {ETIQUETA_VARIANTE[x['caso']]} | {conj} | {num(x['candidatos'])} | {num(x['n0'])} | "
+                     f"{pct(x['frecuencia_no_optimo'], 1)} (±{_pts(x['error_estandar'])}) | {_pts(x['perdida_media'], 2)} | "
+                     f"{num(x['cota'], 2)} |")
+    v["tabla.sh_prob"] = "\n".join(filas)
+    vd = {x["caso"]: x for x in pb if x["conjunto"] == "vecindario_doble" and x["n0"] == 2}
+    v["sh.prob.c24_vd_n2"] = pct(vd["calibrado_24"]["frecuencia_no_optimo"], 1)
+
+    # ---- 5.3 coordenadas
+    r = cargar_resultado("fase2_coordenadas_reproduccion")["datos"]
+    o, a4 = r["veredictos_originales"], r["veredictos_a4cd966"]
+    assert o["reproduce_exactamente"] and o["evaluaciones"] == o["evaluaciones_registro"]
+    v.update({"coord.evaluaciones": num(o["evaluaciones"]), "coord.distintas": num(o["configuraciones_distintas"]),
+              "coord.cobradas": num(o["consultas_cobradas"]), "coord.solicitadas": num(o["consultas_solicitadas"]),
+              "coord.pasadas": num(o["pasadas"]), "coord.descartadas": num(o["opciones_descartadas"]),
+              "coord.cota": num(o["cota_consultas"]), "coord.precision": pct(o["mejor_precision"]),
+              "coord.config": "(" + ", ".join(str(o["mejor_config"][k]) for k in
+                                               ("rol", "estrategia", "formato", "estilo", "cierre")) + ")",
+              "coord.validacion": pct(o["validacion"]["precision"], 1),
+              "coord.a4.paso": num(a4["primera_evaluacion_distinta"]["paso"]),
+              "coord.a4.precision": pct(a4["escenarios_sin_gpu"]["mejor_precision_en_ese_momento"]),
+              "coord.orden": ", ".join(f"`{x}`" for x in o["orden"])})
+    rpar = cargar_resultado("fase2_coordenadas_reproduccion")["parametros"]
+    cat = cargar_resultado("fase8_datos")["datos"]["catalogo"]
+    I, m, k, T, n = rpar["max_pasadas"], cat["m"], cat["k_p"][0], cat["num_temperaturas"], rpar["instancias"]
+    assert n * (1 + I * m * (k - 1) + T - 1) == o["cota_consultas"]
+    v.update({"coord.I": num(I), "coord.umbral": num(rpar["umbral_traza"]),
+              "coord.evals_cota": num(1 + I * m * (k - 1) + T - 1), "coord.evals_pasada": num(m * (k - 1)),
+              "coord.evals_min": num(1 + m * (k - 1) + T - 1), "coord.cons_min": num(n * (1 + m * (k - 1) + T - 1))})
+
+    # ---- 5.4 recocido
+    rec = cargar_resultado("fase7_variantes_sinteticas")
+    rp = rec["parametros"]["recocido"]["parametros"]
+    v.update({"rec.tau0": num(rp["tau0"], 2), "rec.alfa": num(rp["alfa"], 2), "rec.P": num(rp["max_propuestas"])})
+    tb = rec["datos"]["recocido"]["tabla"]
+    Bs = sorted({x["B"] for x in tb})
+    v["rec.B_max"] = num(Bs[-1])
+    v["rec.Bs"] = ", ".join(num(b) for b in Bs)
+    filas = []
+    for var, et in VARIANTES:
+        celdas = []
+        for met, _ in METODOS_RECOCIDO:
+            x = next(y for y in tb if y["variante"] == var and y["metodo"] == met and y["B"] == Bs[-1])
+            celdas.append(f"{_pts(x['regret_medio'])} ({pct(x['prob_elegir_mejor'])})")
+        filas.append(f"| {et} | " + " | ".join(celdas) + " |")
+    v["tabla.recocido"] = "\n".join(filas)
+    rc = rec["datos"]["recocido"]["resumen_costo"]
+    v.update({"rec.costo.pend_P": num(rc["P"]["pendiente_loglog_Q"], 2), "rec.costo.pend_n": num(rc["n"]["pendiente_loglog_Q"], 2),
+              "rec.costo.P_max": num(rc["P"]["x"][-1]), "rec.costo.coc_P_max": num(rc["P"]["cociente_Q_cota"][-1], 2),
+              "rec.costo.P_min": num(rc["P"]["x"][0]), "rec.costo.coc_P_min": num(rc["P"]["cociente_Q_cota"][0], 2)})
+
+    # ---- 5.5 y 5.6 reparto
+    rr = cargar_resultado("fase5_reparto")
+    res = rr["datos"]["resumen"]
+    mults = sorted({int(b) for k in res for e in res[k].values() for b in e}, key=int)
+    v["rep.mults"] = ", ".join(num(b) for b in mults)
+    import re
+    plan5 = cargar_resultado("fase5_plan")
+    v["rep.reps"] = num(int(re.search(r"1 a (\d+)", plan5["reparto"]["repeticiones"]).group(1)))
+    v["rep.casos"] = num(plan5["reparto"]["num_casos_por_variante"])
+    for conj, clave in (("muestra_128", "muestra"), ("vecindario_doble", "vecindario")):
+        filas = []
+        for b in mults:
+            celdas = []
+            for esq, _ in ESQUEMAS:
+                xs = [res[f"{var}|{conj}"][esq].get(str(b)) for var, _ in VARIANTES]
+                if any(x is None for x in xs):
+                    celdas.append("no factible")
+                    continue
+                pm = sum(x["prob_elegir_mejor"]["media"] for x in xs) / len(xs)
+                rg = sum(x["regret_medio"]["media"] for x in xs) / len(xs)
+                celdas.append(f"{pct(pm)} / {_pts(rg, 2)}")
+            filas.append(f"| {num(b)} | " + " | ".join(celdas) + " |")
+        v[f"tabla.reparto_{clave}"] = "\n".join(filas)
+    # Comprobaciones de lo que el texto afirma sobre el reparto (Sección 5.5).
+    for conj in ("muestra_128", "vecindario_doble"):
+        for b in mults:
+            media = {}
+            for esq, _ in ESQUEMAS:
+                xs = [res[f"{var}|{conj}"][esq].get(str(b)) for var, _ in VARIANTES]
+                if all(x is not None for x in xs):
+                    media[esq] = (sum(x["prob_elegir_mejor"]["media"] for x in xs) / len(xs),
+                                  sum(x["regret_medio"]["media"] for x in xs) / len(xs))
+            assert media["ucb1"][0] >= media["uniforme"][0] and media["ucb1"][1] <= media["uniforme"][1]
+            if "successive_halving" in media:
+                assert media["successive_halving"][0] > media["ucb1"][0]
+                assert media["successive_halving"][1] < media["ucb1"][1]
+    # Recocido con el B mayor (Sección 5.4).
+    def reg(var, met):
+        return next(y for y in tb if y["variante"] == var and y["metodo"] == met and y["B"] == Bs[-1])["regret_medio"]
+    for var in ("calibrado_24", "calibrado_28"):
+        assert reg(var, "reinicios") == min(reg(var, m) for m, _ in METODOS_RECOCIDO)
+    assert max(reg("sin_limpias", "recocido"), reg("sin_limpias", "recocido_inicio_azar")) < reg("sin_limpias", "reinicios")
+    cat = cargar_resultado("fase8_datos")["datos"]["catalogo"]
+    m, k = cat["m"], cat["k_p"][0]
+    v.update({"vec.pares": num(m * (m - 1) // 2), "vec.k1": num(k - 1), "vec.tam": num(m * (m - 1) // 2 * (k - 1) ** 2)})
+    for techo, archivo in ((24, "calibracion_sintetico"), (28, "calibracion_sintetico_28")):
+        ob = cargar_resultado(archivo)["parametros"]["objetivos"]
+        v.update({f"cal{techo}.opt": f"entre {pct(ob['precision_optima'][0])} y {pct(ob['precision_optima'][1])}"})
+        v.update({"cal.ini": f"entre {pct(ob['precision_inicial'][0])} y {pct(ob['precision_inicial'][1])}",
+                  "cal.coord": f"entre {pct(ob['coordenadas'][0])} y {pct(ob['coordenadas'][1])}",
+                  "cal.azar": pct(ob["promedio_al_azar_menor_que"])})
+    v.update({"var.c24": ETIQUETA_C24, "var.c28": ETIQUETA_C28,
+              "var.c24_min": ETIQUETA_C24.lower(), "var.c28_min": ETIQUETA_C28.lower()})
+    v.update(valores_estrategias())
+    return v
+
+
+def _celda_estrategia(x):
+    return f"{pct(x['precision']['media'], 1)} ({pct(x['fraccion_optimo'])})"
+
+
+def valores_estrategias():
+    v = {}
+    # Fase 2b
+    d = cargar_resultado("fase2b_estrategias")["datos"]["resumen"]
+    filas = []
+    for clave, et in ESTRATEGIAS_2B:
+        cons = sum(d[var][clave]["consultas_cobradas"]["media"] for var, _ in VARIANTES) / len(VARIANTES)
+        filas.append(f"| {et} | " + " | ".join(_celda_estrategia(d[var][clave]) for var, _ in VARIANTES)
+                     + f" | {num(cons)} |")
+    v["tabla.estr_2b"] = "\n".join(filas)
+    v["estr2b.casos"] = ", ".join(f"{num(d[var]['original']['precision']['n'])}" for var, _ in VARIANTES)
+    peor = [d[var][c]["frente_a_original"]["empeora"] for var, _ in VARIANTES for c, _ in ESTRATEGIAS_2B]
+    v["estr2b.empeora_max"] = num(max(peor))
+    una_ranura = ("sin_poda", "poda_por_pasada", "umbral_6", "poda_por_instancias", "desempate_trazas", "combinada")
+    for var in ("calibrado_24", "calibrado_28"):
+        base = d[var]["original"]["precision"]["media"]
+        assert all(d[var][c]["precision"]["media"] <= base + 1e-9 and d[var][c]["fraccion_optimo"] == 0 for c in una_ranura)
+        assert all(d[var][c]["precision"]["media"] > base for c in ("dos_ranuras", "reinicios_5"))
+    # Fase 4
+    d4 = cargar_resultado("fase4_estrategias")["datos"]["resumen"]
+    filas = []
+    for clave, et in ESTRATEGIAS_4:
+        cons = sum(d4[var][clave]["consultas_cobradas"]["media"] for var, _ in VARIANTES) / len(VARIANTES)
+        filas.append(f"| {et} | " + " | ".join(_celda_estrategia(d4[var][clave]) for var, _ in VARIANTES)
+                     + f" | {num(cons)} |")
+    v["tabla.estr_4"] = "\n".join(filas)
+    sh_todo = sum(d4[var]["sh_todo_n1"]["consultas_cobradas"]["media"] for var, _ in VARIANTES) / len(VARIANTES)
+    f = cargar_resultado("fase4_formula_sh")["datos"]["cifras"]
+    assert sh_todo == next(c for c in f if c["C"] == 32768 and c["n0"] == 1)["tope_100"]["con_reutilizar"]
+    v["estr4.sh_todo"] = num(sh_todo)
+    # Fase 5
+    plan = cargar_resultado("fase5_plan")["estrategias"]
+    e5 = cargar_resultado("fase5_estrategias")["datos"]["eleccion"]
+    tb = e5["tabla"]
+    filas = []
+    for clave, et in ESTRATEGIAS_5:
+        x = tb[clave]
+        marca = " **(elegida)**" if clave == e5["elegida"] else ""
+        filas.append(f"| {et}{marca} | " + " | ".join(_pts(x["mejora_por_variante"][var], 1) for var, _ in VARIANTES)
+                     + f" | {_pts(x['promedio'], 2)} | {num(x['consultas_medias'])} | {'sí' if x['elegible'] else 'no'} |")
+    v["tabla.estr_5"] = "\n".join(filas)
+    v.update({"estr5.B": num(plan["presupuesto_de_eleccion"]),
+              "estr5.Bs": ", ".join(num(b) for b in plan["presupuestos"]),
+              "estr5.elegida": dict(ESTRATEGIAS_5)[e5["elegida"]],
+              "estr5.inicios": num(plan["estrategias"]["reinicios"]["num_inicios"]),
+              "estr5.ronda_filtro": num(e5["estimacion_fase7"]["detalle"]["consultas_exactas_por_ronda_de_filtro"]),
+              "estr5.elegida_promedio": _pts(tb[e5["elegida"]]["promedio"], 2),
+              "estr5.segunda": dict(ESTRATEGIAS_5)[e5["elegibles_en_orden"][1]],
+              "estr5.segunda_promedio": _pts(tb[e5["elegibles_en_orden"][1]]["promedio"], 2)})
     return v

@@ -47,7 +47,10 @@ PERMITIDO = re.compile(
     r"|\b(Teorema|Proposici[oó]n|Lema|Corolario|Definici[oó]n)\s+\d+(\.\d+)*"  # resultados numerados
     r"|\bp\.\s*\d+"                                # páginas de una cita
     r"|\b(MAX-)?E?\d+-SAT\b"                       # nombres de problemas (3-SAT, MAX-E3-SAT)
+    r"|\b(Algoritmos?|Fases?)\s+\d+[a-z]?(\s*(y|,)\s*\d+[a-z]?)*"  # nombres de algoritmos y fases del proyecto
+    r"|!\[[^\]]*\]\([^)]*\)"                        # rutas de imágenes
     r"|\b[17]/8\b|1 − 1/e|\(1/2\)³"                # constantes de las cotas teóricas
+    r"|\b8 · Σ|π²/3"                               # constantes del Teorema 1 de Auer et al. (2002)
     r"|[A-Za-zσ]_\{?\d+\}?"                          # subíndices (x_1, i_2, S_{c_1})
     r"|^\s*\d+\.\s"                                  # numeración de listas
     r"|«[^»]*»"                                       # texto citado literalmente

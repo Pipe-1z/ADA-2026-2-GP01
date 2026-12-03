@@ -73,7 +73,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - **4.3 Backtracking con la temperatura como sexta ranura:** T = n·|T|·k^m; nodos Σ_{d=0}^{m} k^d.
   - Resultados: `fase7_variantes_sinteticas.json`, `figuras/fase7_backtracking_temperatura.png`.
 
-## 5. Heurísticas: diseño, T(n) y garantías (15 %) ◐
+## 5. Heurísticas: diseño, T(n) y garantías (15 %) ◐ (borrador: `docs/informe_final/capitulos/05_heuristicas.md`; sustentación: `docs/sustentacion/algoritmo2_successive_halving.md`, `algoritmo3_coordenadas.md`, `recocido_simulado.md`, `algoritmo4_reparto.md`)
 - **5.1 Algoritmos y variantes elegidos.** Tabla con algoritmo, variante y justificación de cada elección; el monitor pidió una variante por algoritmo.
 
   | Algoritmo | Variante | Justificación |
