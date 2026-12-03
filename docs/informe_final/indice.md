@@ -5,7 +5,7 @@
 **Formato.** El mismo de la primera entrega: APA 7, HTML exportado a PDF con Chromium (así se produjo `docs/referencia/Informe_primera_entrega_APA.pdf`).
 - Las tablas y figuras se generan con scripts desde `resultados/`. **Ningún número se escribe a mano** (CLAUDE.md, regla 4).
 - Toda afirmación teórica se demuestra o se cita (regla 9).
-- La comunicación del monitor sobre el techo de 24 a 28 % va **solo en el texto**, como «(JuManoel, comunicación personal, noviembre de 2026)», **sin entrada** en la lista de referencias.
+- Las comunicaciones del monitor van **solo en el texto**, en formato APA 7 de comunicación personal (iniciales, apellido real y fecha exacta), **sin entrada** en la lista de referencias. Son dos y se citan por separado: el techo de 24 a 28 % (18 de noviembre de 2026) y el pedido de una variante por algoritmo (19 de noviembre de 2026). Se generan con `cita_monitor` en `scripts/informe/valores.py`; el nombre está pendiente de confirmar (el recibido el 3-dic-2026 era el del autor), y `armar.py --final` falla mientras falte.
 
 **Pesos de la rúbrica** (enunciado, §7): formalización 10 %, NP-dureza 10 %, T(n) del exacto 10 %, heurísticas con T(n) y cota 15 %, validación experimental 10 % y sustentación 45 %.
 
@@ -146,7 +146,8 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - **7.6 Regla de entrega y validación:**
   - margen de 3 puntos, decidido antes;
   - validación 13/87, oficial;
-  - discrepancia con el 14/87, explicada a nivel de instancia.
+  - discrepancia con el 14/87, explicada a nivel de instancia;
+  - **McNemar, tal cual** (pedido del autor, 3-dic-2026): la nueva configuración mejora en las dos particiones y en la misma dirección, pero la diferencia no es significativa (p = 0,388 en búsqueda y 0,219 en validación, con las claves `mcnemar.*`); el cambio de la entrega se basó en la regla práctica del margen, fijada antes de correr, no en una prueba de significancia.
   - Fuentes: `fase7_entrega.json`, `fase7_diagnostico_validacion_*.json`; notas, §14.
 
 ## 8. Discusión ☐
@@ -163,6 +164,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - Familias del test privado: la configuración se eligió con las familias de `datos_visibles.json`; su rendimiento en familias nuevas no está garantizado, y calificarlas depende de los verificadores del curso (`registros`; §15 de las notas).
 
 ## 10. Conclusiones ☐
+- Repetir lo de McNemar de la Sección 7.6 con la misma redacción: mejora en las dos particiones y en la misma dirección, no significativa (p de `mcnemar.*`); el cambio se basó en la regla práctica fijada antes de correr.
 
 ## Referencias (APA 7) ◐
 **Ya usadas:**

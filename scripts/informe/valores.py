@@ -16,6 +16,16 @@ DELTA = 0.05
 # Margen de entrega decidido el 22-nov-2026 antes de ver resultados (CLAUDE.md, regla 16); se comprueba
 # contra el texto de la regla guardada en resultados/fase7_entrega.json.
 MARGEN_ENTREGA = 0.03
+# Comunicaciones personales del monitor (APA 7: solo en el texto, sin entrada en las referencias). Fechas dadas
+# por el autor el 3-dic-2026. El nombre queda pendiente de confirmar: el que se recibió es el del autor.
+MONITOR_NOMBRE_APA = None             # p. ej. "J. Pérez" (iniciales y apellido real)
+MONITOR_FECHA_TECHO = "18 de noviembre de 2026"
+MONITOR_FECHA_VARIANTES = "19 de noviembre de 2026"
+PENDIENTE_MONITOR = "[PENDIENTE: iniciales y apellido del monitor]"
+
+
+def cita_monitor(fecha):
+    return f"({MONITOR_NOMBRE_APA or PENDIENTE_MONITOR}, comunicación personal, {fecha})"
 
 
 def num(x, decimales=0):
@@ -84,6 +94,8 @@ def valores():
         "hoeff.p_entregada": pct(p), "hoeff.de_entregada": num(math.sqrt(p * (1 - p) / n), 3),
         "hoeff.de_entregada_pts": num(100 * math.sqrt(p * (1 - p) / n), 1),
     })
+    v.update({"monitor.techo": cita_monitor(MONITOR_FECHA_TECHO),
+              "monitor.variantes": cita_monitor(MONITOR_FECHA_VARIANTES)})
     v.update(valores_capitulo_4())
     v.update(valores_capitulo_5())
 
@@ -327,6 +339,26 @@ def valores_capitulo_5():
             if "successive_halving" in media:
                 assert media["successive_halving"][0] > media["ucb1"][0]
                 assert media["successive_halving"][1] < media["ucb1"][1]
+    excepciones = []
+    for var, et in VARIANTES:
+        for conj, nombre in (("muestra_128", "la muestra al azar"), ("vecindario_doble", "el vecindario doble")):
+            for b in mults:
+                e = res[f"{var}|{conj}"]
+                s, c, u = (e[x].get(str(b)) for x in ("successive_halving", "ucb1", "uniforme"))
+                if s is not None:
+                    assert s["prob_elegir_mejor"]["media"] > c["prob_elegir_mejor"]["media"] > -1
+                    assert s["prob_elegir_mejor"]["media"] > u["prob_elegir_mejor"]["media"]
+                    assert s["regret_medio"]["media"] < min(c["regret_medio"]["media"], u["regret_medio"]["media"])
+                peor_p = c["prob_elegir_mejor"]["media"] < u["prob_elegir_mejor"]["media"]
+                peor_r = c["regret_medio"]["media"] > u["regret_medio"]["media"]
+                if peor_p or peor_r:
+                    que = " y ".join(x for x, f in (("menor probabilidad de acierto", peor_p), ("mayor regret", peor_r)) if f)
+                    excepciones.append(f"en el {et.lower()}, con {nombre} y b = {num(b)}, {que}"
+                                       f" (acierto de {pct(c['prob_elegir_mejor']['media'], 1)} frente a {pct(u['prob_elegir_mejor']['media'], 1)}; regret de "
+                                       f"{_pts(c['regret_medio']['media'], 2)} frente a {_pts(u['regret_medio']['media'], 2)} puntos)")
+    v["rep.ucb1_excepciones"] = "; ".join(excepciones)
+    v["rep.ucb1_num_excepciones"] = num(len(excepciones))
+    v["rep.combinaciones"] = num(len(VARIANTES) * 2 * len(mults))
     # Recocido con el B mayor (Sección 5.4).
     def reg(var, met):
         return next(y for y in tb if y["variante"] == var and y["metodo"] == met and y["B"] == Bs[-1])["regret_medio"]

@@ -14,7 +14,8 @@
   tabla, figura o ecuación debe tener su definición (``**Tabla {{tabla:id}}**``, ``**Figura {{figura:id}}**``,
   ``({{ec:id}})`` al final de la línea) una sola vez; una imagen debe existir. Las referencias a capítulos
   todavía no escritos que sí están en ``docs/informe_final/indice.md`` se listan como **pendientes**. Con
-  ``--estricto`` falla si hay errores; con ``--final`` falla también si queda alguna pendiente (Fase 10).
+  ``--estricto`` falla si hay errores; con ``--final`` falla también si queda alguna pendiente (Fase 10),
+  incluidos los datos marcados «[PENDIENTE: …]» en ``valores.py``.
   Las referencias dentro de citas con año (Feige, 1998, Teorema 5.3), de texto entre «» o de código no
   se revisan, porque apuntan a otros documentos.
 
@@ -192,10 +193,14 @@ def main(argv=None):
     permitidas = {x for linea in lineas for x in linea.split("#")[0].split()}
     GENERADO.mkdir(parents=True, exist_ok=True)
     total = 0
+    datos_pendientes = []
     for a in archivos:
         if args.capitulos and not any(c in a.name for c in args.capitulos):
             continue
-        (GENERADO / a.name).write_text(llenar(textos[a], tabla, numeros, a.name), encoding="utf-8")
+        generado = llenar(textos[a], tabla, numeros, a.name)
+        (GENERADO / a.name).write_text(generado, encoding="utf-8")
+        datos_pendientes += [(a.name, m.group(0), "dato pendiente en valores.py")
+                             for m in re.finditer(r"\[PENDIENTE:[^\]]*\]", generado)]
         sueltas = cifras_sueltas(textos[a], permitidas)
         total += len(sueltas)
         print(f"{a.name}: generado; cifras fuera de marcadores no permitidas: {len(sueltas)}")
@@ -203,6 +208,7 @@ def main(argv=None):
             print(f"   línea {linea}: «{cifra}»  ← {contexto}")
     indice = INDICE.read_text(encoding="utf-8") if INDICE.exists() else ""
     errores, pendientes = revisar_referencias({a.name: textos[a] for a in archivos}, indice, BASE_IMAGENES)
+    pendientes = sorted(set(pendientes) | set(datos_pendientes))
     print(f"referencias cruzadas: {len(errores)} errores, {len(pendientes)} pendientes")
     for archivo, ref, motivo in errores:
         print(f"   ERROR {archivo}: «{ref}» ← {motivo}")

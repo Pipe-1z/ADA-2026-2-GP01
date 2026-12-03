@@ -4,7 +4,7 @@ Los algoritmos exactos del Capítulo 4 cuestan Θ(n·k^m) consultas en el peor c
 
 Los experimentos de este capítulo usan los oráculos sintéticos de la Sección 2.3 con m = 5, k = 8 y n = 100, en cuatro variantes:
 
-- **Calibrado 24 % y calibrado 28 %.** Casos conjuntivos cuyos parámetros se eligieron para reproducir las cifras públicas del problema real: precisión inicial entre 8 % y 10 %, resultado del Algoritmo 3 entre 13 % y 14 % y promedio al azar menor que 5 %, con un óptimo entre 23 % y 25 % o entre 27 % y 29 %. Los dos óptimos corresponden al techo que el monitor indicó para el problema real (JuManoel, comunicación personal, noviembre de 2026), que no es un resultado de este proyecto. La calibración usa solo esas estadísticas y el registro de la primera entrega (`resultados/calibracion_sintetico.json` y `resultados/calibracion_sintetico_28.json`).
+- **Calibrado 24 % y calibrado 28 %.** Casos conjuntivos cuyos parámetros se eligieron para reproducir las cifras públicas del problema real: precisión inicial entre 8 % y 10 %, resultado del Algoritmo 3 entre 13 % y 14 % y promedio al azar menor que 5 %, con un óptimo entre 23 % y 25 % o entre 27 % y 29 %. Los dos óptimos corresponden al techo que el monitor indicó para el problema real ([PENDIENTE: iniciales y apellido del monitor], comunicación personal, 18 de noviembre de 2026), que no es un resultado de este proyecto. La calibración usa solo esas estadísticas y el registro de la primera entrega (`resultados/calibracion_sintetico.json` y `resultados/calibracion_sintetico_28.json`).
 - **Disyuntivo.** El modelo de la reducción (Ecuación 6), con interacciones.
 - **Conjuntivo, toda opción rompe alguna familia** (en las tablas, «conjuntivo exigente»). Un caso conjuntivo en el que cada opción de cada ranura rompe al menos una familia, con interacciones.
 
@@ -12,7 +12,7 @@ En todos, la precisión es la exacta del sintético y las consultas se cuentan c
 
 ## 5.1 Algoritmos y Variantes Elegidos
 
-El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, y el monitor pidió una variante por algoritmo. La Tabla 8 resume la elección.
+El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, y el monitor pidió una variante por algoritmo ([PENDIENTE: iniciales y apellido del monitor], comunicación personal, 19 de noviembre de 2026). La Tabla 8 resume la elección.
 
 **Tabla 8**
 *Algoritmos, Variantes y Justificación*
@@ -286,7 +286,7 @@ Es la Parte 2 de la formalización (Ecuación 7) sobre una lista explícita S de
 
 *Nota.* Fila superior: probabilidad de elegir la mejor; fila inferior: simple regret medio, frente a B/|S| en escala logarítmica. La figura de la muestra al azar está en `figuras/fase5_reparto_muestra_128.png`. Fuente: `resultados/fase5_reparto.json`.
 
-Successive Halving aprovecha mejor el presupuesto siempre que es factible: en todos los B y en los dos conjuntos tiene mayor probabilidad de acierto y menor regret que los otros dos. UCB1 nunca queda por debajo del reparto uniforme. Con los B más pequeños, Successive Halving no es factible y los otros dos eligen casi al azar. El costo en consultas no explica la diferencia, porque los tres gastan B: la diferencia está en dónde se gastan.
+Los casos probados son las cuatro variantes, los dos conjuntos y los presupuestos B = b·|S| con b ∈ {2, 4, 8, 16, 32}: 40 combinaciones, con 3 casos por variante y 100 permutaciones por caso. En todos los casos probados en que fue factible, Successive Halving tuvo mayor probabilidad de acierto y menor regret que los otros dos esquemas, también variante por variante. UCB1 igualó o superó al reparto uniforme en el promedio de las variantes en todos los presupuestos probados, pero no en cada variante: hubo 3 excepciones, en el calibrado 24 %, con la muestra al azar y b = 4, mayor regret (acierto de 8,0 % frente a 8,0 %; regret de 4,35 frente a 4,34 puntos); en el disyuntivo, con la muestra al azar y b = 8, menor probabilidad de acierto (acierto de 3,7 % frente a 4,0 %; regret de 7,06 frente a 7,68 puntos); en el disyuntivo, con la muestra al azar y b = 16, menor probabilidad de acierto (acierto de 5,3 % frente a 6,0 %; regret de 5,69 frente a 6,18 puntos). Son diferencias pequeñas, de menos de un punto. Con los B más pequeños, Successive Halving no es factible y los otros dos eligen casi al azar. El costo en consultas no explica la diferencia, porque los tres gastan B: la diferencia está en dónde se gastan.
 
 ## 5.6 Variante del Algoritmo 4: UCB1
 
@@ -315,7 +315,7 @@ Todos los algoritmos de búsqueda del proyecto reciben el presupuesto B, atendie
 2. Si no caben, se detiene **sin consultar** y devuelve la mejor configuración evaluada hasta ese momento, o ninguna si B no alcanzó ni para una evaluación.
 3. B se cuenta de una de dos formas: en consultas **nuevas**, las que no están en el caché y cuestan GPU, o en consultas **propias** de la corrida, como si el caché empezara vacío, para comparar algoritmos sobre configuraciones que ya están evaluadas.
 
-`pruebas/test_presupuesto.py` comprueba, para cada algoritmo y para muchos valores de B, que nunca se supera; que con un B holgado el resultado es el mismo que sin presupuesto; que con un B que no alcanza para una evaluación no se consulta nada; que la precisión devuelta es la real de la configuración devuelta; y que los presupuestos anidados se respetan cada uno.
+`pruebas/test_presupuesto.py` comprueba, para cada algoritmo y en todos los valores de B probados (desde cero hasta más que el costo sin presupuesto, incluidos los bordes n − 1, n y n + 1), que no se supera; que con un B holgado el resultado es el mismo que sin presupuesto; que con un B que no alcanza para una evaluación no se consulta nada; que la precisión devuelta es la real de la configuración devuelta; y que los presupuestos anidados se respetan cada uno.
 
 ## 5.8 Estrategias de Mejora en el Sintético Calibrado
 
@@ -323,7 +323,7 @@ La configuración de la primera entrega se estancó en 14 %, y el Teorema 5.10 m
 
 ### Fase 2b: Variantes del Algoritmo 3
 
-La Tabla 13 muestra la precisión final de las variantes del Algoritmo 3 (30, 25, 30, 30 casos por variante, en el orden de las columnas). Las que solo cambian la poda o el desempate dejan intacto el vecindario de una ranura, y en los dos calibrados no mejoran nunca a la original ni encuentran el óptimo. Las que salen de ese vecindario, los movimientos de dos ranuras y los reinicios desde otros puntos, sí mejoran.
+La Tabla 13 muestra la precisión final de las variantes del Algoritmo 3 (30, 25, 30, 30 casos por variante, en el orden de las columnas). Las que solo cambian la poda o el desempate dejan intacto el vecindario de una ranura, y en todos los casos probados de los dos calibrados no mejoran a la original ni encuentran el óptimo. Las que salen de ese vecindario, los movimientos de dos ranuras y los reinicios desde otros puntos, sí mejoran.
 
 **Tabla 13**
 *Variantes del Algoritmo 3 en el Sintético*
