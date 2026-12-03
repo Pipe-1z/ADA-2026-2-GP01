@@ -88,13 +88,23 @@ def versiones():
             "archivos_del_curso_sha256": {f: sha256_lf(rutas.RAIZ / f) for f in ARCHIVOS_DEL_CURSO}}
 
 
+def ids_de(instancias):
+    """Ids como texto: en los datos son enteros (315) y en la clave del caché son texto ("315")."""
+    return {str(x["id"]) for x in instancias}
+
+
 def id_de(clave, ids):
-    # El último campo de la clave es la semilla (1), que coincide con el id de una instancia de validación:
-    # se busca el id solo en los campos anteriores (corrige el fallo de la corrida del 3-dic).
-    partes = [p for p in clave.split("|")[:-1] if p in ids]
-    if len(partes) != 1:
+    """Id de la instancia de una clave del caché.
+
+    Formato observado en los datos (las 6.087 claves del caché de la primera entrega y las de los cachés aparte):
+    cuatro campos ``modelo|configuración|id|semilla``, p. ej. ``Qwen/Qwen3-1.7B|b28b4bcb|315|1``; el tercero es
+    siempre el id de una instancia. ``ids`` debe ser un conjunto de textos (``ids_de``): con enteros no coincidiría
+    nunca, que fue el fallo de las corridas del 3-dic.
+    """
+    campos = clave.split("|")
+    if len(campos) != 4 or campos[2] not in ids:
         raise ValueError(f"no se pudo identificar la instancia de la clave {clave!r}")
-    return partes[0]
+    return campos[2]
 
 
 def comparar(nuevo, referencia, ids):
@@ -175,7 +185,7 @@ def main():
     print(json.dumps(v, indent=1))
     principal = leer_cache(rutas.dir_cache() / "cache_oraculo.json")
     busqueda, validacion, config = validacion_y_config()
-    ids = {x["id"] for x in validacion}
+    ids = ids_de(validacion)
     print("validación del paso entrega según resultados:", cargar_resultado("fase7_entrega")["datos"]["validacion"])
 
     if args.comparar:
