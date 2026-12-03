@@ -1,0 +1,281 @@
+{
+ "descripcion": "Informe §6.4: costo fijo por evaluación y su efecto en Successive Halving con n0 pequeño, desde fase7_tiempo.json y la bitácora de sesiones",
+ "parametros": {
+  "vecinos": 490,
+  "n": 100,
+  "n0_modelo": [
+   1,
+   2,
+   4,
+   5,
+   10,
+   25,
+   50,
+   100
+  ],
+  "n0_sh": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32
+  ],
+  "n0_del_plan": 2,
+  "supuesto": "una evaluación cuesta a + b·(consultas nuevas); sin nuevas no cuesta"
+ },
+ "semilla": null,
+ "metadatos": {
+  "fecha": "2026-12-03 17:50:08",
+  "git_hash": "bbd206fcf8e2a03d40cfdb9ee3f00b02352c1ebe",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "a": 22.260685875000284,
+  "b": 1.3281605010364796,
+  "n_medidos": [
+   10,
+   25,
+   50,
+   100
+  ],
+  "segundos_por_consulta_n100_medido": 1.5789524311450003,
+  "segundos_por_consulta_n100_modelo": 1.5507673597864824,
+  "medido": [
+   {
+    "n": 10,
+    "segundos_por_evaluacion": 37.55728738824999,
+    "segundos_por_consulta": 3.755728738824999,
+    "cociente_frente_a_n100": 2.3786205744662476
+   },
+   {
+    "n": 25,
+    "segundos_por_evaluacion": 57.877718267999995,
+    "segundos_por_consulta": 2.31510873072,
+    "cociente_frente_a_n100": 1.4662308281454466
+   },
+   {
+    "n": 50,
+    "segundos_por_evaluacion": 81.42218742100002,
+    "segundos_por_consulta": 1.6284437484200003,
+    "cociente_frente_a_n100": 1.0313444004384038
+   },
+   {
+    "n": 100,
+    "segundos_por_evaluacion": 157.89524311450003,
+    "segundos_por_consulta": 1.5789524311450003,
+    "cociente_frente_a_n100": 1.0
+   }
+  ],
+  "modelo": [
+   {
+    "n0": 1,
+    "segundos_por_evaluacion": 23.588846376036763,
+    "segundos_por_consulta": 23.588846376036763,
+    "cociente_frente_a_n100": 15.21108000318281,
+    "extrapolacion": true
+   },
+   {
+    "n0": 2,
+    "segundos_por_evaluacion": 24.917006877073245,
+    "segundos_por_consulta": 12.458503438536622,
+    "cociente_frente_a_n100": 8.0337668702622,
+    "extrapolacion": true
+   },
+   {
+    "n0": 4,
+    "segundos_por_evaluacion": 27.573327879146202,
+    "segundos_por_consulta": 6.8933319697865505,
+    "cociente_frente_a_n100": 4.4451103038018935,
+    "extrapolacion": true
+   },
+   {
+    "n0": 5,
+    "segundos_por_evaluacion": 28.901488380182684,
+    "segundos_por_consulta": 5.780297676036536,
+    "cociente_frente_a_n100": 3.727378990509832,
+    "extrapolacion": true
+   },
+   {
+    "n0": 10,
+    "segundos_por_evaluacion": 35.54229088536508,
+    "segundos_por_consulta": 3.554229088536508,
+    "cociente_frente_a_n100": 2.29191636392571,
+    "extrapolacion": false
+   },
+   {
+    "n0": 25,
+    "segundos_por_evaluacion": 55.464698400912276,
+    "segundos_por_consulta": 2.2185879360364913,
+    "cociente_frente_a_n100": 1.430638787975237,
+    "extrapolacion": false
+   },
+   {
+    "n0": 50,
+    "segundos_por_evaluacion": 88.66871092682428,
+    "segundos_por_consulta": 1.7733742185364854,
+    "cociente_frente_a_n100": 1.1435462626584123,
+    "extrapolacion": false
+   },
+   {
+    "n0": 100,
+    "segundos_por_evaluacion": 155.07673597864826,
+    "segundos_por_consulta": 1.5507673597864824,
+    "cociente_frente_a_n100": 1.0,
+    "extrapolacion": false
+   }
+  ],
+  "successive_halving": {
+   "vecinos": 490,
+   "n": 100,
+   "consultas_completo": 49000,
+   "segundos_completo": 75987.60062953764,
+   "filas": [
+    {
+     "n0": 1,
+     "rondas": 9,
+     "evaluaciones": 979,
+     "consultas": 2133,
+     "segundos_predichos": 24626.177820336092,
+     "segundos_por_consulta": 11.54532481028415,
+     "fraccion_consultas_frente_a_completo": 0.04353061224489796,
+     "fraccion_tiempo_frente_a_completo": 0.32408152930628903,
+     "fraccion_del_tiempo_en_costo_fijo": 0.8849611836079827,
+     "primera_ronda_extrapolada": true,
+     "del_plan": false
+    },
+    {
+     "n0": 2,
+     "rondas": 9,
+     "evaluaciones": 975,
+     "consultas": 3754,
+     "segundos_predichos": 26690.08324901622,
+     "segundos_por_consulta": 7.109771776509382,
+     "fraccion_consultas_frente_a_completo": 0.07661224489795919,
+     "fraccion_tiempo_frente_a_completo": 0.35124261100358184,
+     "fraccion_del_tiempo_en_costo_fijo": 0.8131922454354008,
+     "primera_ronda_extrapolada": true,
+     "del_plan": true
+    },
+    {
+     "n0": 4,
+     "rondas": 9,
+     "evaluaciones": 967,
+     "consultas": 6484,
+     "segundos_predichos": 30137.87592984581,
+     "segundos_por_consulta": 4.6480376202723335,
+     "fraccion_consultas_frente_a_completo": 0.1323265306122449,
+     "fraccion_tiempo_frente_a_completo": 0.396615706775333,
+     "fraccion_del_tiempo_en_costo_fijo": 0.7142534958745318,
+     "primera_ronda_extrapolada": true,
+     "del_plan": false
+    },
+    {
+     "n0": 8,
+     "rondas": 9,
+     "evaluaciones": 951,
+     "consultas": 10948,
+     "segundos_predichos": 35710.613432472644,
+     "segundos_por_consulta": 3.261839005523625,
+     "fraccion_consultas_frente_a_completo": 0.22342857142857142,
+     "fraccion_tiempo_frente_a_completo": 0.4699531652087898,
+     "fraccion_del_tiempo_en_costo_fijo": 0.5928184993841322,
+     "primera_ronda_extrapolada": true,
+     "del_plan": false
+    },
+    {
+     "n0": 16,
+     "rondas": 9,
+     "evaluaciones": 920,
+     "consultas": 17928,
+     "segundos_predichos": 44291.09246758227,
+     "segundos_por_consulta": 2.4704982411636696,
+     "fraccion_consultas_frente_a_completo": 0.36587755102040814,
+     "fraccion_tiempo_frente_a_completo": 0.5828726279108961,
+     "fraccion_del_tiempo_en_costo_fijo": 0.46239164274374017,
+     "primera_ronda_extrapolada": false,
+     "del_plan": false
+    },
+    {
+     "n0": 32,
+     "rondas": 9,
+     "evaluaciones": 858,
+     "consultas": 27948,
+     "segundos_predichos": 56219.098163717776,
+     "segundos_por_consulta": 2.011560689985608,
+     "fraccion_consultas_frente_a_completo": 0.5703673469387756,
+     "fraccion_tiempo_frente_a_completo": 0.7398456813737645,
+     "fraccion_del_tiempo_en_costo_fijo": 0.3397363014456292,
+     "primera_ronda_extrapolada": false,
+     "del_plan": false
+    }
+   ]
+  },
+  "sesiones": [
+   {
+    "sesion": 3,
+    "paso": "estrategia",
+    "consultas_nuevas": 744,
+    "segundos": 6782.0,
+    "segundos_por_consulta": 9.115591397849462
+   },
+   {
+    "sesion": 4,
+    "paso": "estrategia",
+    "consultas_nuevas": 48,
+    "segundos": 490.0,
+    "segundos_por_consulta": 10.208333333333334
+   },
+   {
+    "sesion": 5,
+    "paso": "estrategia",
+    "consultas_nuevas": 890,
+    "segundos": 5613.0,
+    "segundos_por_consulta": 6.306741573033708
+   },
+   {
+    "sesion": 6,
+    "paso": "estrategia",
+    "consultas_nuevas": 1432,
+    "segundos": 3213.0,
+    "segundos_por_consulta": 2.243715083798883
+   },
+   {
+    "sesion": 7,
+    "paso": "subespacio",
+    "consultas_nuevas": 3200,
+    "segundos": 6379.0,
+    "segundos_por_consulta": 1.9934375,
+    "segundos_predichos": 4962.455551316744,
+    "cociente_observado_predicho": 1.2854523197305794
+   }
+  ],
+  "sesion_6_segundos_medidos_en_codigo": 3213.001699216,
+  "sesion_6_consultas_nuevas": 1432
+ }
+}

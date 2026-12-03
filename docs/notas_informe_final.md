@@ -206,3 +206,15 @@ El 14/87 se reporta como comprobación de reproducibilidad, con su causa ya conf
 - *Pregunta para el monitor:* si la calificación con el test privado la hace la docente con su propio programa (con IFBench) o con nuestro notebook; en este último caso, qué valor de `registros` hay que pasar.
 - *Si hay que cambiar el notebook:* invalida la copia con salidas del 3-dic (regla 18) y hay que volver a correrlo una vez en la T4: 87 consultas, ≈ 22,3 + 1,328 × 87 ≈ 138 s de generación según `resultados/fase7_tiempo.json`, unos 10 min de sesión con la instalación. Esa nueva corrida también mostraría la semana 16.
 - *Limitación para el informe (§9):* la configuración se eligió con las familias visibles. Su rendimiento en familias nuevas no está garantizado.
+
+## 16. Costo fijo por evaluación (informe §6.4; 3 de diciembre de 2026)
+
+Script: `scripts/fase8_costo_fijo.py` → `resultados/fase8_costo_fijo.json` y `.md`. Pruebas: `pruebas/test_costo_fijo.py`. Sin GPU.
+
+- **Medido (tabla A, sin modelo):** en la T4 el tiempo por consulta baja al crecer n; con n = 10 es más del doble que con n = 100. Es la evidencia directa del costo fijo por evaluación.
+- **Modelo (tablas B y C):** con T(n) = a + b·n, Successive Halving con el n₀ = 2 del plan sobre los 490 vecinos pide el 7,7 % de las consultas de evaluarlos completos, pero el modelo predice el 35,1 % del tiempo. La mayor parte de ese tiempo es costo fijo. **Límite:** el menor n medido es 10, así que todo n₀ < 10 es una extrapolación (marcada con * en la tabla). En n = 10 el modelo queda por debajo de lo medido, es decir, no exagera el costo fijo en ese extremo.
+- **Sesiones (tabla D):**
+  - Las cuatro sesiones de la estrategia (c) tienen más segundos por consulta que la del subespacio, que hizo solo evaluaciones completas. Es consistente con el modelo.
+  - Las cifras de las sesiones incluyen la carga del modelo y del caché, la sesión 4 es muy corta y en la sesión 2 hubo un aviso de memoria. Se reportan como contraste, no como medición limpia.
+  - En la sesión del subespacio, lo observado supera a lo predicho en el factor que da la tabla, atribuible a la carga y a la escritura del caché.
+- **Inconsistencia que se reporta:** `scripts/fase7.py` (`mostrar_estimacion`) estimaba el tiempo con `segundos_por_consulta_marginal` (la pendiente b), sin el costo fijo a. Por eso la estimación de la estrategia (5,53 h para 15.000 consultas, impresa en la copia de la sesión 3) subestimaba el tiempo de las estrategias con muchas evaluaciones pequeñas. No cambia ningún resultado (la estimación solo servía para planear sesiones) y no se corrige ahora: los notebooks guardados la muestran así. Se menciona en el informe, §6.4.
