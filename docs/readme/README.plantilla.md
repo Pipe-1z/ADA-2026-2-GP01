@@ -57,6 +57,7 @@ git -C ../open-instruct checkout a4cd966a9e202843baba653115045e6fd6f473db
 export PYTHONUTF8=1                      # en PowerShell: $env:PYTHONUTF8 = "1"
 python -m pytest                         # todas las pruebas, sin GPU
 python pruebas/verificar_entrega.py      # entrega.json contra resultados/
+python scripts/demo.py                   # demostración de la sustentación (docs/sustentacion/guion_demostracion.md)
 ```
 
 Los experimentos con el modelo necesitan además PyTorch, transformers y los demás paquetes del oráculo (manual técnico, Sección 2.2). Los scripts de `scripts/` regeneran los resultados sintéticos con sus semillas fijas, y `scripts/informe/` arma el informe, el manual y este README.

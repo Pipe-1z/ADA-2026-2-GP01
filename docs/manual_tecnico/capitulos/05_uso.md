@@ -66,3 +66,7 @@ Los documentos se arman desde plantillas que no contienen resultados escritos a 
 - `python scripts/informe/pdf.py` (o con `--documento manual`) produce el PDF en formato APA con Edge o Chrome sin interfaz.
 
 El armado falla si una plantilla tiene una cifra fuera de las claves, si una referencia cruzada apunta a algo que no existe, si una cita no tiene entrada en las referencias o si no se cumple alguna de las comprobaciones de `valores.py`, que respaldan las afirmaciones que dependen de los datos.
+
+## 5.6 Demostración para la Sustentación
+
+`python scripts/demo.py` muestra en vivo, sin GPU y en pocos segundos, los resultados centrales del proyecto con casos sintéticos pequeños: la reducción desde 3-SAT, la exactitud y el peor caso del backtracking, el costo exacto de Successive Halving, el contraejemplo del Algoritmo 3 y la estrategia que lo resuelve, el control del presupuesto B y la verificación de `entrega.json`. Cada sección comprueba con `assert` lo que afirma el informe, y se puede pedir por separado (por ejemplo, `python scripts/demo.py coordenadas`). El guion de lo que se explica en cada sección está en `docs/sustentacion/guion_demostracion.md`.
