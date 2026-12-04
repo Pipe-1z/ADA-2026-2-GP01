@@ -38,6 +38,7 @@ PORTADA = {
     "curso": "Análisis y Diseño de Algoritmos (ADAG1)",
     "docente": "Luz Enith Guerrero Mendieta",
 }
+FECHA_PORTADA = "2026-12-07"     # fecha de la entrega final, fijada por el autor el 4-dic-2026
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
          "noviembre", "diciembre"]
 
@@ -163,9 +164,9 @@ def navegador():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--sin-pdf", action="store_true")
-    ap.add_argument("--fecha", help="fecha de la portada, AAAA-MM-DD (por defecto, hoy)")
+    ap.add_argument("--fecha", default=FECHA_PORTADA, help="fecha de la portada, AAAA-MM-DD")
     args = ap.parse_args(argv)
-    fecha = datetime.date.fromisoformat(args.fecha) if args.fecha else datetime.date.today()
+    fecha = datetime.date.fromisoformat(args.fecha)
     HTML.write_text(armar_html(fecha), encoding="utf-8")
     print(f"HTML: {HTML.relative_to(rutas.RAIZ)}")
     if args.sin_pdf:
