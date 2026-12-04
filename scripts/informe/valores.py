@@ -21,11 +21,10 @@ MARGEN_ENTREGA = 0.03
 MONITOR_NOMBRE_APA = "J. Manoel"      # confirmado por el autor el 3-dic-2026
 MONITOR_FECHA_TECHO = "noviembre de 2026"       # sin día: el autor no tiene la fecha exacta
 MONITOR_FECHA_VARIANTES = "noviembre de 2026"
-PENDIENTE_MONITOR = "[PENDIENTE: iniciales y apellido del monitor]"
 
 
 def cita_monitor(fecha):
-    return f"({MONITOR_NOMBRE_APA or PENDIENTE_MONITOR}, comunicación personal, {fecha})"
+    return f"({MONITOR_NOMBRE_APA}, comunicación personal, {fecha})"
 
 
 def num(x, decimales=0):
