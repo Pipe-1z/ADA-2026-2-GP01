@@ -770,7 +770,7 @@ def valores_capitulo_7():
               "sub.vec": f"`{vm['ranura']}` = {vm['a']}", "sub.vec_p": pct(vm["precision"]),
               "sub.poda_en": _cfg(podada[0]["config"]), "sub.poda_en_p": pct(podada[0]["precision"]),
               "sub.poda_base": _cfg(base_poda), "sub.poda_base_p": pct(podada[0]["precision_base"]),
-              "sub.poda_motivo": motivo, "sub.escenarios": num(a3["escenarios_de_poda_compatibles"]),
+              "sub.poda_motivo": f"`{motivo}`", "sub.escenarios": num(a3["escenarios_de_poda_compatibles"]),
               "sub.sp.ordenes": num(sp["ordenes"]), "sub.sp.frac": pct(sp["fraccion_llega_al_optimo"], 1),
               "sub.sp.evaluadas": num(sp["evaluadas_media"], 1),
               "sub.ef.mayor": f"`{mayor.split(' ')[0]}`", "sub.ef.mayor_pts": _pts(ef[mayor] / 100, 1),

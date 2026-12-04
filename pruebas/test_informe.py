@@ -120,3 +120,18 @@ def test_el_resumen_tiene_a_lo_sumo_250_palabras(tmp_path, monkeypatch):
     texto = (tmp_path / "00_resumen.md").read_text(encoding="utf-8")
     cuerpo = texto.split("# Resumen", 1)[1].split("*Palabras clave:*")[0]
     assert len(cuerpo.split()) <= 250, len(cuerpo.split())
+
+
+def test_el_html_apa_da_formato_a_todos_los_rotulos_de_tablas_y_figuras():
+    """Cada «**Tabla N**» o «**Figura N**» de los capítulos generados queda como rótulo APA en el HTML."""
+    import re
+    pytest.importorskip("markdown")
+    spec_pdf = importlib.util.spec_from_file_location("pdf_informe", DIR / "pdf.py")
+    pdf = importlib.util.module_from_spec(spec_pdf)
+    spec_pdf.loader.exec_module(pdf)
+    import datetime
+    html = pdf.armar_html(datetime.date(2026, 12, 4))
+    esperados = sum(len(re.findall(r"^\*\*(?:Tabla|Figura) \d+\*\*", p.read_text(encoding="utf-8"), re.M))
+                    for p in pdf.capitulos())
+    assert esperados > 0 and html.count('class="rotulo"') == esperados
+    assert "<strong>Tabla" not in html and "<strong>Figura" not in html

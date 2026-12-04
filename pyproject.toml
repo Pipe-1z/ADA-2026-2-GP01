@@ -14,6 +14,8 @@ dependencies = []
 
 [project.optional-dependencies]
 pruebas = ["pytest>=7"]
+# Para armar el HTML y el PDF del informe (scripts/informe/pdf.py); el PDF se imprime con Edge o Chrome.
+informe = ["markdown>=3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

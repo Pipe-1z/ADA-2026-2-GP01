@@ -52,7 +52,7 @@ La **mejor configuración encontrada** es (5, 7, 0, 5, 1), con 17 % en búsqueda
 
 **El Algoritmo 3 terminó en una configuración que no es un óptimo local.** Desde la primera opción de cada ranura, (2, 3, 1, 6, 2) con 4 %, y con el orden de ranuras `estilo`, `rol`, `formato`, `cierre`, `estrategia`, evaluó 7 de las 32 configuraciones (700 consultas) y terminó en (2, 3, 1, 7, 3) con 9 %, a 5 puntos del óptimo. Su vecino con `formato` = 3 tiene 11 % y nunca se volvió a evaluar. La causa es la **poda permanente** (Sección 5.3):
 
-- con la base (2, 3, 1, 7, 2) (6 %), el cambio a `formato` = 3 dio (2, 3, 3, 7, 2) con 4 %, no mejoró y la traza registró «detectable_format +5», es decir, al menos el umbral de poda (3) de fallos nuevos en esa familia, así que la opción quedó descartada;
+- con la base (2, 3, 1, 7, 2) (6 %), el cambio a `formato` = 3 dio (2, 3, 3, 7, 2) con 4 %, no mejoró y la traza registró `detectable_format +5`, es decir, al menos el umbral de poda (3) de fallos nuevos en esa familia, así que la opción quedó descartada;
 - después el cierre cambió y, con el nuevo cierre, esa misma opción sí era una mejora, pero ya no se probaba.
 
 Las trazas del registro muestran esa poda (`resultados/fase7_variantes.json`, `camino_algoritmo3`). Además, el análisis enumera todos los órdenes de ranuras y todas las podas posibles: en los 128 escenarios compatibles con el resultado observado, esa opción fue podada. Sin poda y desde el mismo inicio, 80,8 % de los 120 órdenes de ranuras llegan a una configuración óptima, con 11,3 evaluaciones en promedio.

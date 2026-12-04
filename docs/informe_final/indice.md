@@ -13,12 +13,12 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 
 ---
 
-## Portada, Resumen y palabras clave ☐
+## Portada, Resumen y palabras clave ◐ (borrador: `docs/informe_final/capitulos/00_resumen.md`; portada en `scripts/informe/pdf.py`)
 - Resumen de 250 palabras como máximo.
 - Contenido: problema, método, configuración entregada como **mejor configuración encontrada** (regla 5), búsqueda y validación con su n.
 - Fuentes: `resultados/fase7_estrategia.json`, `fase7_entrega.json`.
 
-## 1. Introducción ☐
+## 1. Introducción ◐ (borrador: `docs/informe_final/capitulos/01_introduccion.md`)
 - **Contenido:** problema, objetivo y qué cambió desde la primera entrega:
   - verificadores a4cd966, que cambian la precisión de la configuración anterior;
   - la nueva configuración;
@@ -166,7 +166,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 ## 10. Conclusiones ◐ (borrador: `docs/informe_final/capitulos/10_conclusiones.md`)
 - Repetir lo de McNemar de la Sección 7.6 con la misma redacción: mejora en las dos particiones y en la misma dirección, no significativa (p de `mcnemar.*`); el cambio se basó en la regla práctica fijada antes de correr.
 
-## Referencias (APA 7) ◐
+## Referencias (APA 7) ◐ (borrador: `docs/informe_final/capitulos/12_referencias.md`; `armar.py` comprueba que cada cita tenga entrada y cada entrada se cite)
 **Ya usadas:**
 - Agrawal et al. (2025)
 - Chang y Chen (2026)
@@ -192,7 +192,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - Successive Halving se atribuye a Karnin et al. (2013), que lo proponen para identificar el mejor brazo con presupuesto fijo; Jamieson y Talwalkar (2016) lo aplican a la optimización de hiperparámetros, que es el uso de este proyecto. Se citan los dos.
 - DOI de Auer et al. (2002) y de Feige (1998) resueltos el 3-dic-2026 en doi.org (metadatos de Crossref): Auer, número 2–3, pp. 235–256, mayo de 2002; Feige, 45(4), pp. 634–652, julio de 1998. Coinciden con las entradas.
 
-## Apéndices ☐
+## Apéndices ◐ (borrador: `docs/informe_final/capitulos/11_apendices.md`)
 - **A.** Repositorio y reproducibilidad: archivos, notebooks con salidas (regla 18) y pasos.
 - **B.** Correcciones a la primera entrega (I1 a I14 de `docs/correcciones_primera_entrega.md`).
 - **C.** Sesiones de la Fase 7 (bitácora y numeración).
@@ -210,6 +210,6 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
    - pruebas en `pruebas/test_derivaciones.py`.
 2. ✅ `docs/derivaciones/reduccion_cobertura_maxima.md` (§3.5), con `desde_cobertura_maxima`, sus pruebas y la explicación en `docs/sustentacion/`.
 3. ✅ Script de la tabla del costo fijo (§6.4): `scripts/fase8_costo_fijo.py`.
-4. ◐ Scripts del informe: `scripts/informe/valores.py` (cada número desde `resultados/`) y `armar.py` (plantillas con `{{clave}}`, numeración de tablas y ecuaciones, revisión de cifras escritas a mano). Falta el HTML y el PDF.
+4. ✅ Scripts del informe (HTML y PDF: `scripts/informe/pdf.py` → `docs/Informe_tecnico_final_APA.pdf`): `scripts/informe/valores.py` (cada número desde `resultados/`) y `armar.py` (plantillas con `{{clave}}`, numeración de tablas y ecuaciones, revisión de cifras escritas a mano). Falta el HTML y el PDF.
 5. ☐ Redacción, capítulo por capítulo.
 6. ☐ Apéndice E y auditoría de números (Fase 10).

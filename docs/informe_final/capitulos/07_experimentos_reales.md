@@ -48,7 +48,7 @@ La **mejor configuración encontrada** es {{est.mejor}}, con {{est.mejor_p}} en 
 
 **El Algoritmo 3 terminó en una configuración que no es un óptimo local.** Desde la primera opción de cada ranura, {{sub.a3.inicio}} con {{sub.a3.inicio_p}}, y con el orden de ranuras {{sub.a3.orden}}, evaluó {{sub.a3.evaluadas}} de las {{sub.C}} configuraciones ({{sub.a3.consultas}} consultas) y terminó en {{sub.a3.final}} con {{sub.a3.final_p}}, a {{sub.a3.regret}} puntos del óptimo. Su vecino con {{sub.vec}} tiene {{sub.vec_p}} y nunca se volvió a evaluar. La causa es la **poda permanente** (Sección 5.3):
 
-- con la base {{sub.poda_base}} ({{sub.poda_base_p}}), el cambio a {{sub.vec}} dio {{sub.poda_en}} con {{sub.poda_en_p}}, no mejoró y la traza registró «{{sub.poda_motivo}}», es decir, al menos el umbral de poda ({{coord.umbral}}) de fallos nuevos en esa familia, así que la opción quedó descartada;
+- con la base {{sub.poda_base}} ({{sub.poda_base_p}}), el cambio a {{sub.vec}} dio {{sub.poda_en}} con {{sub.poda_en_p}}, no mejoró y la traza registró {{sub.poda_motivo}}, es decir, al menos el umbral de poda ({{coord.umbral}}) de fallos nuevos en esa familia, así que la opción quedó descartada;
 - después el cierre cambió y, con el nuevo cierre, esa misma opción sí era una mejora, pero ya no se probaba.
 
 Las trazas del registro muestran esa poda (`resultados/fase7_variantes.json`, `camino_algoritmo3`). Además, el análisis enumera todos los órdenes de ranuras y todas las podas posibles: en los {{sub.escenarios}} escenarios compatibles con el resultado observado, esa opción fue podada. Sin poda y desde el mismo inicio, {{sub.sp.frac}} de los {{sub.sp.ordenes}} órdenes de ranuras llegan a una configuración óptima, con {{sub.sp.evaluadas}} evaluaciones en promedio.

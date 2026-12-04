@@ -371,7 +371,7 @@ Successive Halving sobre todo el espacio llega cerca del óptimo en los calibrad
 La Fase 5 corrió cada estrategia completa, registró su trayectoria (consultas acumuladas y mejor precisión sobre las n instancias) y la cortó en cada presupuesto B ∈ {5.000, 7.500, 10.000, 15.000, 20.000, 30.000}. El criterio de elección se fijó en el plan antes de correr: con B* = 15.000 consultas, (1) son elegibles las estrategias cuya mejora media frente a la original no es negativa en ninguna de las cuatro variantes; (2) entre ellas gana la de mayor mejora media, promediada con igual peso sobre las cuatro variantes; y (3) si dos quedan a menos de una décima de punto, gana la que usa menos consultas (Tabla 15 y Figura 3).
 
 **Tabla 15**
-*Mejora Frente al Algoritmo 3 Original con B* = 15.000 Consultas*
+*Mejora Frente al Algoritmo 3 Original con B = 15.000 Consultas*
 
 | Estrategia | Calibrado 24 % | Calibrado 28 % | Disyuntivo | Conjuntivo exigente | Promedio | Consultas medias sin corte | Elegible |
 |---|---|---|---|---|---|---|---|
