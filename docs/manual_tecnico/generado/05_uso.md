@@ -81,6 +81,7 @@ Con el entorno local de la Sección 2.2:
 | `fase8_mcnemar.py` | Comparación pareada de McNemar entre la configuración entregada y la anterior (informe §7.6). Sin GPU. |
 | `informe/armar.py` | Arma los capítulos del informe final desde sus plantillas (CLAUDE.md, regla 4). |
 | `informe/pdf.py` | Arma el informe final en HTML con formato APA 7 (trabajo de estudiante) y lo imprime a PDF con Chromium. |
+| `informe/readme.py` | Genera README.md desde docs/readme/README.plantilla.md con los valores de valores.py (CLAUDE.md, regla 4). |
 | `informe/valores.py` | Valores del informe final: cada número que aparece en el texto sale de aquí (CLAUDE.md, regla 4). |
 | `registrar_datos_externos.py` | Registra en resultados/ datos externos que no produce el repositorio (CLAUDE.md, regla 4). |
 | `registrar_sesiones_fase7.py` | Registra las sesiones de la Fase 7 y su numeración (CLAUDE.md, regla 4). |

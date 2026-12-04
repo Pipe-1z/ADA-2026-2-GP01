@@ -150,12 +150,13 @@ notebooks/                         búsqueda, evaluación, lanzador de la Fase 7
   ejecuciones/                     10 copias de notebooks con las salidas reales de Colab
 docs/                              informe, manual, derivaciones y material de referencia
   informe_final/                   plantillas, capítulos generados e índice del informe
-  manual_tecnico/                  plantillas y capítulos generados de este manual
+  manual_tecnico/                  plantillas y capítulos generados del manual técnico
+  readme/                          plantilla del README
   derivaciones/                    deducciones de T(n) y demostraciones por algoritmo
   sustentacion/                    explicaciones intuitivas para la sustentación
   referencia/                      enunciado, guía, entrega anterior y diapositivas del curso
   Informe_tecnico_final_APA.pdf    informe técnico final
-  Manual_tecnico.pdf               este manual
+  Manual_tecnico.pdf               manual técnico
   correcciones_primera_entrega.md  correcciones y trazabilidad de la retroalimentación
   notas_informe_final.md           notas de trabajo del informe
 </code></pre>
@@ -526,6 +527,10 @@ PRECISIÓN:     14.9%
 <tr>
 <td><code>informe/pdf.py</code></td>
 <td>Arma el informe final en HTML con formato APA 7 (trabajo de estudiante) y lo imprime a PDF con Chromium.</td>
+</tr>
+<tr>
+<td><code>informe/readme.py</code></td>
+<td>Genera README.md desde docs/readme/README.plantilla.md con los valores de valores.py (CLAUDE.md, regla 4).</td>
 </tr>
 <tr>
 <td><code>informe/valores.py</code></td>

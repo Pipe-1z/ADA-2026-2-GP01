@@ -150,3 +150,11 @@ def test_el_arbol_del_manual_describe_todos_los_archivos_rastreados():
     _arbol(_rastreados())                            # falla si un archivo rastreado no tiene descripción
     with pytest.raises(AssertionError):
         _arbol(_rastreados() + ["carpeta_nueva/x.py"])
+
+
+def test_el_readme_esta_generado_desde_su_plantilla_y_al_dia():
+    """README.md sale de docs/readme/README.plantilla.md (sin números escritos a mano) y no se desactualiza."""
+    spec_r = importlib.util.spec_from_file_location("readme_gen", DIR / "readme.py")
+    readme = importlib.util.module_from_spec(spec_r)
+    spec_r.loader.exec_module(readme)
+    readme.main(["--comprobar"])
