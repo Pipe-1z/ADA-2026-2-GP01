@@ -99,6 +99,7 @@ def valores():
     v.update(valores_capitulo_5())
     v.update(valores_capitulo_6())
     v.update(valores_capitulo_7())
+    v.update(valores_capitulos_8_a_10())
 
     mc = cargar_resultado("fase8_mcnemar")["datos"]
     for parte in ("busqueda", "validacion"):
@@ -583,6 +584,11 @@ METODOS_7 = [("algoritmo3", "Algoritmo 3 (original)"), ("algoritmo3_sin_poda", "
              ("successive_halving", "Successive Halving"), ("ucb1", "UCB1")]
 
 
+def rutas_raiz():
+    from oraculo_ada import rutas
+    return rutas.RAIZ
+
+
 def _cfg(c):
     return "(" + ", ".join(str(c[r]) for r in RANURAS) + ")"
 
@@ -599,6 +605,20 @@ def _validacion_impresa(ruta):
             if m:
                 return float(m.group(1)), int(m.group(2))
     raise AssertionError(f"{ruta}: no tiene la salida de la validación")
+
+
+def _descargas(ruta):
+    """Descargas del Hub («Fetching N files») y aviso de `kernels` en las salidas guardadas de un notebook."""
+    import json
+    import re
+    from oraculo_ada import rutas
+    nb = json.loads((rutas.RAIZ / ruta).read_text(encoding="utf-8"))
+    texto = ""
+    for celda in nb["cells"]:
+        for salida in celda.get("outputs", []):
+            texto += "".join(salida.get("text", [])) + json.dumps(salida.get("data", {}), ensure_ascii=False)
+    return ({int(x) for x in re.findall(r"Fetching (\d+) files", texto)}, "kernels-community/activation" in texto,
+            re.findall(r"'transformers': '([\d.]+)'|\"transformers\": \"([\d.]+)\"", texto))
 
 
 def valores_capitulo_7():
@@ -863,6 +883,38 @@ def valores_capitulo_7():
     versiones = sorted(cargar_resultado("fase7_diagnostico_validacion_plan")["corridas"])
     assert versiones == ["transformers-5.24.1", "transformers-5.25.0"]
     v.update({"diag.v1": versiones[0].split("-")[1], "diag.v2": versiones[1].split("-")[1]})
+    # Trazas de la versión de transformers en la sesión del subespacio (que no la registró)
+    EJ = "notebooks/ejecuciones/"
+    sub_d, sub_k, sub_v = _descargas(EJ + "lanzador_fase7_2026-12-01_subespacio.ipynb")
+    d25_d, d25_k, d25_v = _descargas(EJ + "diagnostico_validacion_2026-12-03_transformers-5.25.0.ipynb")
+    ev_d, ev_k, ev_v = _descargas("notebooks/notebook_evaluacion.ipynb")
+    sin_d, _, _ = _descargas(EJ + "notebook_evaluacion_2026-12-02_sin_versiones_fijadas.ipynb")
+    extra = d25_d - ev_d
+    assert not sub_v and d25_k and not sub_k and extra and extra <= sub_d and extra <= sin_d
+    assert any(versiones[1].split("-")[1] in x for x in d25_v) and any(versiones[0].split("-")[1] in x for x in ev_v)
+    ses = sorted(int(f.stem.rsplit("sesion", 1)[1]) for f in (rutas_raiz() / EJ).glob("lanzador_fase7_sesion*.ipynb"))
+    for s_ in ses:
+        assert _descargas(EJ + f"lanzador_fase7_sesion{s_}.ipynb")[0] == ev_d, s_
+    assert ses == list(range(ses[0], ses[-1] + 1))
+    v.update({"kern.extra": " y ".join(f"«Fetching {x} files»" for x in sorted(extra)),
+              "kern.base": " ".join(f"«Fetching {x} files»" for x in sorted(ev_d)),
+              "kern.sesiones": f"{num(ses[0])} a {num(ses[-1])}"})
     temps = sorted(td["precision"], key=float)
     v.update({"temp7.t3": num(float(temps[1]), 1), "temp7.t7": num(float(temps[2]), 1)})
+    return v
+
+
+# ---------------------------------------------------------------- capítulos 8 a 10
+
+def valores_capitulos_8_a_10():
+    v = {}
+    t24, t28 = _techo("calibracion_sintetico"), _techo("calibracion_sintetico_28")
+    ent = cargar_resultado("fase7_entrega")["datos"]
+    p = round(100 * ent["precision_nueva"])
+    assert t24 < t28 and p < t24
+    v.update({"techo.min": f"{t24} %", "techo.max": f"{t28} %", "techo.rango": f"{t24} a {t28} %",
+              "techo.brecha_min": num(t24 - p), "techo.brecha_max": num(t28 - p)})
+    est = cargar_resultado("fase7_estrategia")
+    usadas = est["datos"]["consultas_nuevas_sesion"] + est["datos"]["consultas_nuevas_sesiones_previas"]
+    v["est.usadas_frac"] = pct(usadas / est["parametros"]["tope"])
     return v

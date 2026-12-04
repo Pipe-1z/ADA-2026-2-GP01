@@ -150,12 +150,12 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
   - **McNemar, tal cual** (pedido del autor, 3-dic-2026): la nueva configuración mejora en las dos particiones y en la misma dirección, pero la diferencia no es significativa (p = 0,388 en búsqueda y 0,219 en validación, con las claves `mcnemar.*`); el cambio de la entrega se basó en la regla práctica del margen, fijada antes de correr, no en una prueba de significancia.
   - Fuentes: `fase7_entrega.json`, `fase7_diagnostico_validacion_*.json`; notas, §14.
 
-## 8. Discusión ☐
+## 8. Discusión ◐ (borrador: `docs/informe_final/capitulos/08_discusion.md`)
 - Por qué se estancaba la búsqueda: poda permanente y dependencia entre ranuras; lo que el contraejemplo predice y lo que se observó.
 - El techo que indicó el monitor (comunicación personal, solo en el texto).
 - Qué está demostrado y qué solo observado (ítem 12).
 
-## 9. Supuestos y limitaciones ☐
+## 9. Supuestos y limitaciones ◐ (borrador: `docs/informe_final/capitulos/09_limitaciones.md`; incluye que el plan de las variantes se escribió conociendo las precisiones agregadas del subespacio, pedido del autor el 4-dic-2026)
 - Un solo subespacio real.
 - Una muestra por temperatura.
 - n = 100.
@@ -163,7 +163,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
 - Versiones de software (§14 de las notas).
 - Familias del test privado: la configuración se eligió con las familias de `datos_visibles.json`; su rendimiento en familias nuevas no está garantizado, y calificarlas depende de los verificadores del curso (`registros`; §15 de las notas).
 
-## 10. Conclusiones ☐
+## 10. Conclusiones ◐ (borrador: `docs/informe_final/capitulos/10_conclusiones.md`)
 - Repetir lo de McNemar de la Sección 7.6 con la misma redacción: mejora en las dos particiones y en la misma dirección, no significativa (p de `mcnemar.*`); el cambio se basó en la regla práctica fijada antes de correr.
 
 ## Referencias (APA 7) ◐
