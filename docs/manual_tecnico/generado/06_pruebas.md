@@ -12,6 +12,7 @@ Las pruebas corren con pytest desde la raíz del repositorio (`python -m pytest`
 | `test_algoritmos.py` | Pruebas de la fuerza bruta y del Algoritmo 3 (Fase 2). |
 | `test_backtracking.py` | Pruebas del Algoritmo 1: backtracking con poda por cota superior (Fase 3). |
 | `test_costo_fijo.py` | Pruebas de scripts/fase8_costo_fijo.py (informe §6.4). |
+| `test_demo.py` | La demostración de la sustentación (scripts/demo.py) corre completa y sus comprobaciones pasan, sin GPU. |
 | `test_derivaciones.py` | Pruebas de las afirmaciones de docs/derivaciones/algoritmo3_coordenadas.md, recocido_simulado.md y la sección de UCB1 de algoritmo4_reparto.md. Cada prueba cita el resultado que comprueba. |
 | `test_diagnostico_validacion.py` | Diagnóstico de la validación (scripts/diagnostico_validacion.py) y versiones fijadas en los notebooks. |
 | `test_entrega.py` | entrega.json coherente con resultados/ (ejecuta pruebas/verificar_entrega.py). |

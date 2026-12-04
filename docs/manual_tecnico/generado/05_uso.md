@@ -58,6 +58,7 @@ Con el entorno local de la Sección 2.2:
 
 | Script (en `scripts/`) | Qué hace |
 |---|---|
+| `demo.py` | Demostración para la sustentación: los resultados centrales del proyecto en vivo, sin GPU. |
 | `diagnostico_validacion.py` | Diagnóstico de la diferencia de validación de la configuración entregada (5, 7, 0, 5, 1, 0,0). |
 | `fase0_verificacion.py` | Fase 0: verificación del entorno local contra el registro de la primera entrega. |
 | `fase1_demo_sintetico.py` | Fase 1: demostración del oráculo sintético y del registro de experimentos (sin GPU). |
