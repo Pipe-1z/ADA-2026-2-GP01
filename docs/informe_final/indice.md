@@ -126,7 +126,7 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
     - segundos de la sesión de la estrategia: `fase7_estrategia.json`.
   - Conclusión que hay que demostrar con esos datos: la métrica «consultas» subestima el costo real de las estrategias con muchas evaluaciones pequeñas.
 
-## 7. Experimentos con el modelo real (Colab T4) ◐
+## 7. Experimentos con el modelo real (Colab T4) ◐ (borrador: `docs/informe_final/capitulos/07_experimentos_reales.md`; sustentación: `docs/sustentacion/fase7_subespacio.md`)
 - **7.1 Entorno y reproducibilidad:**
   - T4 (regla 14), open-instruct a4cd966 y versiones fijadas;
   - diagnóstico 13/87 frente a 14/87;

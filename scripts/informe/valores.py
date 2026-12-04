@@ -16,8 +16,8 @@ DELTA = 0.05
 # Margen de entrega decidido el 22-nov-2026 antes de ver resultados (CLAUDE.md, regla 16); se comprueba
 # contra el texto de la regla guardada en resultados/fase7_entrega.json.
 MARGEN_ENTREGA = 0.03
-# Comunicaciones personales del monitor (APA 7: solo en el texto, sin entrada en las referencias). Fechas dadas
-# por el autor el 3-dic-2026. El nombre queda pendiente de confirmar: el que se recibió es el del autor.
+# Comunicaciones personales del monitor (APA 7: solo en el texto, sin entrada en las referencias). Nombre y fecha
+# (mes, sin día) confirmados por el autor el 3-dic-2026.
 MONITOR_NOMBRE_APA = "J. Manoel"      # confirmado por el autor el 3-dic-2026
 MONITOR_FECHA_TECHO = "noviembre de 2026"       # sin día: el autor no tiene la fecha exacta
 MONITOR_FECHA_VARIANTES = "noviembre de 2026"
@@ -99,6 +99,7 @@ def valores():
     v.update(valores_capitulo_4())
     v.update(valores_capitulo_5())
     v.update(valores_capitulo_6())
+    v.update(valores_capitulo_7())
 
     mc = cargar_resultado("fase8_mcnemar")["datos"]
     for parte in ("busqueda", "validacion"):
@@ -569,4 +570,300 @@ def valores_capitulo_6():
     assert all(a["fraccion_tiempo_frente_a_completo"] < b["fraccion_tiempo_frente_a_completo"] for a, b in zip(sh_filas, sh_filas[1:]))
     gap = [x["fraccion_tiempo_frente_a_completo"] / x["fraccion_consultas_frente_a_completo"] for x in sh_filas]
     assert gap == sorted(gap, reverse=True)
+    return v
+
+
+# ---------------------------------------------------------------- capítulo 7
+
+RANURAS = ("rol", "estrategia", "formato", "estilo", "cierre")
+METODOS_7 = [("algoritmo3", "Algoritmo 3 (original)"), ("algoritmo3_sin_poda", "Algoritmo 3 sin poda"),
+             ("algoritmo3_poda_instancias", "Algoritmo 3, poda por instancias"),
+             ("reinicios", "Reinicios del Algoritmo 3"), ("reinicios_sin_poda", "Reinicios sin poda"),
+             ("recocido", "Recocido simulado"), ("recocido_inicio_azar", "Recocido, inicio al azar"),
+             ("azar", "Configuraciones al azar (control)"), ("uniforme", "Reparto uniforme"),
+             ("successive_halving", "Successive Halving"), ("ucb1", "UCB1")]
+
+
+def _cfg(c):
+    return "(" + ", ".join(str(c[r]) for r in RANURAS) + ")"
+
+
+def _validacion_impresa(ruta):
+    """Precisión de validación que imprimió un notebook de evaluación guardado con salidas (regla 18)."""
+    import json
+    import re
+    from oraculo_ada import rutas
+    nb = json.loads((rutas.RAIZ / ruta).read_text(encoding="utf-8"))
+    for celda in nb["cells"]:
+        for salida in celda.get("outputs", []):
+            m = re.search(r"validación: ([\d.]+)%\s+\((\d+) inst\)", "".join(salida.get("text", [])))
+            if m:
+                return float(m.group(1)), int(m.group(2))
+    raise AssertionError(f"{ruta}: no tiene la salida de la validación")
+
+
+def valores_capitulo_7():
+    v = {}
+    # ---- 7.1 entorno y a4cd966
+    f0 = cargar_resultado("fase0_verificacion_cache")
+    A, B = f0["A_registro_vs_cache_t4"], f0["B_recalificacion"]
+    dist = B["distintos_por_restriccion"]
+    prep = cargar_resultado("fase7_preparar")
+    assert prep["datos"]["veredictos_distintos"] == prep["datos"]["esperados_fase0"] == B["veredictos_distintos"]
+    v.update({"a4.salidas": num(B["salidas_recalificadas"]), "a4.distintos": num(B["veredictos_distintos"]),
+              "a4.por_restriccion": " y ".join(f"{num(c)} de `{r}`" for r, c in dist.items()),
+              "a4.instancias": num(len(B["instancias_afectadas"])),
+              "a4.filas": num(len(B["filas_registro_que_cambian"])), "a4.filas_total": num(A["filas_registro"]),
+              "a4.mejor_antes": pct(B["mejor_fila_t4"]["precision"]), "a4.mejor_despues": pct(B["mejor_fila_recalificada"]["precision"]),
+              "a4.val": f"{num(B['validacion_final']['aciertos'])} de {num(B['validacion_final']['instancias'])}",
+              "a4.libro": num(prep["datos"]["consultas_en_libro"])})
+    assert A["validacion_final"] == B["validacion_final"] and B["mejor_fila_t4"]["paso"] == B["mejor_fila_recalificada"]["paso"]
+
+    r0 = cargar_resultado("fase0_resumen")
+    cs = r0["configuraciones"]
+    v.update({"hw.local": r0["hardware_local"].replace("NVIDIA GeForce ", ""),
+              "hw.identicas": num(sum(c["efecto_hardware"]["salidas_texto_identicas"] for c in cs)),
+              "hw.respuestas": num(sum(c["instancias"] for c in cs)), "hw.configs": num(len(cs)),
+              "hw.max_veredictos": num(r0["ruido_de_medicion_por_hardware"]["maximo_instancias_distintas"])})
+    assert sum(c["efecto_hardware"]["salidas_texto_identicas"] for c in cs) < sum(c["instancias"] for c in cs)
+    plan = cargar_resultado("fase7_plan")
+    hw = prep["metadatos"]["hardware"]
+    v["f7.modelo"] = f"`{f0['parametros']['modelo']}`"
+    v.update({"f7.gpu": hw["gpu"], "f7.torch": hw["torch"], "f7.lote": num(plan["modelo"]["lote"]),
+              "f7.plan_fecha": "22 de noviembre de 2026"})
+    assert plan["fecha"].startswith("2026-11-22")
+
+    # consultas por paso: libro y caché (Verificar), sesiones de la bitácora
+    ver = cargar_resultado("fase7_verificacion")["datos"]
+    pend, est = cargar_resultado("fase7_pendiente"), cargar_resultado("fase7_estrategia")
+    ent, sub = cargar_resultado("fase7_entrega"), cargar_resultado("fase7_subespacio")
+    pasos = plan["pasos"]
+    c_pend = pend["datos"]["consultas_nuevas_sesion"] + pend["datos"]["consultas_nuevas_sesiones_previas"]
+    c_est = est["datos"]["consultas_nuevas_sesion"] + est["datos"]["consultas_nuevas_sesiones_previas"]
+    c_ent = ent["datos"]["validacion"]["instancias"]
+    c_sub = ver["consultas_por_paso"]["subespacio"]["consultas_gastadas"]
+    libro0 = prep["datos"]["consultas_en_libro"]
+    # el libro cuadra paso por paso: preparar + pendiente + estrategia + entrega + subespacio
+    assert ver["consultas_por_paso"]["estrategia"]["libro_al_empezar"] == libro0 + c_pend
+    assert ver["consultas_por_paso"]["subespacio"]["libro_al_empezar"] == libro0 + c_pend + c_est + c_ent
+    assert ver["consultas_en_libro"] == ver["cache"]["respuestas"] == libro0 + c_pend + c_est + c_ent + c_sub
+    assert ver["consultas_del_libro_que_no_estaban_en_el_cache"] == 0
+    assert ver["cache"]["vacias_o_menos_de_5_caracteres"] == 0 and ver["cache"]["con_texto_de_error"] == 0
+    st = cargar_resultado("fase7_sesiones_transcritas")["datos"]
+    tr = st["numeracion"]["sesiones_con_bitacora"]
+    assert min(s["sesion"] for s in tr) == len(st["extraido_de_los_notebooks"]) + 1
+    n_ses = max(s["sesion"] for s in tr)
+    filas = [("(a) Tiempo frente a n", "costo por consulta y crecimiento con n (Sección 6.3)", pasos["tiempo"]["tope"],
+              pasos["tiempo"]["consultas"], "caché propio, vacío en cada medición"),
+             ("(b) Paso pendiente", "completar el camino del Algoritmo 3 (Sección 7.2)", pasos["pendiente"]["tope"], c_pend, "caché principal"),
+             ("(c) Estrategia", "dos ranuras con filtro por Successive Halving (Sección 7.3)", pasos["estrategia"]["tope"], c_est, "caché principal"),
+             ("Entrega", "validación de la nueva configuración (Sección 7.6)", pasos["entrega"]["tope"], c_ent, "caché principal"),
+             ("(d) Subespacio", "óptimo exacto y comparación de algoritmos (Sección 7.4)", pasos["subespacio"]["tope"], c_sub, "caché principal")]
+    assert c_pend <= pasos["pendiente"]["tope"] and c_est <= pasos["estrategia"]["tope"] and c_sub == pasos["subespacio"]["tope"]
+    v["tabla.f7_pasos"] = "\n".join(f"| {a} | {b} | {num(t)} | {num(c)} | {d} |" for a, b, t, c, d in filas)
+    v.update({"f7.c_pend": num(c_pend), "f7.c_est": num(c_est), "f7.c_ent": num(c_ent), "f7.c_sub": num(c_sub),
+              "f7.libro_final": num(ver["consultas_en_libro"]), "f7.nuevas_principal": num(ver["consultas_en_libro"] - libro0),
+              "f7.sesiones": num(n_ses), "f7.tope_est": num(pasos["estrategia"]["tope"]),
+              "f7.libro_sub": num(ver["consultas_por_paso"]["subespacio"]["libro_al_empezar"])})
+
+    # ---- 7.2 paso pendiente
+    pd_ = pend["datos"]
+    nueva = [r for r in pd_["registro"] if r["consultas_nuevas"]]
+    assert len(nueva) == 1
+    nueva = nueva[0]
+    assert nueva["precision"] < nueva["precision_base"] and pd_["convergio"]
+    a4p = cargar_resultado("fase2_coordenadas_reproduccion")["datos"]["veredictos_a4cd966"]["primera_evaluacion_distinta"]
+    assert a4p["paso"] == nueva["paso"], "el paso pendiente es la evaluación que faltaba en la reproducción con a4cd966"
+    mov = pd_["movimientos"]
+    camino = [pct(mov[0]["precision_antes"])] + [f"{m_['ranura']} = {m_['a']}: {pct(m_['precision_despues'])}" for m_ in mov]
+    v.update({"pend.config": _cfg(nueva["config"]), "pend.precision": pct(nueva["precision"]),
+              "pend.base": pct(nueva["precision_base"]), "pend.paso": num(nueva["paso"]), "pend.fase": nueva["fase"],
+              "pend.evaluaciones": num(pd_["evaluaciones"]), "pend.pasadas": num(pd_["pasadas"]),
+              "pend.final": _cfg(pd_["mejor_config"]), "pend.final_precision": pct(pd_["mejor_precision"]),
+              "pend.inicio": pct(mov[0]["precision_antes"]),
+              "pend.camino": " → ".join(camino), "pend.segundos": num(nueva["segundos"])})
+    assert pct(pd_["mejor_precision"]) == pct(prep["datos"]["precision_configuracion_actual"])
+
+    # ---- 7.3 estrategia
+    h = est["datos"]["historia"]
+    f1, c2, f2 = h[1], h[2], h[3]
+    assert f1["adoptado"] and not f2["adoptado"] and c2["config"] == f1["ganador"] and est["datos"]["completo"]
+    assert f2["precision_ganador"] < c2["precision"] and est["datos"]["mejor_config"] == f1["ganador"]
+    assert c2["precision"] == f1["precision_ganador"]
+    v.update({"est.inicio": _cfg(h[0]["config"]), "est.inicio_p": pct(h[0]["precision"]),
+              "est.vecinos": num(f1["vecinos"]), "est.rondas": num(f1["rondas_sh"]),
+              "est.g1": _cfg(f1["ganador"]), "est.g1_p": pct(f1["precision_ganador"]),
+              "est.g2": _cfg(f2["ganador"]), "est.g2_p": pct(f2["precision_ganador"]),
+              "est.mejor": _cfg(est["datos"]["mejor_config"]), "est.mejor_p": pct(est["datos"]["mejor_precision"]),
+              "est.estimadas": est["parametros"]["consultas_estimadas"].replace("media ≈ ", "una media de unas ").replace(", percentil 90 ≈ ", " y un percentil 90 de unas ").replace(" (Fase 5, casos calibrados)", ""),
+              "est.sesiones": num(sum(1 for s in tr if s["paso"] == "estrategia")
+                                  + sum(1 for s in st["extraido_de_los_notebooks"] if "estrategia" in s))})
+    # cambios respecto del inicio: ranuras que difieren
+    import re
+    m_n0 = re.search(r"n0 = (\d+), hasta (\d+) rondas", est["parametros"]["estrategia"])
+    v.update({"est.n0": m_n0.group(1), "est.max_filtros": m_n0.group(2)})
+    assert int(m_n0.group(2)) == sum(1 for x in h if x["etapa"].startswith("filtro"))
+    dif = [r for r in RANURAS if f1["ganador"][r] != h[0]["config"][r]]
+    v["est.ranuras_cambiadas"] = " y ".join(f"`{r}` ({h[0]['config'][r]} → {f1['ganador'][r]})" for r in dif)
+    assert len(dif) == 2
+
+    # ---- 7.4 subespacio
+    an = cargar_resultado("fase7_subespacio_analisis")["datos"]
+    sd = sub["datos"]
+    a3 = an["algoritmo3"]
+    opt = an["optimo"]
+    no_glob = [o for o in an["optimos_locales"] if o["precision"] < opt]
+    assert len(no_glob) == 1 and len(an["optimas"]) == 2
+    dif_opt = [r for r in RANURAS if an["optimas"][0][r] != an["optimas"][1][r]]
+    vec_mejor = [x for x in a3["vecinos_del_final"] if x["precision"] > a3["precision_final"]]
+    assert len(vec_mejor) == 1 and a3["vecinos_mejores_no_tomados"] == [f"{vec_mejor[0]['ranura']} = {vec_mejor[0]['a']}"]
+    assert all(a3["esa_opcion_fue_podada_en_todos_los_escenarios"].values()) and a3["convergio_en_todos_los_escenarios"]
+    var = cargar_resultado("fase7_variantes")["datos"]
+    cam = var["camino_algoritmo3"]
+    vm = vec_mejor[0]
+    motivo = cam["descartadas"][vm["ranura"]][str(vm["a"])]
+    # dónde se podó: la configuración del registro con esa opción que no mejoró
+    podada = [r for r in cam["registro"] if r["config"][vm["ranura"]] == vm["a"] and r["ranura_probada"] == vm["ranura"]]
+    assert len(podada) == 1 and podada[0]["precision"] < podada[0]["precision_base"]
+    base_poda = dict(podada[0]["config"]); base_poda[vm["ranura"]] = podada[0]["opcion_base"]
+    sp = an["algoritmo3_sin_poda"]["desde_el_mismo_inicio"]
+    ef = an["efecto_principal_puntos"]
+    mayor = max(ef, key=lambda k: abs(ef[k]))
+    inter = an["interacciones_puntos"]
+    orden_i = sorted(inter, key=lambda k: -abs(inter[k]["interaccion"]))
+    fxc = inter["formato×cierre"]
+    mu = an["muestreo_al_azar_sin_reposicion"]
+    k_a3 = str(a3["configuraciones_evaluadas"])
+    assert mu[k_a3]["regret_esperado"] < opt - a3["precision_final"]
+    assert sub["semilla"]["permutaciones"] == "1 a 100"
+    v["sub.perms"] = num(int(sub["semilla"]["permutaciones"].split(" a ")[1]))
+    v.update({"sub.semilla": num(sub["semilla"]["subespacio"]), "sub.C": num(len(sd["precision_por_configuracion"])),
+              "sub.opciones": "; ".join(f"`{r}` ∈ {{{', '.join(str(x) for x in sd['opciones'][r])}}}" for r in RANURAS),
+              "sub.optimo": pct(opt), "sub.optimas": " y ".join(_cfg(o) for o in an["optimas"]),
+              "sub.optimas_difieren": ", ".join(f"`{r}`" for r in dif_opt), "sub.media": pct(an["precision_media"], 1),
+              "sub.local": _cfg(no_glob[0]["config"]), "sub.local_p": pct(no_glob[0]["precision"]),
+              "sub.a3.inicio": _cfg(a3["inicio"]), "sub.a3.inicio_p": pct(a3["precision_inicio"]),
+              "sub.a3.final": _cfg(a3["final"]), "sub.a3.final_p": pct(a3["precision_final"]),
+              "sub.a3.evaluadas": num(a3["configuraciones_evaluadas"]), "sub.a3.consultas": num(a3["consultas"]),
+              "sub.a3.regret": _pts(opt - a3["precision_final"], 0),
+              "sub.a3.orden": ", ".join(f"`{x}`" for x in cam["orden"]),
+              "sub.vec": f"`{vm['ranura']}` = {vm['a']}", "sub.vec_p": pct(vm["precision"]),
+              "sub.poda_en": _cfg(podada[0]["config"]), "sub.poda_en_p": pct(podada[0]["precision"]),
+              "sub.poda_base": _cfg(base_poda), "sub.poda_base_p": pct(podada[0]["precision_base"]),
+              "sub.poda_motivo": motivo, "sub.escenarios": num(a3["escenarios_de_poda_compatibles"]),
+              "sub.sp.ordenes": num(sp["ordenes"]), "sub.sp.frac": pct(sp["fraccion_llega_al_optimo"], 1),
+              "sub.sp.evaluadas": num(sp["evaluadas_media"], 1),
+              "sub.ef.mayor": f"`{mayor.split(' ')[0]}`", "sub.ef.mayor_pts": _pts(ef[mayor] / 100, 1),
+              "sub.int1": orden_i[0].replace("×", " × "), "sub.int1_pts": _pts(inter[orden_i[0]]["interaccion"] / 100, 2),
+              "sub.int2": orden_i[1].replace("×", " × "), "sub.int2_pts": _pts(inter[orden_i[1]]["interaccion"] / 100, 2),
+              "sub.fxc_2": _pts(fxc["efecto_p_segun_q"][0] / 100, 3), "sub.fxc_3": _pts(fxc["efecto_p_segun_q"][1] / 100, 3),
+              "sub.azar_k": num(int(k_a3)), "sub.azar_regret": _pts(mu[k_a3]["regret_esperado"], 2),
+              "sub.azar_prob": pct(mu[k_a3]["prob_elegir_mejor"])})
+    assert orden_i[1] == "formato×cierre" and mayor.startswith("cierre")
+    # tabla de heurísticas en el subespacio (100 permutaciones)
+    hs = an["heuristicas"]
+    filas = [f"| Fuerza bruta | {num(a3['consultas_fuerza_bruta'])} | {pct(opt, 2)} | {_pts(0, 2)} | {pct(1)} |",
+             f"| Algoritmo 3 (una corrida) | {num(a3['consultas'])} | {pct(a3['precision_final'], 2)} | {_pts(opt - a3['precision_final'], 2)} | {pct(0)} |"]
+    for kk in ("1", "7", "16"):
+        x = mu[kk]
+        filas.append(f"| Azar, {num(int(kk))} {'configuración' if kk == '1' else 'configuraciones'} (esperanza exacta) | {num(x['consultas'])} | "
+                     f"{pct(x['precision_esperada'], 2)} | {_pts(x['regret_esperado'], 2)} | {pct(x['prob_elegir_mejor'])} |")
+    for n0 in (1, 2, 4):
+        x = hs[f"successive_halving_n0_{n0}"]
+        filas.append(f"| Successive Halving, n₀ = {n0} | {num(x['consultas'])} | {pct(opt - x['regret_medio'], 2)} | "
+                     f"{_pts(x['regret_medio'], 2)} | {pct(x['prob_elegir_mejor'])} |")
+    for met, nom in (("uniforme", "Reparto uniforme"), ("ucb1", "UCB1")):
+        for Bv in (64, 128, 256, 512, 1024):
+            x = hs[f"{met}_B{Bv}"]
+            filas.append(f"| {nom}, B = {num(Bv)} | {num(Bv)} | {pct(opt - x['regret_medio'], 2)} | "
+                         f"{_pts(x['regret_medio'], 2)} | {pct(x['prob_elegir_mejor'])} |")
+    v["tabla.subespacio"] = "\n".join(filas)
+    assert a3["consultas_fuerza_bruta"] == len(sd["precision_por_configuracion"]) * 100
+    # SH usa menos consultas que el Algoritmo 3 en los tres n0; con n0 = 2 y 4 tiene menor regret, con n0 = 1 mayor
+    assert all(hs[f"successive_halving_n0_{n0}"]["consultas"] < a3["consultas"] for n0 in (1, 2, 4))
+    assert all(hs[f"successive_halving_n0_{n0}"]["regret_medio"] < opt - a3["precision_final"] for n0 in (2, 4))
+    assert hs["successive_halving_n0_1"]["regret_medio"] > opt - a3["precision_final"]
+
+    # ---- 7.5 variantes en la tabla real y temperatura
+    he = var["heuristicas"]
+    Bs = sorted({x["B"] for x in he.values()})
+    filas = []
+    for met, nom in METODOS_7:
+        celdas = []
+        for Bv in Bs:
+            x = he[f"{met}|B={Bv}"]
+            celdas.append(f"{_pts(x['regret_medio'], 2)} ({pct(x['prob_elegir_mejor'])})")
+        filas.append(f"| {nom} | {num(he[f'{met}|B={Bs[0]}']['repeticiones'])} | " + " | ".join(celdas) + " |")
+    v["tabla.variantes_real"] = "\n".join(filas)
+    v.update({f"vr.B{i}": num(b) for i, b in enumerate(Bs)})
+    reg = {Bv: {met: he[f"{met}|B={Bv}"]["regret_medio"] for met, _ in METODOS_7} for Bv in Bs}
+    # afirmaciones del texto
+    for Bv in Bs[:2]:
+        assert min(reg[Bv], key=reg[Bv].get) == "successive_halving", (Bv, reg[Bv])
+        assert reg[Bv]["recocido"] < reg[Bv]["algoritmo3"]
+    assert reg[Bs[2]]["recocido"] < reg[Bs[2]]["algoritmo3"]
+    mejores_que_azar = [met for met in reg[Bs[0]] if reg[Bs[0]][met] < reg[Bs[0]]["azar"]]
+    assert mejores_que_azar == ["successive_halving"], mejores_que_azar
+    sp1 = he[f"algoritmo3_sin_poda|B={Bs[-1]}"]
+    assert math.isclose(sp1["precision_media"], no_glob[0]["precision"])
+    v.update({"vr.sin_poda_p": pct(sp1["precision_media"]), "vr.reps": num(he[f"recocido|B={Bs[0]}"]["repeticiones"]),
+              "vr.cotas_raiz": pct(var["cotas_raiz"])})
+    for orden in ("indice", "cota"):
+        x = var["exactos"][f"backtracking|{orden}|C"]
+        assert math.isclose(x["precision"], opt)
+        v.update({f"vr.bt.{orden}.hojas": num(x["hojas_evaluadas"]), f"vr.bt.{orden}.hojas_frac": pct(x["fraccion_hojas"], 2),
+                  f"vr.bt.{orden}.consultas": num(x["consultas_cobradas"]), f"vr.bt.{orden}.nodos": num(x["nodos_explorados"]),
+                  f"vr.bt.{orden}.nodos_peor": num(x["nodos_peor_caso"]), f"vr.bt.hojas_peor": num(x["hojas_peor_caso"])})
+    tp = cargar_resultado("fase7_temperatura")
+    td = tp["datos"]
+    assert td["consultas_nuevas_analisis"] == 0 and not td["supera_margen_de_entrega"]
+    v.update({"temp7.p0": pct(td["precision"]["0.0"]), "temp7.p3": pct(td["precision"]["0.3"]), "temp7.p7": pct(td["precision"]["0.7"]),
+              "temp7.solo0_3": num(td["comparacion_con_0"]["0.3"]["pasan_solo_con_0"]),
+              "temp7.solot_3": num(td["comparacion_con_0"]["0.3"]["pasan_solo_con_t"]),
+              "temp7.solo0_7": num(td["comparacion_con_0"]["0.7"]["pasan_solo_con_0"]),
+              "temp7.solot_7": num(td["comparacion_con_0"]["0.7"]["pasan_solo_con_t"]),
+              "temp7.p_3": num(td["comparacion_con_0"]["0.3"]["p_mcnemar_exacta"], 3),
+              "temp7.p_7": num(td["comparacion_con_0"]["0.7"]["p_mcnemar_exacta"], 3),
+              "temp7.umbral": pct(td["precision"]["0.0"] + MARGEN_ENTREGA)})
+    assert max(td["precision"]["0.3"], td["precision"]["0.7"]) < td["precision"]["0.0"]
+
+    # ---- 7.6 entrega y validación
+    ed = ent["datos"]
+    assert ed["cambia"] and ed["precision_nueva"] - ed["actual"] >= MARGEN_ENTREGA - 1e-9
+    assert ed["nueva"] == est["datos"]["mejor_config"]
+    import json
+    from oraculo_ada import rutas
+    entrega = json.loads((rutas.RAIZ / "entrega.json").read_text(encoding="utf-8"))
+    assert entrega["config"] == ed["nueva"]
+    val = ed["validacion"]
+    d1 = cargar_resultado("fase7_diagnostico_validacion_transformers-5_24_1")["datos"]["comparacion_con_el_paso_entrega"]
+    d2 = cargar_resultado("fase7_diagnostico_validacion_transformers-5_25_0")["datos"]["comparacion_con_el_paso_entrega"]
+    assert d1["aciertos"]["referencia"] == d2["aciertos"]["referencia"] == val["aciertos"]
+    assert d1["mismo_texto"] == d1["instancias"] and d1["aciertos"]["nuevo"] == val["aciertos"]
+    assert d2["mismo_texto_veredicto_distinto"] == 0 and len(d2["cambian_de_veredicto"]) == 1
+    otra = [x for x in d2["diferencias"] if not x["mismo_veredicto"] and x["id"] not in d2["cambian_de_veredicto"]]
+    assert len(otra) == 1 and otra[0]["aprobada"]["referencia"] == otra[0]["aprobada"]["nuevo"] == 0
+    p_fij, n_fij = _validacion_impresa("notebooks/notebook_evaluacion.ipynb")
+    p_sin, n_sin = _validacion_impresa("notebooks/ejecuciones/notebook_evaluacion_2026-12-02_sin_versiones_fijadas.ipynb")
+    assert n_fij == n_sin == val["instancias"]
+    assert math.isclose(p_fij, round(100 * val["aciertos"] / val["instancias"], 1))
+    assert math.isclose(p_sin, round(100 * d2["aciertos"]["nuevo"] / d2["instancias"], 1))
+    v.update({"ent.actual": pct(ed["actual"]), "ent.nueva": pct(ed["precision_nueva"]),
+              "ent.dif": _pts(ed["precision_nueva"] - ed["actual"], 0), "ent.config": _cfg(ed["nueva"]),
+              "ent.temp": num(ed["nueva"]["temperatura"], 1), "ent.semana": num(entrega["semana"]),
+              "ent.semana_prop": num(ed["propuesta"]["semana"]),
+              "ent.val": f"{num(val['aciertos'])}/{num(val['instancias'])}", "ent.val_p": pct(val["precision"], 1),
+              "ent.val_ant": f"{num(B['validacion_final']['aciertos'])}/{num(B['validacion_final']['instancias'])}",
+              "ent.val_ant_p": pct(B["validacion_final"]["precision"], 1),
+              "diag.val2": f"{num(d2['aciertos']['nuevo'])}/{num(d2['instancias'])}",
+              "diag.val2_p": pct(d2["aciertos"]["nuevo"] / d2["instancias"], 1),
+              "diag.textos": num(d2["texto_distinto"]), "diag.veredictos": num(d2["texto_distinto_veredicto_distinto"]),
+              "diag.cambia_id": d2["cambian_de_veredicto"][0], "diag.otra_id": otra[0]["id"],
+              "diag.otra_de": f"`{otra[0]['violo']['referencia']}`", "diag.otra_a": f"`{otra[0]['violo']['nuevo']}`",
+              "diag.consultas": num(2 * val["instancias"])})
+    versiones = sorted(cargar_resultado("fase7_diagnostico_validacion_plan")["corridas"])
+    assert versiones == ["transformers-5.24.1", "transformers-5.25.0"]
+    v.update({"diag.v1": versiones[0].split("-")[1], "diag.v2": versiones[1].split("-")[1]})
+    temps = sorted(td["precision"], key=float)
+    v.update({"temp7.t3": num(float(temps[1]), 1), "temp7.t7": num(float(temps[2]), 1)})
     return v
