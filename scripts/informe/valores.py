@@ -101,6 +101,7 @@ def valores():
     v.update(valores_capitulo_7())
     v.update(valores_capitulos_8_a_10())
     v.update(valores_apendices())
+    v.update(valores_manual())
 
     mc = cargar_resultado("fase8_mcnemar")["datos"]
     for parte in ("busqueda", "validacion"):
@@ -1020,4 +1021,152 @@ def valores_apendices():
     v["tabla.retro"] = "\n".join(f"| {i} | {tema.strip()} | {RETRO_CAMBIO.get(int(i), 'Mantener')} | {RETRO_DONDE[int(i)]} |"
                                  for i, tema in items)
     v["ape.items"] = num(len(items))
+    return v
+
+
+# ---------------------------------------------------------------- manual técnico (Fase 9)
+
+# Descripción de cada elemento del árbol del repositorio (Figura del manual). El árbol se arma con los archivos
+# que git rastrea: un elemento rastreado sin descripción hace fallar el armado, para que la figura no se desactualice.
+ARBOL = [
+    ("README.md", "descripción de la solución y guía rápida"),
+    ("README_curso.md", "README original del curso"),
+    ("CLAUDE.md", "contexto y reglas de trabajo del proyecto"),
+    ("oraculo.py", "del curso, sin modificar (caja negra)"),
+    ("ayudas.py", "del curso, sin modificar"),
+    ("datos_visibles.json", "benchmark del curso, sin modificar"),
+    ("proyecto_oraculo.ipynb", "plantilla del curso, sin modificar"),
+    ("entrega.json", "configuración entregada"),
+    ("pyproject.toml", "paquete oraculo_ada y dependencias opcionales"),
+    (".gitignore", "excluye .venv/, cache/ y archivos locales"),
+    ("src/oraculo_ada/", "paquete de la solución"),
+    ("src/oraculo_ada/oraculos/", "interfaz común; oráculos real, sintético, subespacio y tabla"),
+    ("src/oraculo_ada/algoritmos/", "fuerza bruta, Algoritmos 1 a 4, recocido y estrategias"),
+    ("src/oraculo_ada/analisis/", "ajustes de la Fase 6 y análisis del subespacio"),
+    ("src/oraculo_ada/experimentos/", "casos sintéticos y planes de experimento"),
+    ("src/oraculo_ada/registro.py", "resultados con parámetros, semilla, hash de git y hardware"),
+    ("src/oraculo_ada/rutas.py", "carpetas de caché y resultados (o variables de entorno)"),
+    ("src/oraculo_ada/hardware.py", "hardware y versiones de los paquetes"),
+    ("src/oraculo_ada/medicion.py", "cronómetro"),
+    ("scripts/", "un script por experimento: plan y resultados"),
+    ("scripts/informe/", "valores, armado y PDF del informe y del manual"),
+    ("pruebas/", "pruebas con pytest, sin GPU"),
+    ("resultados/", "{n} archivos JSON, CSV y MD: la fuente de todos los números"),
+    ("figuras/", "{n} figuras generadas por scripts"),
+    ("notebooks/", "búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico"),
+    ("notebooks/ejecuciones/", "{n} copias de notebooks con las salidas reales de Colab"),
+    ("docs/", "informe, manual, derivaciones y material de referencia"),
+    ("docs/informe_final/", "plantillas, capítulos generados e índice del informe"),
+    ("docs/manual_tecnico/", "plantillas y capítulos generados de este manual"),
+    ("docs/derivaciones/", "deducciones de T(n) y demostraciones por algoritmo"),
+    ("docs/sustentacion/", "explicaciones intuitivas para la sustentación"),
+    ("docs/referencia/", "enunciado, guía, entrega anterior y diapositivas del curso"),
+    ("docs/Informe_tecnico_final_APA.pdf", "informe técnico final"),
+    ("docs/Manual_tecnico.pdf", "este manual"),
+    ("docs/correcciones_primera_entrega.md", "correcciones y trazabilidad de la retroalimentación"),
+    ("docs/notas_informe_final.md", "notas de trabajo del informe"),
+]
+
+
+def _rastreados():
+    import subprocess
+    salida = subprocess.run(["git", "ls-files"], cwd=rutas_raiz(), capture_output=True, text=True, check=True).stdout
+    return salida.splitlines()
+
+
+def _arbol(rastreados):
+    descritos = [r for r, _ in ARBOL]
+    # todo archivo rastreado cae dentro de un elemento descrito
+    for f in rastreados:
+        assert any(f == r or (r.endswith("/") and f.startswith(r)) for r in descritos), f"sin descripción en ARBOL: {f}"
+    lineas, ancho = [], max(len(r.rstrip("/").split("/")[-1]) + 2 * r.rstrip("/").count("/") + (1 if r.endswith("/") else 0)
+                            for r in descritos) + 2
+    for r, desc in ARBOL:
+        if r.endswith("/"):
+            directos = [f for f in rastreados if f.startswith(r) and "/" not in f[len(r):]]
+            desc = desc.replace("{n}", num(len(directos)))
+        nivel = r.rstrip("/").count("/")
+        if r.startswith("src/oraculo_ada"):
+            nivel -= 1                 # src/ solo contiene el paquete: se muestra como src/oraculo_ada/
+        nombre = r if nivel == 0 else r.rstrip("/").split("/")[-1] + ("/" if r.endswith("/") else "")
+        lineas.append(f"{'  ' * nivel + nombre:<{ancho}}{desc}")
+    return "\n".join(lineas)
+
+
+def _primer_parrafo(ruta):
+    import ast
+    doc = ast.get_docstring(ast.parse(ruta.read_text(encoding="utf-8"))) or ""
+    texto = " ".join(doc.split("\n\n")[0].split())
+    assert texto, f"{ruta}: sin docstring"
+    return texto.replace("|", "\\|")
+
+
+def _salidas_notebook(ruta):
+    import json
+    nb = json.loads((rutas_raiz() / ruta).read_text(encoding="utf-8"))
+    texto = ""
+    for celda in nb["cells"]:
+        for salida in celda.get("outputs", []):
+            texto += "".join(salida.get("text", [])) + "".join(salida.get("data", {}).get("text/plain", []))
+    return texto, nb
+
+
+def valores_manual():
+    import json
+    import re
+    raiz = rutas_raiz()
+    v = {}
+    rastreados = _rastreados()
+    v["man.arbol"] = _arbol(rastreados)
+    pruebas = sorted(f for f in rastreados if f.startswith("pruebas/") and f.endswith(".py"))
+    v["tabla.man_pruebas"] = "\n".join(f"| `{f.split('/')[-1]}` | {_primer_parrafo(raiz / f)} |" for f in pruebas)
+    scripts = sorted(f for f in rastreados if f.startswith("scripts/") and f.endswith(".py"))
+    v["tabla.man_scripts"] = "\n".join(f"| `{f[len('scripts/'):]}` | {_primer_parrafo(raiz / f)} |" for f in scripts)
+    v["man.num_pruebas_archivos"] = num(len([f for f in pruebas if f.split("/")[-1].startswith("test_")]))
+
+    # Versiones: Python de Colab según la salida guardada del notebook de evaluación; Python local según los
+    # metadatos de un resultado generado en el equipo local; paquetes fijados según la celda de instalación.
+    texto, nb = _salidas_notebook("notebooks/notebook_evaluacion.ipynb")
+    m = re.search(r'"python": "([\d.]+)"', texto)
+    assert m, "el notebook de evaluación no tiene guardadas sus versiones"
+    v["man.py_colab"] = m.group(1)
+    meta = cargar_resultado("fase6_validacion")["metadatos"]
+    assert not meta["hardware"]["colab"]
+    v["man.py_local"] = meta["hardware"]["python"]
+    v["man.torch_local"] = meta["hardware"]["torch"]
+    fijadas = {}
+    for ruta in ("notebooks/notebook_evaluacion.ipynb", "notebooks/lanzador_fase7.ipynb"):
+        fuente = "".join("".join(c["source"]) for c in json.loads((raiz / ruta).read_text(encoding="utf-8"))["cells"])
+        fijadas[ruta] = re.findall(r'"([A-Za-z_\-]+==[\d.]+)"', fuente)
+    a, b = fijadas.values()
+    assert a and a == b, "el notebook de evaluación y el lanzador deben fijar las mismas versiones"
+    v["man.fijadas"] = ", ".join(f"`{x}`" for x in a)
+    v["man.transformers"] = dict(x.split("==") for x in a)["transformers"]
+    v["man.oi_hash"] = f"`{meta['open_instruct_hash']}`"
+
+    # entrega.json tal como está en el repositorio
+    v["man.entrega_json"] = (raiz / "entrega.json").read_text(encoding="utf-8").strip()
+    entrega = json.loads(v["man.entrega_json"])
+    v["man.grupo"] = f"`{entrega['grupo']}`"
+
+    # Salida del notebook de evaluación guardada (regla 18): fuente, instancias, configuración y precisión
+    m = re.search(r"Fuente:.*?PRECISIÓN:[^\n]*", texto, re.S)
+    assert m, "el notebook de evaluación no tiene guardada la salida de la evaluación"
+    v["man.eval_salida"] = m.group(0).rstrip()
+
+    # Tiempo de una evaluación nueva en la T4, del ajuste T(n) = a + b·n (resultados/fase7_tiempo.json)
+    aj = cargar_resultado("fase7_tiempo")["datos"]["ajuste_a_mas_b_n"]
+    n_b = cargar_resultado("fase8_datos")["datos"]["busqueda"]["instancias"]
+    v["man.eval_n100_s"] = num(aj["a"] + aj["b"] * n_b, 0)
+    v["man.eval_n100_min"] = num((aj["a"] + aj["b"] * n_b) / 60, 1)
+    n_v = cargar_resultado("fase8_datos")["datos"]["validacion"]["instancias"]
+    v["man.eval_val_s"] = num(aj["a"] + aj["b"] * n_v, 0)
+
+    # El registro de la primera entrega no trae tiempos: la columna `segundos` es 0,0 en todas las filas,
+    # porque las salidas del notebook se reprodujeron desde el caché (correcciones, N5).
+    import csv
+    with open(raiz / "resultados" / "registro_busqueda.csv", encoding="utf-8") as f:
+        filas = list(csv.DictReader(f))
+    assert filas and all(float(x["segundos"]) == 0.0 for x in filas)
+    v["man.reg_filas"] = num(len(filas))
     return v

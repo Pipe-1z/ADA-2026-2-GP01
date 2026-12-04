@@ -10,7 +10,10 @@ derecha; resumen en su propia página; títulos de nivel 1 centrados en negrita,
 en negrita y de nivel 3 en negrita cursiva; tablas con el número en negrita y el título en cursiva, sin
 líneas verticales; referencias con sangría francesa, antes de los apéndices, y cada apéndice en una página.
 
-Uso: python scripts/informe/pdf.py [--sin-pdf]
+El manual técnico usa el mismo formato (``--documento manual``): capítulos en ``docs/manual_tecnico/generado/``,
+salida en ``docs/Manual_tecnico.pdf``.
+
+Uso: python scripts/informe/pdf.py [--documento informe|manual] [--sin-pdf]
 """
 
 import argparse
@@ -38,6 +41,14 @@ PORTADA = {
     "curso": "Análisis y Diseño de Algoritmos (ADAG1)",
     "docente": "Luz Enith Guerrero Mendieta",
 }
+TITULO_MANUAL = ("Manual Técnico del Proyecto Oráculo: Algoritmos Exactos y Heurísticos para la Búsqueda de "
+                 "Configuraciones de Prompt bajo Presupuesto Limitado")
+GENERADO_MANUAL = rutas.RAIZ / "docs" / "manual_tecnico" / "generado"
+DOCUMENTOS = {
+    "informe": {"generado": GENERADO, "html": HTML, "pdf": PDF, "titulo": PORTADA["titulo"]},
+    "manual": {"generado": GENERADO_MANUAL, "html": GENERADO_MANUAL / "Manual_tecnico.html",
+               "pdf": rutas.RAIZ / "docs" / "Manual_tecnico.pdf", "titulo": TITULO_MANUAL},
+}
 FECHA_PORTADA = "2026-12-07"     # fecha de la entrega final, fijada por el autor el 4-dic-2026
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
          "noviembre", "diciembre"]
@@ -57,6 +68,8 @@ li { margin: 0; }
 li p { text-indent: 0; }
 sub, sup { font-size: 75%; line-height: 0; }
 code { font-family: Consolas, "Courier New", monospace; font-size: 10pt; }
+pre { margin: 0.1in 0 0.15in 0; line-height: 1.25; white-space: pre-wrap; break-inside: avoid; }
+pre code { font-size: 8pt; }
 table { border-collapse: collapse; margin: 0.15in 0 0.1in 0; font-size: 10pt; line-height: 1.3;
         break-inside: auto; width: 100%; }
 thead { display: table-header-group; }
@@ -83,9 +96,9 @@ def fecha_es(d):
     return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
 
 
-def capitulos():
+def capitulos(generado=None):
     """Orden APA: resumen, cuerpo, referencias y, al final, los apéndices."""
-    todos = sorted(GENERADO.glob("[0-9][0-9]_*.md"))
+    todos = sorted((generado or GENERADO).glob("[0-9][0-9]_*.md"))
     refs = [p for p in todos if "referencias" in p.name]
     apend = [p for p in todos if "apendices" in p.name]
     cuerpo = [p for p in todos if p not in refs + apend]
@@ -114,7 +127,7 @@ def indices(html):
 
 
 def a_html(texto):
-    html = indices(markdown.markdown(texto, extensions=["tables", "sane_lists"], output_format="html5"))
+    html = indices(markdown.markdown(texto, extensions=["tables", "sane_lists", "fenced_code"], output_format="html5"))
     # Títulos de tablas y figuras (APA): «Tabla N» en negrita en su línea y el título en cursiva debajo,
     # sin sangría. En el Markdown pueden venir en el mismo párrafo o en dos.
     html = re.sub(r"<p><strong>((?:Tabla|Figura) \d+)</strong>\s*(?:</p>\s*<p>)?<em>((?:(?!</p>).)*)</em></p>",
@@ -127,12 +140,13 @@ def a_html(texto):
     return html
 
 
-def armar_html(fecha):
+def armar_html(fecha, documento="informe"):
+    doc = DOCUMENTOS[documento]
     partes = [f"""<div class="portada">
-<p class="titulo">{PORTADA['titulo']}</p>
+<p class="titulo">{doc['titulo']}</p>
 <p>{PORTADA['autor']}</p><p>{PORTADA['institucion']}</p><p>{PORTADA['curso']}</p>
 <p>{PORTADA['docente']}</p><p>{fecha_es(fecha)}</p></div>"""]
-    for p in capitulos():
+    for p in capitulos(doc["generado"]):
         html = a_html(p.read_text(encoding="utf-8"))
         if "resumen" in p.name:
             html = html.replace("<p><em>Palabras clave:</em>", '<p class="clave"><em>Palabras clave:</em>')
@@ -147,7 +161,7 @@ def armar_html(fecha):
             partes.append(f'<section class="salto">{html}</section>')
         else:
             partes.append(f"<section>{html}</section>")
-    return (f'<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>{PORTADA["titulo"]}</title>'
+    return (f'<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>{doc["titulo"]}</title>'
             f"<style>{CSS}</style></head><body>\n" + "\n".join(partes) + "\n</body></html>\n")
 
 
@@ -164,11 +178,14 @@ def navegador():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--sin-pdf", action="store_true")
+    ap.add_argument("--documento", choices=list(DOCUMENTOS), default="informe")
     ap.add_argument("--fecha", default=FECHA_PORTADA, help="fecha de la portada, AAAA-MM-DD")
     args = ap.parse_args(argv)
     fecha = datetime.date.fromisoformat(args.fecha)
-    HTML.write_text(armar_html(fecha), encoding="utf-8")
-    print(f"HTML: {HTML.relative_to(rutas.RAIZ)}")
+    doc = DOCUMENTOS[args.documento]
+    html_ruta, pdf_ruta = doc["html"], doc["pdf"]
+    html_ruta.write_text(armar_html(fecha, args.documento), encoding="utf-8")
+    print(f"HTML: {html_ruta.relative_to(rutas.RAIZ)}")
     if args.sin_pdf:
         return
     # Un perfil temporal: si el navegador ya está abierto con el perfil del usuario, no imprime nada.
@@ -177,20 +194,20 @@ def main(argv=None):
     import tempfile
     import time
     perfil = tempfile.mkdtemp(prefix="informe_pdf_")
-    PDF.unlink(missing_ok=True)
+    pdf_ruta.unlink(missing_ok=True)
     subprocess.run([navegador(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--user-data-dir={perfil}", f"--print-to-pdf={PDF}", HTML.as_uri()],
+                    f"--user-data-dir={perfil}", f"--print-to-pdf={pdf_ruta}", html_ruta.as_uri()],
                    check=True, capture_output=True, timeout=300)
     limite, tam = time.time() + 300, -1
     while time.time() < limite:
         time.sleep(2)
-        if PDF.exists() and PDF.stat().st_size == tam and tam > 0:
+        if pdf_ruta.exists() and pdf_ruta.stat().st_size == tam and tam > 0:
             break
-        tam = PDF.stat().st_size if PDF.exists() else -1
+        tam = pdf_ruta.stat().st_size if pdf_ruta.exists() else -1
     else:
         raise SystemExit("el navegador no escribió el PDF")
     shutil.rmtree(perfil, ignore_errors=True)
-    print(f"PDF: {PDF.relative_to(rutas.RAIZ)}")
+    print(f"PDF: {pdf_ruta.relative_to(rutas.RAIZ)}")
 
 
 if __name__ == "__main__":

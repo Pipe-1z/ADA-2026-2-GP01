@@ -14,6 +14,8 @@ li { margin: 0; }
 li p { text-indent: 0; }
 sub, sup { font-size: 75%; line-height: 0; }
 code { font-family: Consolas, "Courier New", monospace; font-size: 10pt; }
+pre { margin: 0.1in 0 0.15in 0; line-height: 1.25; white-space: pre-wrap; break-inside: avoid; }
+pre code { font-size: 8.5pt; }
 table { border-collapse: collapse; margin: 0.15in 0 0.1in 0; font-size: 10pt; line-height: 1.3;
         break-inside: auto; width: 100%; }
 thead { display: table-header-group; }
@@ -396,7 +398,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p><em>Demostración.</em> Si c es completa, todas las ranuras están fijadas. En el modelo conjuntivo, rotas(c) es el conjunto de familias que c rompe, y una instancia está viva si y solo si pasa. En el disyuntivo no queda ninguna ranura sin fijar, así que una instancia está viva si y solo si no está anulada y alguno de sus pares se cumple, es decir, si y solo si pasa. Luego UB(c) = Acc(c). Si c ⊒ σ, por el Lema 4.1 las instancias que pasan con c, que son vivas(c), están contenidas en vivas(σ); al dividir entre n, Acc(c) ≤ UB(σ). ∎</p>
 <p>La admisibilidad se apoya solo en la monotonía: fijar más ranuras nunca hace pasar una instancia que ya no podía pasar, porque las interacciones del generador solo rompen. En la familia de la reducción desde 3-SAT, UB(σ) es la fracción de cláusulas que la asignación parcial todavía no ha falsificado.</p>
 <h3>Algoritmo</h3>
-<p><code>BACKTRACKING(oráculo):
+<pre><code>BACKTRACKING(oráculo):
   mejor ← −1; mejor_c ← nulo
   pila ← [(raíz, 1)]                       # (asignación parcial, cota del padre)
   mientras la pila no esté vacía:
@@ -410,7 +412,8 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
     si b ≤ mejor: descartar el subárbol de σ; continuar
     para cada opción a de la ranura d + 1, del índice mayor al menor:
       meter(pila, (σ·a, b))                           # sale primero el índice menor
-  devolver mejor_c, mejor</code></p>
+  devolver mejor_c, mejor
+</code></pre>
 <p>Con este orden, las hojas que no se descartan se visitan en orden lexicográfico y la mejor solo cambia con una mejora estricta, así que el algoritmo devuelve la misma configuración que la fuerza bruta. La variante «por cota» (<code>orden_hijos = "cota"</code>) saca primero el hijo de mayor cota: encuentra antes una solución buena y poda más, pero devuelve alguna configuración óptima, no necesariamente la primera. Como la fuerza bruta, el código recibe el presupuesto B y lo comprueba antes de evaluar cada hoja.</p>
 <h3>Correctitud por Invariante de Ciclo</h3>
 <p>Sea V el conjunto de configuraciones ya <strong>resueltas</strong>: las hojas evaluadas, las descartadas y las de los subárboles descartados. Al comienzo de cada iteración del ciclo se cumplen cuatro propiedades:</p>
@@ -933,7 +936,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <h2>5.3 Algoritmo 3: Ascenso por Coordenadas Guiado por Trazas</h2>
 <h3>Algoritmo</h3>
 <p>Es el método de la primera entrega, extraído del notebook a <code>src/oraculo_ada/algoritmos/coordenadas.py</code> sin cambiar su comportamiento:</p>
-<p><code>COORDENADAS(oráculo, x ← (0, …, 0), I, umbral):
+<pre><code>COORDENADAS(oráculo, x ← (0, …, 0), I, umbral):
   E(x) ← evaluar(x)                                    # 1 evaluación
   orden ← ranuras de mayor a menor número de fallos en sus familias, según las trazas de x
   para pasada = 1, …, I:
@@ -947,7 +950,8 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
     si la pasada no mejoró: terminar
   para cada temperatura t distinta de la actual:         # |T| − 1 evaluaciones
     si Acc(x con temperatura t) &gt; Acc(x): x ← (x con t)
-  devolver x</code></p>
+  devolver x
+</code></pre>
 <p>En el proyecto, I = 3 y el umbral es 3. Desde el caché de la primera entrega, el código reproduce las 68 evaluaciones del registro en el mismo orden y con los mismos resultados, y llega a la misma configuración, (0, 0, 0, 5, 1), con 14 % en búsqueda; descartó 29 opciones en 3 pasadas (<code>resultados/fase2_coordenadas_reproduccion.json</code>). Con los verificadores fijados en <code>a4cd966</code> (Sección 7.1), el camino coincide hasta la evaluación 41, que no está en el caché; la Sección 7.2 la completa.</p>
 <h3>Función de Eficiencia</h3>
 <p><strong>Lema 5.6 (conteo de evaluaciones).</strong> Sea E el número de evaluaciones, cada una de n consultas. Entonces</p>
@@ -976,14 +980,15 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p>Para llegar al óptimo hay que cambiar dos ranuras a la vez, de (0, 0) a (1, 1): cada cambio individual cruza un valle de precisión 0. Es la forma más simple de dependencia entre ranuras, y motivó los movimientos de dos ranuras de la Sección 5.8. El caso cumple la monotonía del Capítulo 4, así que el Algoritmo 1 sigue siendo exacto en él. El teorema no depende de ninguna hipótesis de complejidad; la NP-dureza (Capítulo 3) dice además que ninguna heurística polinomial puede garantizar más de 7/8 en general, salvo P = NP.</p>
 <h2>5.4 Variante del Algoritmo 3: Recocido Simulado</h2>
 <p>El recocido simulado comparte el vecindario del Algoritmo 3, el cambio de una ranura, pero acepta a veces movimientos que empeoran, con el criterio de Metropolis que Kirkpatrick et al. (1983) usaron para la optimización combinatoria. No usa poda, y su único operador es la mutación; el cruce es propio del algoritmo genético, que no se implementó.</p>
-<p><code>RECOCIDO(oráculo, x, τ₀, α, P, semilla):
+<pre><code>RECOCIDO(oráculo, x, τ₀, α, P, semilla):
   τ ← τ₀;  A ← Acc(x);  mejor ← (x, A)                   # 1 evaluación
   repetir P veces:
     y ← x con una ranura al azar cambiada a otra opción al azar
     A_y ← Acc(y);  actualizar mejor                       # 1 evaluación
     si A_y ≥ A o u &lt; exp((A_y − A)/τ), con u al azar en [0, 1):  x ← y;  A ← A_y
     τ ← α·τ                                               # enfriamiento geométrico
-  devolver mejor</code></p>
+  devolver mejor
+</code></pre>
 <p>La τ del recocido es un parámetro de la búsqueda, no la temperatura de generación del modelo. En los experimentos, τ₀ = 0,05, α = 0,95 y P = 500, fijados en el plan antes de correr.</p>
 <p><strong>Proposición 5.11 (función de eficiencia).</strong> El recocido hace exactamente E = 1 + P evaluaciones, así que solicita T<sub>sol</sub> = n·(1 + P) consultas. Si D es el número de configuraciones distintas que evalúa, el caché cobra T<sub>cob</sub> = n·D ≤ n·min(1 + P, |C|), y con presupuesto, T<sub>cob</sub> ≤ B. En CPU, cada propuesta cuesta O(m + k + n) operaciones (elegir la ranura y la opción, copiar la configuración y leer los veredictos), en total Θ(P·(m + k + n)).</p>
 <p><em>Demostración.</em> La configuración inicial es una evaluación, y cada una de las P propuestas evalúa exactamente un vecino, se acepte o no. Una configuración ya evaluada no se vuelve a cobrar, y hay a lo sumo |C| distintas. ∎</p>

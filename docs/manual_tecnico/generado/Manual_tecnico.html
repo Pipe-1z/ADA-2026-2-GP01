@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Manual Técnico del Proyecto Oráculo: Algoritmos Exactos y Heurísticos para la Búsqueda de Configuraciones de Prompt bajo Presupuesto Limitado</title><style>
+@page { size: Letter; margin: 1in;
+        @top-right { content: counter(page); font-family: "Times New Roman", Times, serif; font-size: 12pt; } }
+body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 2; color: #000; }
+p { margin: 0; text-indent: 0.5in; text-align: left; }
+h1, h2, h3 { font-size: 12pt; margin: 0; line-height: 2; break-after: avoid; }
+h1 { text-align: center; font-weight: bold; }
+h2 { text-align: left; font-weight: bold; }
+h3 { text-align: left; font-weight: bold; font-style: italic; }
+.salto { break-before: page; }
+ul, ol { margin: 0; padding-left: 0.5in; }
+li { margin: 0; }
+li p { text-indent: 0; }
+sub, sup { font-size: 75%; line-height: 0; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 10pt; }
+pre { margin: 0.1in 0 0.15in 0; line-height: 1.25; white-space: pre-wrap; break-inside: avoid; }
+pre code { font-size: 8pt; }
+table { border-collapse: collapse; margin: 0.15in 0 0.1in 0; font-size: 10pt; line-height: 1.3;
+        break-inside: auto; width: 100%; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { padding: 3pt 5pt; vertical-align: top; text-align: left; }
+thead th { border-top: 1px solid #000; border-bottom: 1px solid #000; }
+tbody tr:last-child td { border-bottom: 1px solid #000; }
+p.rotulo { text-indent: 0; font-weight: bold; margin-top: 0.15in; break-after: avoid; }
+p.titulo-tabla { text-indent: 0; break-after: avoid; }
+p.nota { text-indent: 0; line-height: 1.5; margin-bottom: 0.15in; }
+p.figura { text-indent: 0; text-align: center; break-inside: avoid; }
+p.figura img { max-width: 100%; max-height: 6.2in; }
+.bloque-figura { break-inside: avoid; }
+.portada { text-align: center; padding-top: 2.2in; }
+.portada p { text-indent: 0; text-align: center; }
+.portada .titulo { font-weight: bold; margin-bottom: 0.33in; }
+.resumen p { text-indent: 0; }
+.resumen p.clave { text-indent: 0.5in; }
+.referencias p { text-indent: -0.5in; padding-left: 0.5in; }
+</style></head><body>
+<div class="portada">
+<p class="titulo">Manual Técnico del Proyecto Oráculo: Algoritmos Exactos y Heurísticos para la Búsqueda de Configuraciones de Prompt bajo Presupuesto Limitado</p>
+<p>Juan Felipe Henao</p><p>Universidad de Caldas</p><p>Análisis y Diseño de Algoritmos (ADAG1)</p>
+<p>Luz Enith Guerrero Mendieta</p><p>7 de diciembre de 2026</p></div>
+<section class="salto"><h1>1. Propósito y Alcance</h1>
+<p>Este manual describe cómo está construida la solución del Proyecto Oráculo en su entrega final y cómo reproducirla sin ayuda de su autor. El problema, propuesto por el curso (DanielMelo404, 2026; JuManoel, 2026), es elegir una opción en cada una de 5 ranuras de un prompt (<code>rol</code>, <code>estrategia</code>, <code>formato</code>, <code>estilo</code>, <code>cierre</code>), con 8 opciones cada una, más una temperatura de generación, de modo que el modelo <code>Qwen/Qwen3-1.7B</code> (Qwen Team, 2025) cumpla todas las restricciones verificables del mayor número posible de instancias, gastando pocas consultas al modelo.</p>
+<p>La configuración entregada en <code>entrega.json</code> es (5, 7, 0, 5, 1) con temperatura 0,0. Es la mejor configuración encontrada, no una configuración óptima: logra 17 % en las 100 instancias de búsqueda y 14,9 % (13/87) en las de validación. El análisis, las demostraciones y los experimentos están en el informe técnico final (<code>docs/Informe_tecnico_final_APA.pdf</code>); este manual se limita a lo necesario para instalar, ejecutar, probar y mantener el código.</p>
+<p>El código está en el fork <code>Pipe-1z/ADA-2026-2-GP01</code>, rama <code>main</code> (Henao, 2026). Como en el informe, ningún número de este manual está escrito a mano: cada uno sale de un archivo de <code>resultados/</code>, de la salida guardada de un notebook o del propio repositorio, y lo inserta <code>scripts/informe/armar.py</code> (Sección 5.5).</p></section>
+<section><h1>2. Entorno</h1>
+<p>La solución tiene dos entornos. Los experimentos con el modelo real que entran al informe, y la evaluación que corre la docente, se ejecutan en Google Colab con una GPU T4. El equipo local sirve para el desarrollo, las pruebas y todos los experimentos que no usan el modelo, que son la mayoría. La Tabla 1 resume los dos.</p>
+<p class="rotulo">Tabla 1</p>
+<p class="titulo-tabla"><em>Componentes de los Entornos de Ejecución</em></p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Colab (referencia)</th>
+<th>Equipo local</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uso</td>
+<td>Modelo real: Fase 7 y notebook de evaluación</td>
+<td>Desarrollo, pruebas y experimentos sin modelo</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Tesla T4</td>
+<td>RTX 5050 Laptop GPU, solo para pruebas rápidas</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.13.16, registrada en la salida guardada del notebook de evaluación</td>
+<td>3.12.10, registrada en los metadatos de los resultados</td>
+</tr>
+<tr>
+<td>Modelo</td>
+<td><code>Qwen/Qwen3-1.7B</code> en fp16, alias <code>qwen17b</code></td>
+<td>El mismo, solo para la verificación de la Fase 0</td>
+</tr>
+<tr>
+<td>Paquetes</td>
+<td>Versiones fijadas en la primera celda de los notebooks: <code>transformers==5.24.1</code>, <code>accelerate==1.16.0</code>, <code>bitsandbytes==0.50.2</code>, <code>nltk==3.10.4</code>, <code>spacy==3.8.20</code>, <code>emoji==2.16.0</code>, <code>langdetect==1.0.9</code>, <code>immutabledict==4.3.1</code></td>
+<td>Los mismos paquetes, más <code>pytest</code>, <code>pandas</code>, <code>matplotlib</code> y <code>markdown</code></td>
+</tr>
+<tr>
+<td>Verificadores</td>
+<td>open-instruct (Allen Institute for AI, 2026) en el commit <code>a4cd966</code></td>
+<td>El mismo commit, en <code>../open-instruct</code></td>
+</tr>
+<tr>
+<td>Archivos del curso</td>
+<td><code>oraculo.py</code>, <code>ayudas.py</code> y <code>datos_visibles.json</code>, sin modificar</td>
+<td>Los mismos, en la raíz del fork</td>
+</tr>
+<tr>
+<td>Caché</td>
+<td>Google Drive, a través de <code>ORACULO_DIR_CACHE</code></td>
+<td><code>cache/</code>, ignorado por git</td>
+</tr>
+</tbody>
+</table>
+<p class="nota"><em>Nota.</em> Las versiones de Python son las de los entornos en que se probó la solución. El paquete <code>oraculo_ada</code> usa solo la biblioteca estándar; el oráculo real necesita además PyTorch, transformers (Wolf et al., 2020) y los verificadores.</p>
+<h2>2.1 Colab con GPU T4</h2>
+<p>Los notebooks de la entrega (evaluación y lanzador de la Fase 7) instalan todo en su primera celda: los paquetes con versión fija, open-instruct en el commit <code>a4cd966</code> y los datos de nltk. Después de esa celda hay que reiniciar la sesión (Entorno de ejecución → Reiniciar sesión), porque transformers puede quedar cargado de forma incompleta. El notebook de evaluación comprueba además que la versión instalada de transformers sea 5.24.1 y avisa si no lo es, porque con otra versión las respuestas pueden cambiar (Sección 9.3 del informe).</p>
+<h2>2.2 Equipo Local</h2>
+<p>El código del curso solo exige una GPU NVIDIA con CUDA para el modelo; todo lo demás corre en cualquier equipo. En Windows con PowerShell (o Git Bash), desde la raíz del repositorio:</p>
+<ol>
+<li>Crear y activar un entorno virtual con Python 3.12.10: <code>python -m venv .venv</code>.</li>
+<li>Instalar PyTorch con CUDA según la GPU (en el equipo de desarrollo, <code>torch</code> 2.11.0+cu128); para las pruebas no hace falta.</li>
+<li>Instalar el paquete en modo editable con sus extras: <code>pip install -e ".[pruebas,informe]"</code>, y además <code>transformers accelerate bitsandbytes nltk spacy emoji langdetect immutabledict pandas matplotlib</code>.</li>
+<li><code>python -m spacy download en_core_web_sm</code> y los datos de nltk <code>punkt</code>, <code>punkt_tab</code>, <code>averaged_perceptron_tagger</code> y <code>averaged_perceptron_tagger_eng</code>.</li>
+<li>Clonar los verificadores fuera del repositorio y fijar su versión: <code>git clone https://github.com/allenai/open-instruct ../open-instruct</code> y <code>git -C ../open-instruct checkout a4cd966a9e202843baba653115045e6fd6f473db</code>. El código los encuentra en <code>../open-instruct</code> o en la ruta de <code>ORACULO_OPEN_INSTRUCT</code>.</li>
+<li>Activar el modo <code>UTF-8</code> de Python: <code>$env:PYTHONUTF8 = "1"</code> en PowerShell o <code>export PYTHONUTF8=1</code> en Git Bash. <code>ayudas.py</code> abre <code>datos_visibles.json</code> sin indicar la codificación y, en Windows, Python usaría cp1252; como ese archivo del curso no se modifica, se activa el modo <code>UTF-8</code>.</li>
+<li>Opcional, para reutilizar respuestas del modelo: copiar el caché de la T4 desde Google Drive a <code>cache/cache_oraculo.json</code>.</li>
+</ol>
+<p>Antes de cualquier experimento con el modelo, <code>python scripts/fase0_verificacion.py --parte cache</code> (sin GPU) comprueba el caché contra el registro de la primera entrega, y <code>--parte gpu</code> reevalúa dos configuraciones sin caché.</p>
+<h2>2.3 Por Qué los Verificadores Quedan Fijados en <code>a4cd966</code></h2>
+<p>La docente no exige fijar versiones, pero la solución lo hace por reproducibilidad. Los verificadores de open-instruct cambiaron después de la primera entrega, y al recalificar con <code>a4cd966</code> las 6.087 respuestas guardadas en el caché, sin generar ninguna de nuevo, cambiaron 31 veredictos. La configuración de la primera entrega pasó de 14 % a 13 % en búsqueda (Sección 7.1 del informe; <code>resultados/fase0_verificacion_cache.json</code>). Sin una versión fija, la misma respuesta del modelo podría aprobar o fallar según el día en que se clone el repositorio. Por la misma razón, los notebooks fijan las versiones de transformers y de los demás paquetes.</p>
+<h2>2.4 Hardware de Referencia y Cachés Separados</h2>
+<p>fp16 en otra GPU puede dar textos distintos. Con las mismas consultas, la GPU local y la T4 produjeron 163 textos idénticos de 200 (<code>resultados/fase0_resumen.json</code>), así que la T4 es el hardware de referencia. La clave del caché del oráculo no incluye el hardware; por eso <code>cache/cache_oraculo.json</code> (y su copia en Drive) guarda solo salidas de la T4, y las de otro hardware van en <code>cache/cache_oraculo_&lt;etiqueta&gt;.json</code>, con la etiqueta que da <code>src/oraculo_ada/hardware.py</code>.</p></section>
+<section><h1>3. Arquitectura</h1>
+<p>El repositorio es un fork de <code>JuManoel/ADA-2026-2-GP01</code> (JuManoel, 2026). Los archivos del curso se conservan sin cambios en la raíz, y la solución se agrega en carpetas propias. La Figura 1 muestra la estructura, generada desde los archivos que git rastrea: si se agrega un archivo en un lugar que la figura no describe, el armado del manual falla.</p>
+<p class="rotulo">Figura 1</p>
+<p class="titulo-tabla"><em>Estructura del Repositorio</em></p>
+<pre><code>README.md                          descripción de la solución y guía rápida
+README_curso.md                    README original del curso
+CLAUDE.md                          contexto y reglas de trabajo del proyecto
+oraculo.py                         del curso, sin modificar (caja negra)
+ayudas.py                          del curso, sin modificar
+datos_visibles.json                benchmark del curso, sin modificar
+proyecto_oraculo.ipynb             plantilla del curso, sin modificar
+entrega.json                       configuración entregada
+pyproject.toml                     paquete oraculo_ada y dependencias opcionales
+.gitignore                         excluye .venv/, cache/ y archivos locales
+src/oraculo_ada/                   paquete de la solución
+  oraculos/                        interfaz común; oráculos real, sintético, subespacio y tabla
+  algoritmos/                      fuerza bruta, Algoritmos 1 a 4, recocido y estrategias
+  analisis/                        ajustes de la Fase 6 y análisis del subespacio
+  experimentos/                    casos sintéticos y planes de experimento
+  registro.py                      resultados con parámetros, semilla, hash de git y hardware
+  rutas.py                         carpetas de caché y resultados (o variables de entorno)
+  hardware.py                      hardware y versiones de los paquetes
+  medicion.py                      cronómetro
+scripts/                           un script por experimento: plan y resultados
+  informe/                         valores, armado y PDF del informe y del manual
+pruebas/                           pruebas con pytest, sin GPU
+resultados/                        69 archivos JSON, CSV y MD: la fuente de todos los números
+figuras/                           14 figuras generadas por scripts
+notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico
+  ejecuciones/                     10 copias de notebooks con las salidas reales de Colab
+docs/                              informe, manual, derivaciones y material de referencia
+  informe_final/                   plantillas, capítulos generados e índice del informe
+  manual_tecnico/                  plantillas y capítulos generados de este manual
+  derivaciones/                    deducciones de T(n) y demostraciones por algoritmo
+  sustentacion/                    explicaciones intuitivas para la sustentación
+  referencia/                      enunciado, guía, entrega anterior y diapositivas del curso
+  Informe_tecnico_final_APA.pdf    informe técnico final
+  Manual_tecnico.pdf               este manual
+  correcciones_primera_entrega.md  correcciones y trazabilidad de la retroalimentación
+  notas_informe_final.md           notas de trabajo del informe
+</code></pre>
+<p class="nota"><em>Nota.</em> Las cantidades de archivos son las del repositorio al armar este manual. <code>cache/</code> y <code>.venv/</code> no se suben.</p>
+<h2>3.1 Archivos del Curso</h2>
+<p><code>oraculo.py</code>, <code>ayudas.py</code>, <code>datos_visibles.json</code> y <code>proyecto_oraculo.ipynb</code> no se modifican. <code>oraculo.py</code> se usa solo a través de su interfaz pública: <code>Oraculo.evaluar(config, instancias, semilla)</code> devuelve la precisión y las trazas (una por instancia fallida, con <code>id</code>, <code>violo</code>, la primera restricción violada, y <code>salida</code>); <code>Oraculo.validar(config, n)</code> mide sobre la partición de validación; <code>espacio(temps)</code> lista las configuraciones válidas, y <code>CATALOGO</code> y <code>TEMPERATURAS</code> describen las opciones. El caché que escribe el oráculo se trata como un archivo de datos.</p>
+<h2>3.2 Paquete <code>oraculo_ada</code></h2>
+<p>La Tabla 2 describe la responsabilidad de cada módulo del paquete.</p>
+<p class="rotulo">Tabla 2</p>
+<p class="titulo-tabla"><em>Responsabilidad de Cada Componente del Paquete</em></p>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oraculos/base.py</code></td>
+<td>Interfaz común <code>OraculoBase</code>: valida configuraciones, cuenta consultas (nuevas y desde el caché), mide tiempo, guarda el historial y controla el presupuesto B (<code>presupuesto</code>, <code>costo_evaluacion</code>)</td>
+</tr>
+<tr>
+<td><code>oraculos/real.py</code></td>
+<td>Envoltura del <code>Oraculo</code> del curso: lo llama por su interfaz pública, usa el caché de la carpeta configurada, separa los cachés por hardware y lleva el libro de consultas, que acumula las consultas nuevas entre sesiones</td>
+</tr>
+<tr>
+<td><code>oraculos/sintetico.py</code></td>
+<td>Oráculo sintético con estructura conocida, en dos modelos (conjuntivo y disyuntivo), con interacciones que solo rompen, ruido opcional y óptimo exacto por fuerza bruta en tamaños pequeños</td>
+</tr>
+<tr>
+<td><code>oraculos/subespacio.py</code> y <code>oraculos/tabla.py</code></td>
+<td>Subespacio real de la Fase 7 y oráculo de tabla, que responde con los veredictos ya medidos sin consultar al modelo</td>
+</tr>
+<tr>
+<td><code>oraculos/integridad.py</code> y <code>oraculos/verificacion.py</code></td>
+<td>Comprobación del caché antes de usarlo (archivo truncado por un corte o subido a medias a Drive) y recalificación de salidas guardadas con <code>a4cd966</code></td>
+</tr>
+<tr>
+<td><code>algoritmos/fuerza_bruta.py</code></td>
+<td>Evalúa todas las configuraciones</td>
+</tr>
+<tr>
+<td><code>algoritmos/backtracking.py</code></td>
+<td>Algoritmo 1: backtracking con poda por cota superior</td>
+</tr>
+<tr>
+<td><code>algoritmos/successive_halving.py</code></td>
+<td>Algoritmo 2: Successive Halving, con su costo exacto (<code>costo_sh</code>, <code>costo_sh_cerrado</code>)</td>
+</tr>
+<tr>
+<td><code>algoritmos/coordenadas.py</code></td>
+<td>Algoritmo 3: ascenso por coordenadas guiado por trazas, extraído del notebook de búsqueda sin cambiar su comportamiento, con sus variantes y los reinicios</td>
+</tr>
+<tr>
+<td><code>algoritmos/recocido.py</code></td>
+<td>Variante del Algoritmo 3: recocido simulado</td>
+</tr>
+<tr>
+<td><code>algoritmos/reparto.py</code></td>
+<td>Algoritmo 4: reparto uniforme, Successive Halving con presupuesto y UCB1</td>
+</tr>
+<tr>
+<td><code>algoritmos/estrategias.py</code></td>
+<td>Estrategias de mejora: muestra del espacio con Successive Halving y dos ranuras con filtro por Successive Halving</td>
+</tr>
+<tr>
+<td><code>analisis/</code></td>
+<td>Ajustes de la validación experimental (pendiente log-log, cocientes) y análisis del subespacio real</td>
+</tr>
+<tr>
+<td><code>experimentos/</code></td>
+<td>Casos sintéticos con nombre y escritura de los planes</td>
+</tr>
+<tr>
+<td><code>registro.py</code></td>
+<td>Guarda cada resultado con sus parámetros, su semilla, el hash de git, el hardware y la versión de open-instruct</td>
+</tr>
+<tr>
+<td><code>rutas.py</code></td>
+<td>Carpetas de caché, resultados y figuras: la raíz del repositorio o variables de entorno</td>
+</tr>
+<tr>
+<td><code>hardware.py</code></td>
+<td>Nombre de la GPU, etiqueta del caché y versiones de los paquetes que pueden cambiar respuestas o veredictos</td>
+</tr>
+<tr>
+<td><code>medicion.py</code></td>
+<td>Cronómetro</td>
+</tr>
+</tbody>
+</table>
+<h2>3.3 Interfaz Común de los Oráculos</h2>
+<p>Todos los algoritmos reciben un objeto de <code>OraculoBase</code> y, por eso, corren igual con el oráculo real, con el sintético y con el de tabla. Lo que usan es:</p>
+<ul>
+<li><code>evaluar(config, instancias, semilla)</code> → <code>Resultado</code>, con <code>aciertos</code>, <code>n</code>, <code>precision</code>, <code>trazas</code>, <code>consultas_nuevas</code> y <code>segundos</code>.</li>
+<li><code>consultas</code>: el contador de consultas nuevas, que es la medida de costo de todo el proyecto; <code>historial</code>, una entrada por evaluación.</li>
+<li><code>costo_evaluacion(config, instancias)</code>: cuántas consultas cobraría una evaluación, sin hacerla.</li>
+<li><code>presupuesto(B, modo)</code>: abre un presupuesto (Sección 4.2).</li>
+</ul>
+<p>Las configuraciones son diccionarios con un índice por ranura y la temperatura, como en <code>entrega.json</code>; <code>config(...)</code> las arma y <code>validar_config</code> rechaza las que no están en el catálogo.</p></section>
+<section><h1>4. Funcionamiento</h1>
+<h2>4.1 Algoritmos Implementados</h2>
+<p>La Tabla 3 resume los algoritmos: dónde está cada uno, cuántas consultas hace como máximo y qué devuelve. La operación básica es una <strong>consulta</strong>, es decir, una respuesta del modelo a una instancia, porque es lo que cuesta tiempo de GPU. m es el número de ranuras, k el de opciones por ranura, n el de instancias e I el de pasadas. Las deducciones paso a paso están en el informe (Capítulos 4 y 5 del informe) y en <code>docs/derivaciones/</code>.</p>
+<p class="rotulo">Tabla 3</p>
+<p class="titulo-tabla"><em>Algoritmos, Costo en Consultas y Resultado</em></p>
+<table>
+<thead>
+<tr>
+<th>Algoritmo</th>
+<th>Archivo y función</th>
+<th>Consultas, peor caso</th>
+<th>Devuelve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fuerza bruta</td>
+<td><code>fuerza_bruta.py</code>, <code>fuerza_bruta</code></td>
+<td>Θ(k<sup>m</sup>·n)</td>
+<td>Una configuración óptima del espacio recorrido</td>
+</tr>
+<tr>
+<td>Algoritmo 1: backtracking con poda por cota superior</td>
+<td><code>backtracking.py</code>, <code>backtracking</code></td>
+<td>Θ(k<sup>m</sup>·n); en los casos medidos, mucho menos</td>
+<td>Una configuración óptima, solo con un oráculo con cota conocida (sintético o tabla); además, nodos explorados y podados por nivel</td>
+</tr>
+<tr>
+<td>Algoritmo 2: Successive Halving</td>
+<td><code>successive_halving.py</code>, <code>successive_halving</code></td>
+<td>Costo exacto con el tope de n instancias, <code>costo_sh</code> (Teorema 5.2 del informe)</td>
+<td>El ganador del torneo, sin garantía de que sea el mejor</td>
+</tr>
+<tr>
+<td>Algoritmo 3: ascenso por coordenadas guiado por trazas</td>
+<td><code>coordenadas.py</code>, <code>ascenso_coordenadas</code></td>
+<td>O(I·m·k·n) (Lema 5.6 del informe)</td>
+<td>La mejor configuración encontrada y el registro de cada evaluación</td>
+</tr>
+<tr>
+<td>Variante del Algoritmo 3: recocido simulado</td>
+<td><code>recocido.py</code>, <code>recocido_simulado</code></td>
+<td>Una evaluación de n instancias por propuesta</td>
+<td>La mejor configuración evaluada</td>
+</tr>
+<tr>
+<td>Algoritmo 4: reparto uniforme, Successive Halving y UCB1</td>
+<td><code>reparto.py</code>, <code>reparto_uniforme</code>, <code>reparto_sh</code>, <code>reparto_ucb1</code></td>
+<td>A lo sumo B</td>
+<td>La configuración elegida de un conjunto dado de candidatas</td>
+</tr>
+<tr>
+<td>Estrategia de mejora: dos ranuras con filtro por Successive Halving</td>
+<td><code>estrategias.py</code>, <code>dos_ranuras_sh</code></td>
+<td>Acotado por B</td>
+<td>La mejor configuración encontrada tras los movimientos de una y de dos ranuras</td>
+</tr>
+</tbody>
+</table>
+<p class="nota"><em>Nota.</em> «Óptima» se refiere al oráculo con que se corre el algoritmo. Con el oráculo real no hay una cota admisible conocida, así que el Algoritmo 1 solo se usa allí sobre el subespacio cuyas respuestas ya están medidas (Sección 4.2 del informe).</p>
+<p>El Algoritmo 3 es el de la primera entrega: <code>ascenso_coordenadas</code> reproduce exactamente las decisiones del notebook de búsqueda a partir del caché (<code>scripts/fase2_reproducir_coordenadas.py</code>). Sus parámetros por defecto son los del notebook (<code>max_pasadas</code>, <code>umbral_traza</code>, la hipótesis ranura → familias, poda permanente y empate a favor de la opción actual), y las variantes se eligen con <code>poda</code>, <code>criterio_poda</code>, <code>desempate</code>, <code>orden</code> y <code>movimientos_dobles</code>.</p>
+<h2>4.2 Control del Presupuesto B</h2>
+<p>Todos los algoritmos de búsqueda reciben el presupuesto B en el parámetro <code>presupuesto</code> (o <code>B</code> en los esquemas de reparto) y su modo de conteo en <code>modo_presupuesto</code>. El mecanismo es común y está en <code>OraculoBase</code>:</p>
+<ol>
+<li>El algoritmo abre el presupuesto con <code>with oraculo.presupuesto(B, modo) as tope:</code>. Con <code>B = None</code> no hay límite propio.</li>
+<li>Antes de cada evaluación, el oráculo calcula con <code>costo_evaluacion</code> cuántas consultas cobraría y comprueba que quepan en lo que queda de B. Si no caben, lanza <code>PresupuestoAgotado</code> <strong>antes</strong> de consultar al modelo.</li>
+<li>El algoritmo atrapa esa excepción, se detiene y devuelve la mejor configuración que alcanzó a evaluar, con <code>presupuesto_agotado = True</code>, o ninguna si B no alcanzó ni para una evaluación.</li>
+</ol>
+<p>B se cuenta de dos formas:</p>
+<ul>
+<li><strong><code>"nuevas"</code></strong> (por defecto): las consultas que no están en el caché, que son las que cuestan GPU. Es el modo de la Fase 7.</li>
+<li><strong><code>"propias"</code></strong>: las consultas de la corrida como si el caché empezara vacío. Sirve para comparar algoritmos sobre configuraciones que ya están evaluadas, como en el subespacio real, donde todas las respuestas están en el caché y el modo <code>"nuevas"</code> no cobraría nada.</li>
+</ul>
+<p>Los presupuestos se pueden anidar: una estrategia con su B llama a Successive Halving con el suyo, y cada uno atrapa solo su propia excepción (<code>tope_id</code>). Además, en la Fase 7 el libro de consultas impone un tope absoluto acumulado entre sesiones (<code>fijar_tope_absoluto</code>).</p>
+<p>La Tabla 4 indica qué devuelve cada algoritmo cuando B se agota.</p>
+<p class="rotulo">Tabla 4</p>
+<p class="titulo-tabla"><em>Qué Devuelve Cada Algoritmo cuando B No Alcanza</em></p>
+<table>
+<thead>
+<tr>
+<th>Algoritmo</th>
+<th>Resultado al agotarse B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fuerza bruta y Algoritmo 1</td>
+<td>La mejor hoja evaluada (<code>None</code> si ninguna); ya no garantiza el óptimo</td>
+</tr>
+<tr>
+<td>Algoritmo 2</td>
+<td>El líder de la última ronda terminada; si la primera no terminó, la de mejor puntaje entre las evaluadas</td>
+</tr>
+<tr>
+<td>Algoritmo 3, sus variantes y los reinicios</td>
+<td>La mejor configuración evaluada sobre todas las instancias; en los reinicios, B vale para todas las corridas juntas</td>
+</tr>
+<tr>
+<td>Recocido simulado</td>
+<td>La mejor configuración evaluada</td>
+</tr>
+<tr>
+<td>Reparto uniforme</td>
+<td>Usa min(⌊B / |S|⌋, n) instancias por candidata, así que no supera B</td>
+</tr>
+<tr>
+<td>Reparto con Successive Halving</td>
+<td>Usa el mayor n₀ cuyo costo cabe en B; si ni con n₀ = 1 cabe, informa que no es factible</td>
+</tr>
+<tr>
+<td>UCB1</td>
+<td>Juega hasta agotar B y recomienda el brazo más jugado; necesita B ≥ |S|</td>
+</tr>
+</tbody>
+</table>
+<p><code>pruebas/test_presupuesto.py</code> comprueba, para cada algoritmo y en todos los valores de B probados, que no se supera B; que con un B holgado el resultado es el mismo que sin presupuesto; que con un B que no alcanza para una evaluación no se consulta nada; que la precisión devuelta es la de la configuración devuelta, y que los presupuestos anidados se respetan cada uno (Sección 5.7 del informe).</p>
+<h2>4.3 Flujo de un Experimento</h2>
+<p>Cada experimento sigue los mismos pasos, para que los resultados sean reproducibles y los parámetros no se ajusten a la vista de los datos:</p>
+<ol>
+<li><strong>Plan.</strong> El script escribe en <code>resultados/</code> un plan con las estrategias, los parámetros, las semillas, el presupuesto y el criterio de elección (<code>experimentos/plan.py</code>). El plan se sube a git antes de correr; <code>exigir_plan_en_git</code> se niega a continuar si no está en un commit o tiene cambios, y el resultado guarda el commit y la huella <code>SHA-256</code> del plan.</li>
+<li><strong>Ejecución.</strong> Todo lo aleatorio (puntos de partida, muestras de instancias, permutaciones) sale de <code>random.Random(semilla)</code> con una semilla fija.</li>
+<li><strong>Resultado.</strong> <code>registro.py</code> guarda el resultado con sus parámetros, su semilla, el hash de git del código, la versión de open-instruct y el hardware.</li>
+<li><strong>Figuras y documentos.</strong> Los scripts de figuras leen solo <code>resultados/</code>, y el informe y este manual toman sus números de <code>scripts/informe/valores.py</code> (Sección 5.5).</li>
+</ol>
+<h2>4.4 Experimentos con el Modelo Real (Fase 7)</h2>
+<p><code>scripts/fase7.py</code> divide los experimentos con el modelo en pasos que se pueden retomar: <code>preparar</code> (sin GPU), <code>tiempo</code>, <code>pendiente</code>, <code>estrategia</code>, <code>subespacio</code>, <code>temperatura</code> y <code>entrega</code>, más <code>estado</code>, <code>exportar</code> y <code>verificar</code>, que no usan GPU. Sin <code>--confirmar</code>, cada paso solo muestra cuántas consultas nuevas y cuánto tiempo gastaría; con <code>--confirmar</code> corre con un tope de consultas nuevas. Las respuestas quedan en el caché de Drive, así que si Colab corta la sesión basta con volver a ejecutar el mismo paso: lo ya evaluado no se vuelve a cobrar y el libro de consultas cuenta el tope sobre todas las sesiones. El paso <code>preparar</code> crea el caché recalificado con <code>a4cd966</code> en una carpeta nueva de Drive, sin modificar el original.</p></section>
+<section><h1>5. Uso</h1>
+<h2>5.1 Evaluar la Configuración Entregada</h2>
+<p>El notebook de evaluación (<code>notebooks/notebook_evaluacion.ipynb</code>) no requiere editar código, rutas ni parámetros, y está guardado con las salidas reales de su ejecución en Colab. Para ejecutarlo:</p>
+<ol>
+<li>Abrir el notebook en Colab y seleccionar Entorno de ejecución → Cambiar tipo de entorno de ejecución → T4 GPU.</li>
+<li>Ejecutar la celda 1 y, cuando termine, Entorno de ejecución → Reiniciar sesión.</li>
+<li>De forma opcional, subir al panel de archivos de Colab un archivo de instancias de prueba con el formato de <code>datos_visibles.json</code>.</li>
+<li>Ejecutar el resto con Entorno de ejecución → Ejecutar todas.</li>
+</ol>
+<p>La entrada principal es <code>entrega.json</code>, que el notebook toma de <code>/content</code> o, si no está, descarga del fork en GitHub. Su formato es el del curso (Figura 2); el notebook comprueba que cada ranura tenga un índice válido y que la temperatura sea una de las del catálogo, y toma la configuración del espacio oficial (<code>espacio</code>), así que nunca evalúa una configuración inválida.</p>
+<p class="rotulo">Figura 2</p>
+<p class="titulo-tabla"><em>Archivo <code>entrega.json</code> de la Entrega Final</em></p>
+<pre><code>{
+ &quot;grupo&quot;: &quot;G01&quot;,
+ &quot;config&quot;: {
+  &quot;rol&quot;: 5,
+  &quot;estrategia&quot;: 7,
+  &quot;formato&quot;: 0,
+  &quot;estilo&quot;: 5,
+  &quot;cierre&quot;: 1,
+  &quot;temperatura&quot;: 0.0
+ },
+ &quot;semana&quot;: 16
+}
+</code></pre>
+<p>Los datos de prueba se buscan en este orden: la ruta de la variable de entorno <code>DATOS_PRIVADOS</code>; cualquier <code>.json</code> de <code>/content</code> con formato de instancias (una lista de objetos con, al menos, <code>prompt</code> e <code>ids</code>) distinto de los archivos del curso y del proyecto; un archivo que se sube cuando el notebook lo pide; y, si no hay ninguno, la partición de validación pública como demostración. Las instancias marcadas con <code>"split": "descartada"</code> se ignoran. El notebook usa un caché propio (<code>cache_evaluacion.json</code>), para no mezclar sus respuestas con las de la búsqueda.</p>
+<p>La Figura 3 reproduce la salida guardada de la ejecución en Colab con la validación pública. La precisión es la fracción de instancias en que la respuesta cumplió todas sus restricciones (evaluación todo o nada). El notebook muestra además los fallos por familia de restricción y escribe todo, con las versiones de los paquetes, en <code>resultado_evaluacion.json</code>.</p>
+<p class="rotulo">Figura 3</p>
+<p class="titulo-tabla"><em>Salida Guardada del Notebook de Evaluación</em></p>
+<pre><code>Fuente:        partición de validación pública (demostración)
+Instancias:    87
+Configuración: {'rol': 5, 'estrategia': 7, 'formato': 0, 'estilo': 5, 'cierre': 1} temperatura 0.0
+PRECISIÓN:     14.9%
+</code></pre>
+<p><strong>Tiempo.</strong> En la T4, una evaluación con respuestas nuevas tarda T(n) = a + b·n segundos, con a = 22,26 s de costo fijo y b = 1,33 s por consulta, medidos en la Fase 7 (<code>resultados/fase7_tiempo.json</code>; Sección 6.3 del informe). Con 100 instancias son unos 155 s (2,6 min); con las 87 de validación, unos 138 s, sin contar la instalación ni la carga del modelo.</p>
+<h2>5.2 Reproducir sin GPU</h2>
+<p>Con el entorno local de la Sección 2.2:</p>
+<ol>
+<li><code>python -m pytest</code> corre todas las pruebas (Capítulo 6).</li>
+<li><code>python scripts/fase0_verificacion.py --parte cache</code> comprueba el caché contra el registro de la primera entrega.</li>
+<li>Los scripts de las fases que no usan el modelo regeneran los resultados sintéticos con sus semillas, y los de figuras regeneran <code>figuras/</code> desde <code>resultados/</code>. La Tabla 5 describe cada script.</li>
+</ol>
+<p class="rotulo">Tabla 5</p>
+<p class="titulo-tabla"><em>Scripts del Repositorio</em></p>
+<table>
+<thead>
+<tr>
+<th>Script (en <code>scripts/</code>)</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diagnostico_validacion.py</code></td>
+<td>Diagnóstico de la diferencia de validación de la configuración entregada (5, 7, 0, 5, 1, 0,0).</td>
+</tr>
+<tr>
+<td><code>fase0_verificacion.py</code></td>
+<td>Fase 0: verificación del entorno local contra el registro de la primera entrega.</td>
+</tr>
+<tr>
+<td><code>fase1_demo_sintetico.py</code></td>
+<td>Fase 1: demostración del oráculo sintético y del registro de experimentos (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase2_calibracion_sintetico.py</code></td>
+<td>Fase 2: calibración del caso sintético que imita las estadísticas del problema real (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase2_reproducir_coordenadas.py</code></td>
+<td>Fase 2: el Algoritmo 3 extraído reproduce la búsqueda de la primera entrega (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase2_sintetico.py</code></td>
+<td>Fase 2: fuerza bruta y Algoritmo 3 en casos sintéticos (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase2b_estrategias.py</code></td>
+<td>Fase 2b: estrategias para escapar de los óptimos locales del Algoritmo 3 (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase3_backtracking.py</code></td>
+<td>Fase 3: poda del Algoritmo 1 (backtracking con cota) frente a su peor caso (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase4_estrategias.py</code></td>
+<td>Fase 4: Successive Halving como estrategia, "dos ranuras con filtro por SH" y probabilidad de eliminar a la mejor configuración (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase4_formula_sh.py</code></td>
+<td>Fase 4: fórmula exacta de Successive Halving con tope y corrección de las cifras del enunciado (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase5.py</code></td>
+<td>Fase 5: Algoritmo 4 (reparto uniforme, Successive Halving y UCB1 con el mismo presupuesto B) y elección de la estrategia de mejora para la Fase 7 con el mismo presupuesto (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase5_figuras.py</code></td>
+<td>Fase 5: figuras generadas desde resultados/ (nunca se editan a mano).</td>
+</tr>
+<tr>
+<td><code>fase6_figuras.py</code></td>
+<td>Fase 6: figuras de la validación experimental, generadas desde resultados/fase6<sub>validacion</sub>.json.</td>
+</tr>
+<tr>
+<td><code>fase6_validacion.py</code></td>
+<td>Fase 6: validación experimental de las funciones de eficiencia (sin GPU).</td>
+</tr>
+<tr>
+<td><code>fase7.py</code></td>
+<td>Fase 7: experimentos con el modelo real en Colab T4, por pasos que se pueden retomar.</td>
+</tr>
+<tr>
+<td><code>fase7_variantes.py</code></td>
+<td>Variantes sobre el oráculo de tabla con datos reales (Fase 7 d): sin GPU y sin consultas nuevas.</td>
+</tr>
+<tr>
+<td><code>fase7_variantes_sinteticas.py</code></td>
+<td>Variantes, nivel (a): oráculo sintético, sin GPU (Fase 7).</td>
+</tr>
+<tr>
+<td><code>fase8_costo_fijo.py</code></td>
+<td>Tabla del costo fijo por evaluación (informe final, §6.4). Sin GPU: solo lee resultados/.</td>
+</tr>
+<tr>
+<td><code>fase8_datos.py</code></td>
+<td>Datos del benchmark y del catálogo para el informe final (capítulo 2). Sin GPU.</td>
+</tr>
+<tr>
+<td><code>fase8_figura_tiempo.py</code></td>
+<td>Figura del tiempo real en la T4 frente a n (informe, Sección 6.3), desde resultados/fase7<sub>tiempo</sub>.json.</td>
+</tr>
+<tr>
+<td><code>fase8_mcnemar.py</code></td>
+<td>Comparación pareada de McNemar entre la configuración entregada y la anterior (informe §7.6). Sin GPU.</td>
+</tr>
+<tr>
+<td><code>informe/armar.py</code></td>
+<td>Arma los capítulos del informe final desde sus plantillas (CLAUDE.md, regla 4).</td>
+</tr>
+<tr>
+<td><code>informe/pdf.py</code></td>
+<td>Arma el informe final en HTML con formato APA 7 (trabajo de estudiante) y lo imprime a PDF con Chromium.</td>
+</tr>
+<tr>
+<td><code>informe/valores.py</code></td>
+<td>Valores del informe final: cada número que aparece en el texto sale de aquí (CLAUDE.md, regla 4).</td>
+</tr>
+<tr>
+<td><code>registrar_datos_externos.py</code></td>
+<td>Registra en resultados/ datos externos que no produce el repositorio (CLAUDE.md, regla 4).</td>
+</tr>
+<tr>
+<td><code>registrar_sesiones_fase7.py</code></td>
+<td>Registra las sesiones de la Fase 7 y su numeración (CLAUDE.md, regla 4).</td>
+</tr>
+</tbody>
+</table>
+<p class="nota"><em>Nota.</em> La descripción es la primera línea de la documentación de cada script; ahí mismo están sus opciones.</p>
+<h2>5.3 Reproducir con el Modelo Real</h2>
+<p>Los experimentos de la Fase 7 corren en Colab con una GPU T4 desde <code>notebooks/lanzador_fase7.ipynb</code>. El lanzador clona el fork, instala las versiones fijadas y open-instruct en <code>a4cd966</code>, monta Google Drive y apunta <code>ORACULO_DIR_CACHE</code> y <code>ORACULO_DIR_RESULTADOS</code> a la carpeta del proyecto en Drive. Después ejecuta <code>scripts/fase7.py</code> paso por paso: cada paso muestra primero las consultas y el tiempo estimados, y solo gasta GPU con <code>--confirmar</code> (Sección 4.4). Con el caché de la Fase 7 en Drive, todos los pasos se reproducen sin consultas nuevas, salvo la medición de tiempo, que por diseño genera sus respuestas sin caché.</p>
+<p>El lanzador se guarda sin salidas, porque se ejecuta en varias sesiones; las copias de cada ejecución, con sus salidas reales, están en <code>notebooks/ejecuciones/</code>, y el registro de las sesiones en <code>resultados/fase7_sesiones.json</code> y <code>resultados/fase7_sesiones_transcritas.json</code> (Apéndice C del informe).</p>
+<h2>5.4 Notebook de Búsqueda de la Primera Entrega</h2>
+<p><code>notebooks/notebook_busqueda.ipynb</code> es la plantilla del curso con el Algoritmo 3 implementado, y conserva las salidas de la primera entrega. Esas salidas se calificaron con los verificadores anteriores a <code>a4cd966</code>, así que muestran las precisiones de entonces; las recalificadas están en <code>resultados/registro_busqueda_recalificado_a4cd966.csv</code>. Su celda 1 ya fija <code>a4cd966</code>, por lo que una nueva ejecución da las precisiones recalificadas. El registro original (<code>resultados/registro_busqueda.csv</code>, 68 filas) no trae tiempos: su columna <code>segundos</code> vale cero en todas las filas, porque las salidas se reprodujeron desde el caché; los tiempos medidos están en <code>resultados/fase7_tiempo.json</code>. La configuración entregada no sale de este notebook, sino de la estrategia de la Fase 7 (Sección 7.3 del informe).</p>
+<h2>5.5 Armar el Informe y este Manual</h2>
+<p>Los documentos se arman desde plantillas que no contienen resultados escritos a mano: cada número es una clave que <code>scripts/informe/valores.py</code> calcula desde <code>resultados/</code>, desde la salida guardada de un notebook o desde el repositorio, y que <code>scripts/informe/armar.py</code> reemplaza.</p>
+<ul>
+<li><code>python scripts/informe/armar.py --final</code> arma el informe; <code>--documento manual</code> arma este manual.</li>
+<li><code>python scripts/informe/pdf.py</code> (o con <code>--documento manual</code>) produce el PDF en formato APA con Edge o Chrome sin interfaz.</li>
+</ul>
+<p>El armado falla si una plantilla tiene una cifra fuera de las claves, si una referencia cruzada apunta a algo que no existe, si una cita no tiene entrada en las referencias o si no se cumple alguna de las comprobaciones de <code>valores.py</code>, que respaldan las afirmaciones que dependen de los datos.</p></section>
+<section><h1>6. Pruebas</h1>
+<p>Las pruebas corren con pytest desde la raíz del repositorio (<code>python -m pytest</code>, con <code>PYTHONUTF8=1</code>) y ninguna necesita GPU ni el modelo: usan el oráculo sintético, el oráculo de tabla, un oráculo falso que imita la interfaz del curso o los archivos de <code>resultados/</code>. <code>pyproject.toml</code> declara las carpetas de pruebas y activa además las pruebas de la documentación de los módulos (<code>--doctest-modules</code>). La Tabla 6 describe cada archivo.</p>
+<p class="rotulo">Tabla 6</p>
+<p class="titulo-tabla"><em>Archivos de Prueba y Qué Verifican</em></p>
+<table>
+<thead>
+<tr>
+<th>Archivo (en <code>pruebas/</code>)</th>
+<th>Qué verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prueba_sintetica.py</code></td>
+<td>Prueba sintética del ascenso por coordenadas guiado por trazas (sin GPU).</td>
+</tr>
+<tr>
+<td><code>test_ajuste.py</code></td>
+<td>Pruebas de las utilidades de ajuste de la Fase 6.</td>
+</tr>
+<tr>
+<td><code>test_algoritmos.py</code></td>
+<td>Pruebas de la fuerza bruta y del Algoritmo 3 (Fase 2).</td>
+</tr>
+<tr>
+<td><code>test_backtracking.py</code></td>
+<td>Pruebas del Algoritmo 1: backtracking con poda por cota superior (Fase 3).</td>
+</tr>
+<tr>
+<td><code>test_costo_fijo.py</code></td>
+<td>Pruebas de scripts/fase8<sub>costo</sub><sub>fijo</sub>.py (informe §6.4).</td>
+</tr>
+<tr>
+<td><code>test_derivaciones.py</code></td>
+<td>Pruebas de las afirmaciones de docs/derivaciones/algoritmo3<sub>coordenadas</sub>.md, recocido<sub>simulado</sub>.md y la sección de UCB1 de algoritmo4<sub>reparto</sub>.md. Cada prueba cita el resultado que comprueba.</td>
+</tr>
+<tr>
+<td><code>test_diagnostico_validacion.py</code></td>
+<td>Diagnóstico de la validación (scripts/diagnostico<sub>validacion</sub>.py) y versiones fijadas en los notebooks.</td>
+</tr>
+<tr>
+<td><code>test_entrega.py</code></td>
+<td>entrega.json coherente con resultados/ (ejecuta pruebas/verificar<sub>entrega</sub>.py).</td>
+</tr>
+<tr>
+<td><code>test_informe.py</code></td>
+<td>El informe se arma desde resultados/ sin claves desconocidas ni cifras escritas a mano (CLAUDE.md, regla 4).</td>
+</tr>
+<tr>
+<td><code>test_integridad.py</code></td>
+<td>Integridad de la Fase 7: OOM, caché dañado, libro y presupuesto entre sesiones (sin GPU ni modelo real).</td>
+</tr>
+<tr>
+<td><code>test_lanzador.py</code></td>
+<td>El lanzador de la Fase 7 en un entorno de CPU, sin nvidia-smi: ejecuta de verdad la celda 2 y los comandos sin GPU del notebook, con las rutas de Colab cambiadas por carpetas temporales.</td>
+</tr>
+<tr>
+<td><code>test_mcnemar.py</code></td>
+<td>Pruebas de scripts/fase8<sub>mcnemar</sub>.py (sin caché real ni GPU).</td>
+</tr>
+<tr>
+<td><code>test_notebook_evaluacion_familias.py</code></td>
+<td>El código del notebook de evaluación funciona con familias de restricciones que no están en datos<sub>visibles</sub>.json (test privado), sin GPU.</td>
+</tr>
+<tr>
+<td><code>test_presupuesto.py</code></td>
+<td>Pruebas del control del presupuesto B (retroalimentación de la primera entrega, ítem 7).</td>
+</tr>
+<tr>
+<td><code>test_real.py</code></td>
+<td>Pruebas de la envoltura del oráculo real, con un oráculo falso (sin GPU ni modelo).</td>
+</tr>
+<tr>
+<td><code>test_reduccion_cobertura.py</code></td>
+<td>Pruebas de docs/derivaciones/reduccion<sub>cobertura</sub><sub>maxima</sub>.md (reducción reparada desde Cobertura Máxima). Cada prueba cita el resultado que comprueba.</td>
+</tr>
+<tr>
+<td><code>test_registro.py</code></td>
+<td>Pruebas del registro de experimentos y del cronómetro.</td>
+</tr>
+<tr>
+<td><code>test_reparto.py</code></td>
+<td>Pruebas del Algoritmo 4: reparto uniforme, Successive Halving con presupuesto y UCB1.</td>
+</tr>
+<tr>
+<td><code>test_sintetico.py</code></td>
+<td>Pruebas del oráculo sintético (Fase 1).</td>
+</tr>
+<tr>
+<td><code>test_subespacio.py</code></td>
+<td>Subespacio de la Fase 7 (d): temperatura fija, rechazo explícito y análisis solo desde el caché.</td>
+</tr>
+<tr>
+<td><code>test_successive_halving.py</code></td>
+<td>Pruebas del Algoritmo 2 (Successive Halving) y de las estrategias de la Fase 4.</td>
+</tr>
+<tr>
+<td><code>test_tabla.py</code></td>
+<td>Oráculo de tabla, recocido simulado, backtracking con temperatura como ranura y análisis de (d).</td>
+</tr>
+<tr>
+<td><code>test_variantes.py</code></td>
+<td>Pruebas de las variantes del Algoritmo 3 (Fase 2b).</td>
+</tr>
+<tr>
+<td><code>verificar_entrega.py</code></td>
+<td>Verifica que entrega.json sea válido y coherente con los resultados de la búsqueda (sin GPU).</td>
+</tr>
+</tbody>
+</table>
+<p class="nota"><em>Nota.</em> La descripción es la primera línea de la documentación de cada archivo. <code>prueba_sintetica.py</code> y <code>verificar_entrega.py</code> también se pueden ejecutar solos, con <code>python</code>.</p>
+<p>Entre ellas, cuatro grupos respaldan afirmaciones del informe:</p>
+<ul>
+<li><strong>Correctitud de los algoritmos exactos.</strong> <code>test_backtracking.py</code> comprueba que el backtracking devuelve el mismo óptimo que la fuerza bruta en todos los casos pequeños probados, de los dos modelos sintéticos, y que sin poda su conteo coincide con el del peor caso.</li>
+<li><strong>Fórmulas de costo.</strong> <code>test_successive_halving.py</code> compara el conteo de consultas del código con la fórmula exacta con tope, y <code>test_derivaciones.py</code> comprueba las afirmaciones de las derivaciones del Algoritmo 3, del recocido y de UCB1.</li>
+<li><strong>Presupuesto B.</strong> <code>test_presupuesto.py</code> cubre todos los algoritmos (Sección 4.2).</li>
+<li><strong>Reproducción de la primera entrega.</strong> <code>test_algoritmos.py</code> comprueba que <code>ascenso_coordenadas</code> toma, desde el caché, las mismas decisiones que el registro del notebook de búsqueda.</li>
+</ul>
+<p>Las pruebas que necesitan archivos locales que no están en el repositorio, como el caché de la T4 o el clon de open-instruct, se omiten si esos archivos no están, y pytest lo indica.</p></section>
+<section><h1>7. Errores Conocidos y Soluciones</h1>
+<p>La Tabla 7 reúne los errores observados durante el desarrollo y la forma de resolverlos.</p>
+<p class="rotulo">Tabla 7</p>
+<p class="titulo-tabla"><em>Errores Conocidos y Soluciones</em></p>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UnicodeDecodeError</code> al cargar <code>datos_visibles.json</code> en Windows</td>
+<td><code>ayudas.py</code> abre el archivo sin indicar la codificación y Python usa cp1252</td>
+<td>Activar <code>PYTHONUTF8=1</code> antes de ejecutar (Sección 2.2)</td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError</code> de <code>open_instruct</code></td>
+<td>El clon de open-instruct no está en <code>../open-instruct</code></td>
+<td>Clonarlo allí o indicar su ruta en <code>ORACULO_OPEN_INSTRUCT</code></td>
+</tr>
+<tr>
+<td><code>cargar_modelo</code> falla con un error poco claro</td>
+<td>No se reinició la sesión de Colab después de la celda 1</td>
+<td>Reiniciar la sesión y seguir desde la celda 2</td>
+</tr>
+<tr>
+<td>Mensaje de que no hay GPU</td>
+<td>El entorno de Colab no tiene GPU asignada</td>
+<td>Seleccionar T4 GPU y empezar desde la celda 1</td>
+</tr>
+<tr>
+<td><code>MessageError: credential propagation was unsuccessful</code></td>
+<td>No se concedieron todos los permisos de Google Drive</td>
+<td>Repetir marcando todas las casillas o montar Drive desde el panel de archivos</td>
+</tr>
+<tr>
+<td>La sesión de Colab se corta a mitad de un paso</td>
+<td>Límite de uso de Colab</td>
+<td>Volver a ejecutar el mismo paso: el caché en Drive conserva lo evaluado y el libro de consultas mantiene el tope</td>
+</tr>
+<tr>
+<td><code>PresupuestoAgotado</code> fuera de un algoritmo</td>
+<td>Se llamó a <code>evaluar</code> dentro de un presupuesto abierto que no alcanza</td>
+<td>Es el comportamiento esperado: los algoritmos la atrapan y devuelven la mejor configuración encontrada (Sección 4.2)</td>
+</tr>
+<tr>
+<td>El paso de la Fase 7 se niega a correr</td>
+<td>El caché está dañado o incompleto, o la GPU no es la T4</td>
+<td>Revisar el mensaje: cada comprobación indica qué archivo o condición falla</td>
+</tr>
+<tr>
+<td>Aviso de versión de transformers en el notebook de evaluación</td>
+<td>Colab instaló otra versión</td>
+<td>Volver a ejecutar la celda 1 y reiniciar; con otra versión las respuestas pueden cambiar (Sección 9.3 del informe)</td>
+</tr>
+<tr>
+<td>Aviso de memoria del asignador de CUDA</td>
+<td>Fragmentación de la memoria de la GPU en una sesión larga</td>
+<td>La corrida sigue; si se detiene por falta de memoria, reiniciar la sesión y repetir el paso</td>
+</tr>
+<tr>
+<td>El PDF no se genera</td>
+<td>Edge o Chrome ya están abiertos con el perfil del usuario o no están instalados</td>
+<td><code>pdf.py</code> usa un perfil temporal; si no encuentra el navegador, lo indica</td>
+</tr>
+</tbody>
+</table></section>
+<section><h1>8. Garantías, Supuestos y Límites</h1>
+<p>Este capítulo separa, para cada componente, lo que está demostrado de lo que solo se observó, como el informe (Sección 8.3 del informe). Un resultado demostrado vale para todos los casos que cumplen sus hipótesis; uno observado vale para los casos medidos.</p>
+<h2>8.1 Garantías y Límites de Cada Algoritmo</h2>
+<ul>
+<li><strong>Fuerza bruta.</strong> Devuelve una configuración óptima del espacio que recorre, con Θ(k<sup>m</sup>·n) consultas. Con el modelo real y el espacio completo son 3.276.800 consultas, inviables en la T4.</li>
+<li><strong>Algoritmo 1 (backtracking).</strong> Es exacto y su cota es admisible solo en los oráculos sintéticos y de tabla, donde se sabe qué instancias rompe cada opción. Con el modelo real no hay una cota admisible conocida. Su peor caso es el de la fuerza bruta; cuánto poda depende del caso, y se midió en los casos sintéticos.</li>
+<li><strong>Algoritmo 2 (Successive Halving).</strong> Su costo exacto, con el tope de n instancias, está demostrado y coincide con el conteo del código en todos los casos probados. No garantiza elegir la mejor configuración: la cota demostrada de la probabilidad de eliminarla supera 1 en los tamaños medidos, así que no informa nada, y lo que se reporta es la frecuencia observada.</li>
+<li><strong>Algoritmo 3 (coordenadas).</strong> Su costo O(I·m·k·n) está demostrado. Sin poda termina en un óptimo local respecto a cambiar una ranura; con ranuras independientes, una pasada basta para el óptimo global. Con ranuras que interactúan puede quedar arbitrariamente lejos del óptimo (contraejemplo del informe), y con poda permanente puede terminar en una configuración que ni siquiera es un óptimo local.</li>
+<li><strong>Recocido simulado.</strong> Su costo está acotado por el número de propuestas; su calidad frente al Algoritmo 3 depende del caso.</li>
+<li><strong>Algoritmo 4 y UCB1.</strong> Los tres esquemas respetan B por construcción. La garantía publicada de UCB1 (Auer et al., 2002) es de regret acumulado con recompensas independientes; aquí las instancias se recorren sin reemplazo y se mide el simple regret, así que se usa como referencia y su comportamiento se midió.</li>
+<li><strong>Estrategia de dos ranuras con filtro por Successive Halving.</strong> No tiene garantía de optimalidad. Se eligió por su mejora media en el sintético calibrado, y con el modelo real dio una corrida, de 13 % a 17 % en búsqueda.</li>
+<li><strong>Presupuesto B.</strong> Que ningún algoritmo lo supere está comprobado por pruebas en todos los valores de B probados, no demostrado.</li>
+</ul>
+<h2>8.2 Supuestos</h2>
+<ul>
+<li><strong>Costo uniforme y resultado binario.</strong> Cada consulta cuesta lo mismo y la evaluación de una instancia es todo o nada. El tiempo medido en la T4 añade un costo fijo por evaluación (Sección 5.1).</li>
+<li><strong>Las mismas instancias para todas las configuraciones.</strong> Todas se comparan sobre las mismas 100 instancias de búsqueda; la validación se mide después y no decide nada.</li>
+<li><strong>Oráculo sintético calibrado.</strong> Se construyó solo con estadísticas públicas y del registro de la primera entrega, con su óptimo fijado en el techo indicado por el monitor. La estructura interna del problema real no se conoce, y la elección de la estrategia depende de ese supuesto.</li>
+<li><strong>Hardware y versiones.</strong> Los números valen para la T4, transformers 5.24.1 y los verificadores <code>a4cd966</code> (Capítulo 2).</li>
+</ul>
+<h2>8.3 Límites</h2>
+<ul>
+<li><strong>Muestras pequeñas.</strong> Con 100 instancias, una diferencia de pocos puntos está dentro del error de muestreo. La mejora de la configuración entregada sobre la anterior va en la misma dirección en búsqueda y en validación, pero la prueba de McNemar no la encuentra significativa (p = 0,388 en búsqueda y 0,219 en validación).</li>
+<li><strong>Una corrida por experimento real.</strong> La estrategia, el subespacio y las temperaturas se corrieron una vez, con semillas fijas.</li>
+<li><strong>La configuración entregada no es óptima.</strong> Es la mejor configuración encontrada en búsqueda con el presupuesto usado.</li>
+<li><strong>Familias nuevas en el conjunto privado.</strong> El notebook de evaluación las cuenta sin fallar, pero calificarlas depende de que los verificadores del curso las conozcan.</li>
+</ul>
+<p>El detalle de cada punto está en los Capítulos 8 y 9 del informe.</p></section>
+<section class="referencias salto"><h1>Referencias</h1>
+<p>Allen Institute for AI. (2026). <em>open-instruct</em> (commit a4cd966) [Software]. GitHub. https://github.com/allenai/open-instruct</p>
+<p>Auer, P., Cesa-Bianchi, N., y Fischer, P. (2002). Finite-time analysis of the multiarmed bandit problem. <em>Machine Learning, 47</em>(2–3), 235–256. https://doi.org/10.1023/A:1013689704352</p>
+<p>DanielMelo404. (2026). <em>Proyecto-Oraculo-AyD</em> [Software]. GitHub. https://github.com/DanielMelo404/Proyecto-Oraculo-AyD</p>
+<p>Henao, J. F. (2026). <em>ADA-2026-2-GP01: Proyecto Oráculo, entrega final</em> [Software]. GitHub. https://github.com/Pipe-1z/ADA-2026-2-GP01</p>
+<p>JuManoel. (2026). <em>ADA-2026-2-GP01</em> [Software]. GitHub. https://github.com/JuManoel/ADA-2026-2-GP01</p>
+<p>Qwen Team. (2025). <em>Qwen3 technical report</em> (arXiv:2505.09388). arXiv. https://arxiv.org/abs/2505.09388</p>
+<p>Wolf, T., Debut, L., Sanh, V., Chaumond, J., Delangue, C., Moi, A., Cistac, P., Rault, T., Louf, R., Funtowicz, M., Davison, J., Shleifer, S., von Platen, P., Ma, C., Jernite, Y., Plu, J., Xu, C., Le Scao, T., Gugger, S., … Rush, A. M. (2020). Transformers: State-of-the-art natural language processing. En <em>Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations</em> (pp. 38–45). Association for Computational Linguistics. https://doi.org/10.18653/v1/2020.emnlp-demos.6</p></section>
+</body></html>

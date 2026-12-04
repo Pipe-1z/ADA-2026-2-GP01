@@ -1,0 +1,2 @@
+# Cifras que pueden escribirse en las plantillas del manual porque no son resultados (lo demás va con {{clave}}).
+0 1 2   # índices y notación

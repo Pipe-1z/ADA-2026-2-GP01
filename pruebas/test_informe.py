@@ -135,3 +135,18 @@ def test_el_html_apa_da_formato_a_todos_los_rotulos_de_tablas_y_figuras():
                     for p in pdf.capitulos())
     assert esperados > 0 and html.count('class="rotulo"') == esperados
     assert "<strong>Tabla" not in html and "<strong>Figura" not in html
+
+
+def test_el_manual_tecnico_se_arma_sin_cifras_sueltas_ni_referencias_rotas():
+    """El manual usa el mismo armado que el informe (Fase 9): sale con error si algo falla."""
+    armar.main(["--documento", "manual", "--final"])
+    generado = armar.MANUAL / "generado"
+    for p in (armar.MANUAL / "capitulos").glob("*.md"):
+        assert "{{" not in (generado / p.name).read_text(encoding="utf-8")
+
+
+def test_el_arbol_del_manual_describe_todos_los_archivos_rastreados():
+    from valores import _arbol, _rastreados
+    _arbol(_rastreados())                            # falla si un archivo rastreado no tiene descripción
+    with pytest.raises(AssertionError):
+        _arbol(_rastreados() + ["carpeta_nueva/x.py"])

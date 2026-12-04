@@ -1,0 +1,107 @@
+# 5. Uso
+
+## 5.1 Evaluar la Configuración Entregada
+
+El notebook de evaluación (`notebooks/notebook_evaluacion.ipynb`) no requiere editar código, rutas ni parámetros, y está guardado con las salidas reales de su ejecución en Colab. Para ejecutarlo:
+
+1. Abrir el notebook en Colab y seleccionar Entorno de ejecución → Cambiar tipo de entorno de ejecución → T4 GPU.
+2. Ejecutar la celda 1 y, cuando termine, Entorno de ejecución → Reiniciar sesión.
+3. De forma opcional, subir al panel de archivos de Colab un archivo de instancias de prueba con el formato de `datos_visibles.json`.
+4. Ejecutar el resto con Entorno de ejecución → Ejecutar todas.
+
+La entrada principal es `entrega.json`, que el notebook toma de `/content` o, si no está, descarga del fork en GitHub. Su formato es el del curso (Figura 2); el notebook comprueba que cada ranura tenga un índice válido y que la temperatura sea una de las del catálogo, y toma la configuración del espacio oficial (`espacio`), así que nunca evalúa una configuración inválida.
+
+**Figura 2**
+*Archivo `entrega.json` de la Entrega Final*
+
+```
+{
+ "grupo": "G01",
+ "config": {
+  "rol": 5,
+  "estrategia": 7,
+  "formato": 0,
+  "estilo": 5,
+  "cierre": 1,
+  "temperatura": 0.0
+ },
+ "semana": 16
+}
+```
+
+Los datos de prueba se buscan en este orden: la ruta de la variable de entorno `DATOS_PRIVADOS`; cualquier `.json` de `/content` con formato de instancias (una lista de objetos con, al menos, `prompt` e `ids`) distinto de los archivos del curso y del proyecto; un archivo que se sube cuando el notebook lo pide; y, si no hay ninguno, la partición de validación pública como demostración. Las instancias marcadas con `"split": "descartada"` se ignoran. El notebook usa un caché propio (`cache_evaluacion.json`), para no mezclar sus respuestas con las de la búsqueda.
+
+La Figura 3 reproduce la salida guardada de la ejecución en Colab con la validación pública. La precisión es la fracción de instancias en que la respuesta cumplió todas sus restricciones (evaluación todo o nada). El notebook muestra además los fallos por familia de restricción y escribe todo, con las versiones de los paquetes, en `resultado_evaluacion.json`.
+
+**Figura 3**
+*Salida Guardada del Notebook de Evaluación*
+
+```
+Fuente:        partición de validación pública (demostración)
+Instancias:    87
+Configuración: {'rol': 5, 'estrategia': 7, 'formato': 0, 'estilo': 5, 'cierre': 1} temperatura 0.0
+PRECISIÓN:     14.9%
+```
+
+**Tiempo.** En la T4, una evaluación con respuestas nuevas tarda T(n) = a + b·n segundos, con a = 22,26 s de costo fijo y b = 1,33 s por consulta, medidos en la Fase 7 (`resultados/fase7_tiempo.json`; Sección 6.3 del informe). Con 100 instancias son unos 155 s (2,6 min); con las 87 de validación, unos 138 s, sin contar la instalación ni la carga del modelo.
+
+## 5.2 Reproducir sin GPU
+
+Con el entorno local de la Sección 2.2:
+
+1. `python -m pytest` corre todas las pruebas (Capítulo 6).
+2. `python scripts/fase0_verificacion.py --parte cache` comprueba el caché contra el registro de la primera entrega.
+3. Los scripts de las fases que no usan el modelo regeneran los resultados sintéticos con sus semillas, y los de figuras regeneran `figuras/` desde `resultados/`. La Tabla 5 describe cada script.
+
+**Tabla 5**
+*Scripts del Repositorio*
+
+| Script (en `scripts/`) | Qué hace |
+|---|---|
+| `diagnostico_validacion.py` | Diagnóstico de la diferencia de validación de la configuración entregada (5, 7, 0, 5, 1, 0,0). |
+| `fase0_verificacion.py` | Fase 0: verificación del entorno local contra el registro de la primera entrega. |
+| `fase1_demo_sintetico.py` | Fase 1: demostración del oráculo sintético y del registro de experimentos (sin GPU). |
+| `fase2_calibracion_sintetico.py` | Fase 2: calibración del caso sintético que imita las estadísticas del problema real (sin GPU). |
+| `fase2_reproducir_coordenadas.py` | Fase 2: el Algoritmo 3 extraído reproduce la búsqueda de la primera entrega (sin GPU). |
+| `fase2_sintetico.py` | Fase 2: fuerza bruta y Algoritmo 3 en casos sintéticos (sin GPU). |
+| `fase2b_estrategias.py` | Fase 2b: estrategias para escapar de los óptimos locales del Algoritmo 3 (sin GPU). |
+| `fase3_backtracking.py` | Fase 3: poda del Algoritmo 1 (backtracking con cota) frente a su peor caso (sin GPU). |
+| `fase4_estrategias.py` | Fase 4: Successive Halving como estrategia, "dos ranuras con filtro por SH" y probabilidad de eliminar a la mejor configuración (sin GPU). |
+| `fase4_formula_sh.py` | Fase 4: fórmula exacta de Successive Halving con tope y corrección de las cifras del enunciado (sin GPU). |
+| `fase5.py` | Fase 5: Algoritmo 4 (reparto uniforme, Successive Halving y UCB1 con el mismo presupuesto B) y elección de la estrategia de mejora para la Fase 7 con el mismo presupuesto (sin GPU). |
+| `fase5_figuras.py` | Fase 5: figuras generadas desde resultados/ (nunca se editan a mano). |
+| `fase6_figuras.py` | Fase 6: figuras de la validación experimental, generadas desde resultados/fase6_validacion.json. |
+| `fase6_validacion.py` | Fase 6: validación experimental de las funciones de eficiencia (sin GPU). |
+| `fase7.py` | Fase 7: experimentos con el modelo real en Colab T4, por pasos que se pueden retomar. |
+| `fase7_variantes.py` | Variantes sobre el oráculo de tabla con datos reales (Fase 7 d): sin GPU y sin consultas nuevas. |
+| `fase7_variantes_sinteticas.py` | Variantes, nivel (a): oráculo sintético, sin GPU (Fase 7). |
+| `fase8_costo_fijo.py` | Tabla del costo fijo por evaluación (informe final, §6.4). Sin GPU: solo lee resultados/. |
+| `fase8_datos.py` | Datos del benchmark y del catálogo para el informe final (capítulo 2). Sin GPU. |
+| `fase8_figura_tiempo.py` | Figura del tiempo real en la T4 frente a n (informe, Sección 6.3), desde resultados/fase7_tiempo.json. |
+| `fase8_mcnemar.py` | Comparación pareada de McNemar entre la configuración entregada y la anterior (informe §7.6). Sin GPU. |
+| `informe/armar.py` | Arma los capítulos del informe final desde sus plantillas (CLAUDE.md, regla 4). |
+| `informe/pdf.py` | Arma el informe final en HTML con formato APA 7 (trabajo de estudiante) y lo imprime a PDF con Chromium. |
+| `informe/valores.py` | Valores del informe final: cada número que aparece en el texto sale de aquí (CLAUDE.md, regla 4). |
+| `registrar_datos_externos.py` | Registra en resultados/ datos externos que no produce el repositorio (CLAUDE.md, regla 4). |
+| `registrar_sesiones_fase7.py` | Registra las sesiones de la Fase 7 y su numeración (CLAUDE.md, regla 4). |
+
+*Nota.* La descripción es la primera línea de la documentación de cada script; ahí mismo están sus opciones.
+
+## 5.3 Reproducir con el Modelo Real
+
+Los experimentos de la Fase 7 corren en Colab con una GPU T4 desde `notebooks/lanzador_fase7.ipynb`. El lanzador clona el fork, instala las versiones fijadas y open-instruct en `a4cd966`, monta Google Drive y apunta `ORACULO_DIR_CACHE` y `ORACULO_DIR_RESULTADOS` a la carpeta del proyecto en Drive. Después ejecuta `scripts/fase7.py` paso por paso: cada paso muestra primero las consultas y el tiempo estimados, y solo gasta GPU con `--confirmar` (Sección 4.4). Con el caché de la Fase 7 en Drive, todos los pasos se reproducen sin consultas nuevas, salvo la medición de tiempo, que por diseño genera sus respuestas sin caché.
+
+El lanzador se guarda sin salidas, porque se ejecuta en varias sesiones; las copias de cada ejecución, con sus salidas reales, están en `notebooks/ejecuciones/`, y el registro de las sesiones en `resultados/fase7_sesiones.json` y `resultados/fase7_sesiones_transcritas.json` (Apéndice C del informe).
+
+## 5.4 Notebook de Búsqueda de la Primera Entrega
+
+`notebooks/notebook_busqueda.ipynb` es la plantilla del curso con el Algoritmo 3 implementado, y conserva las salidas de la primera entrega. Esas salidas se calificaron con los verificadores anteriores a `a4cd966`, así que muestran las precisiones de entonces; las recalificadas están en `resultados/registro_busqueda_recalificado_a4cd966.csv`. Su celda 1 ya fija `a4cd966`, por lo que una nueva ejecución da las precisiones recalificadas. El registro original (`resultados/registro_busqueda.csv`, 68 filas) no trae tiempos: su columna `segundos` vale cero en todas las filas, porque las salidas se reprodujeron desde el caché; los tiempos medidos están en `resultados/fase7_tiempo.json`. La configuración entregada no sale de este notebook, sino de la estrategia de la Fase 7 (Sección 7.3 del informe).
+
+## 5.5 Armar el Informe y este Manual
+
+Los documentos se arman desde plantillas que no contienen resultados escritos a mano: cada número es una clave que `scripts/informe/valores.py` calcula desde `resultados/`, desde la salida guardada de un notebook o desde el repositorio, y que `scripts/informe/armar.py` reemplaza.
+
+- `python scripts/informe/armar.py --final` arma el informe; `--documento manual` arma este manual.
+- `python scripts/informe/pdf.py` (o con `--documento manual`) produce el PDF en formato APA con Edge o Chrome sin interfaz.
+
+El armado falla si una plantilla tiene una cifra fuera de las claves, si una referencia cruzada apunta a algo que no existe, si una cita no tiene entrada en las referencias o si no se cumple alguna de las comprobaciones de `valores.py`, que respaldan las afirmaciones que dependen de los datos.

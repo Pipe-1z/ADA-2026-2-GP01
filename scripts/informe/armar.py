@@ -19,7 +19,10 @@
   Las referencias dentro de citas con año (Feige, 1998, Teorema 5.3), de texto entre «» o de código no
   se revisan, porque apuntan a otros documentos.
 
-Uso: python scripts/informe/armar.py [--estricto] [--final] [capítulo ...]
+El mismo armado sirve para el manual técnico (``--documento manual``): plantillas en
+``docs/manual_tecnico/capitulos/`` y salida en ``docs/manual_tecnico/generado/``, con las mismas claves y revisiones.
+
+Uso: python scripts/informe/armar.py [--documento informe|manual] [--estricto] [--final] [capítulo ...]
 """
 
 import argparse
@@ -56,12 +59,14 @@ PERMITIDO = re.compile(
     r"|^\s*\d+\.\s"                                  # numeración de listas
     r"|«[^»]*»"                                       # texto citado literalmente
     r"|`[^`]*`"                                       # código y nombres de archivo
+    r"|(?s:```.*?```)"                                # bloques de código (seudocódigo, comandos)
     r"|\b[A-Za-zÁÉÍÓÚáéíóúñ]+\d+\b"                   # subíndices pegados (k1, i2, O5)
     r"|^#+ .*$"                                       # títulos
     , re.MULTILINE)
 
 
 INDICE = rutas.RAIZ / "docs" / "informe_final" / "indice.md"
+MANUAL = rutas.RAIZ / "docs" / "manual_tecnico"
 CITA_CON_ANO = re.compile(r"\(\s*[^()]*?\b(19|20)\d{2}[a-z]?\b[^()]*\)")
 LITERAL = re.compile(r"«[^»]*»|`[^`]*`")
 _NUM = r"(?:\d+(?:\.\d+)*|[A-Z]\b)"
@@ -113,6 +118,8 @@ def revisar_referencias(textos, indice, base):
     for nombre, texto in textos.items():
         limpio = LITERAL.sub(" ", CITA_CON_ANO.sub(" ", texto))
         for m in REF_SECCION.finditer(limpio):
+            if limpio[m.end():].startswith(" del informe"):
+                continue                       # el manual remite al informe: no es una sección propia
             for x in re.findall(_NUM, m.group(2)):
                 if x.isalpha() and not m.group(1).startswith("Ap"):
                     break                      # «Sección 4.1, Q = …»: la letra ya no es parte de la referencia
@@ -127,6 +134,8 @@ def revisar_referencias(textos, indice, base):
                 else:
                     errores.append((nombre, ref, "no existe ni en los capítulos ni en el índice"))
         for m in REF_RESULTADO.finditer(limpio):
+            if limpio[m.end():].startswith(" del informe"):
+                continue
             clave = _resultado(*m.groups())
             if clave in definidos:
                 continue
@@ -215,23 +224,30 @@ def main(argv=None):
     p.add_argument("capitulos", nargs="*")
     p.add_argument("--estricto", action="store_true")
     p.add_argument("--final", action="store_true", help="también falla si quedan referencias pendientes")
+    p.add_argument("--documento", choices=["informe", "manual"], default="informe")
     args = p.parse_args(argv)
-    archivos = sorted(CAPITULOS.glob("*.md"))
+    if args.documento == "manual":
+        capitulos, generado_dir, indice_ruta = MANUAL / "capitulos", MANUAL / "generado", MANUAL / "indice.md"
+        base_imagenes = MANUAL / "generado"
+    else:
+        capitulos, generado_dir, indice_ruta = CAPITULOS, GENERADO, INDICE
+        base_imagenes = BASE_IMAGENES
+    archivos = sorted(capitulos.glob("*.md"))
     textos = {a: a.read_text(encoding="utf-8") for a in archivos}
     numeros = numerar(textos.values())
     tabla = valores()
     # Constantes de la teoría que pueden escribirse (definiciones, demostraciones, notación).
-    ruta = CAPITULOS / "constantes_permitidas.txt"
+    ruta = capitulos / "constantes_permitidas.txt"
     lineas = ruta.read_text(encoding="utf-8").splitlines() if ruta.exists() else []
     permitidas = {x for linea in lineas for x in linea.split("#")[0].split()}
-    GENERADO.mkdir(parents=True, exist_ok=True)
+    generado_dir.mkdir(parents=True, exist_ok=True)
     total = 0
     datos_pendientes = []
     for a in archivos:
         if args.capitulos and not any(c in a.name for c in args.capitulos):
             continue
         generado = llenar(textos[a], tabla, numeros, a.name)
-        (GENERADO / a.name).write_text(generado, encoding="utf-8")
+        (generado_dir / a.name).write_text(generado, encoding="utf-8")
         datos_pendientes += [(a.name, m.group(0), "dato pendiente en valores.py")
                              for m in re.finditer(r"\[PENDIENTE:[^\]]*\]", generado)]
         sueltas = cifras_sueltas(textos[a], permitidas)
@@ -239,8 +255,8 @@ def main(argv=None):
         print(f"{a.name}: generado; cifras fuera de marcadores no permitidas: {len(sueltas)}")
         for linea, cifra, contexto in sueltas:
             print(f"   línea {linea}: «{cifra}»  ← {contexto}")
-    indice = INDICE.read_text(encoding="utf-8") if INDICE.exists() else ""
-    errores, pendientes = revisar_referencias({a.name: textos[a] for a in archivos}, indice, BASE_IMAGENES)
+    indice = indice_ruta.read_text(encoding="utf-8") if indice_ruta.exists() else ""
+    errores, pendientes = revisar_referencias({a.name: textos[a] for a in archivos}, indice, base_imagenes)
     pendientes = sorted(set(pendientes) | set(datos_pendientes))
     sin_entrada, sin_cita = revisar_citas(textos.values())
     if any(REFERENCIAS.search(x) for x in textos.values()):
