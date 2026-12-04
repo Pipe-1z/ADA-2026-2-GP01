@@ -896,6 +896,20 @@ def valores_capitulo_7():
     for s_ in ses:
         assert _descargas(EJ + f"lanzador_fase7_sesion{s_}.ipynb")[0] == ev_d, s_
     assert ses == list(range(ses[0], ses[-1] + 1))
+    # Sesión del paso pendiente (b): su celda no descarga nada (el modelo ya estaba en la caché del Hub de la
+    # sesión); la única descarga de la sesión es la del paso (a), que generó respuestas con la misma instalación.
+    import json as _json
+    import re as _re
+    ses_pend = 1
+    nb = _json.loads((rutas_raiz() / EJ / f"lanzador_fase7_sesion{ses_pend}.ipynb").read_text(encoding="utf-8"))
+    celdas = [("".join(c.get("source", [])), "".join("".join(o.get("text", [])) + _json.dumps(o.get("data", {}))
+                                                    for o in c.get("outputs", []))) for c in nb["cells"] if c["cell_type"] == "code"]
+    i_a = next(i for i, (s, _) in enumerate(celdas) if "fase7.py tiempo --confirmar" in s)
+    i_b = next(i for i, (s, _) in enumerate(celdas) if "fase7.py pendiente --confirmar" in s)
+    assert i_a < i_b and "completo" in celdas[i_b][1] and "Fetching" not in celdas[i_b][1]
+    assert {int(x) for x in _re.findall(r"Fetching (\d+) files", celdas[i_a][1])} == ev_d
+    assert sum("pip install" in s for s, _ in celdas) == 1 and ses_pend in ses
+    v["kern.s_pend"] = num(ses_pend)
     v.update({"kern.extra": " y ".join(f"«Fetching {x} files»" for x in sorted(extra)),
               "kern.base": " ".join(f"«Fetching {x} files»" for x in sorted(ev_d)),
               "kern.sesiones": f"{num(ses[0])} a {num(ses[-1])}"})
