@@ -143,6 +143,33 @@ def revisar_referencias(textos, indice, base):
     return sorted(set(errores)), sorted(set(pendientes))
 
 
+ANO = r"(?:19|20)\d{2}[a-z]?"
+CITA_PARENTETICA = re.compile(r"\(([^()]*?\b" + ANO + r"\b[^()]*)\)")
+CITA_NARRATIVA = re.compile(r"([A-ZÅ][\w\-]+)(?: et al\.| y [A-Z][\w\-]+| Team| Institute for AI)? \((" + ANO + r")\b")
+ENTRADA = re.compile(r"^([A-ZÅ][\w\-]+)[^\n]*?\((" + ANO + r")\)\.", re.MULTILINE)
+
+
+def revisar_citas(textos):
+    """Cada cita (autor, año) del texto tiene entrada en la lista de referencias, y cada entrada se cita.
+
+    Devuelve (citas_sin_entrada, entradas_sin_cita). Las comunicaciones personales no van en la lista (APA 7)."""
+    citas, lista = set(), set()
+    for texto in textos:
+        m = REFERENCIAS.search(texto)
+        cuerpo, refs = (texto[:m.start()], texto[m.end():]) if m else (texto, "")
+        lista |= {(a, y) for a, y in ENTRADA.findall(refs)}
+        cuerpo = re.sub(r"`[^`]*`", " ", cuerpo)
+        for grupo in CITA_PARENTETICA.findall(cuerpo):
+            for parte in grupo.split(";"):
+                if "comunicación personal" in parte:
+                    continue
+                m2 = re.match(r"\s*([A-ZÅ][\w\-]+)[^;]*?,\s*(" + ANO + r")\b", parte)
+                if m2:
+                    citas.add(m2.groups())
+        citas |= set(CITA_NARRATIVA.findall(cuerpo))
+    return sorted(citas - lista), sorted(lista - citas)
+
+
 def numerar(plantillas):
     contador = {t: 0 for t in NUMERADOS}
     numeros = {}
@@ -166,7 +193,13 @@ def llenar(texto, tabla, numeros, archivo):
     return MARCADOR.sub(reemplazo, texto)
 
 
+REFERENCIAS = re.compile(r"^#\s+Referencias\s*$", re.MULTILINE)
+
+
 def cifras_sueltas(texto, permitidas):
+    m = REFERENCIAS.search(texto)
+    if m:                      # años, volúmenes y páginas de la lista de referencias no son resultados
+        texto = texto[:m.start()]
     sin = MARCADOR.sub(" ", texto)
     sin = PERMITIDO.sub(" ", sin)
     hallazgos = []
@@ -209,6 +242,10 @@ def main(argv=None):
     indice = INDICE.read_text(encoding="utf-8") if INDICE.exists() else ""
     errores, pendientes = revisar_referencias({a.name: textos[a] for a in archivos}, indice, BASE_IMAGENES)
     pendientes = sorted(set(pendientes) | set(datos_pendientes))
+    sin_entrada, sin_cita = revisar_citas(textos.values())
+    if any(REFERENCIAS.search(x) for x in textos.values()):
+        errores += [("citas", f"{a} ({y})", "citado sin entrada en las referencias") for a, y in sin_entrada]
+        errores += [("referencias", f"{a} ({y})", "en las referencias pero no se cita") for a, y in sin_cita]
     print(f"referencias cruzadas: {len(errores)} errores, {len(pendientes)} pendientes")
     for archivo, ref, motivo in errores:
         print(f"   ERROR {archivo}: «{ref}» ← {motivo}")

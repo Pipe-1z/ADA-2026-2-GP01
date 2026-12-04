@@ -100,6 +100,7 @@ def valores():
     v.update(valores_capitulo_6())
     v.update(valores_capitulo_7())
     v.update(valores_capitulos_8_a_10())
+    v.update(valores_apendices())
 
     mc = cargar_resultado("fase8_mcnemar")["datos"]
     for parte in ("busqueda", "validacion"):
@@ -931,4 +932,92 @@ def valores_capitulos_8_a_10():
     est = cargar_resultado("fase7_estrategia")
     usadas = est["datos"]["consultas_nuevas_sesion"] + est["datos"]["consultas_nuevas_sesiones_previas"]
     v["est.usadas_frac"] = pct(usadas / est["parametros"]["tope"])
+    return v
+
+
+# ---------------------------------------------------------------- apéndices
+
+# Dónde atiende la entrega final cada ítem de la retroalimentación (Apéndice E). El tema se lee de
+# docs/correcciones_primera_entrega.md, §4; aquí solo se agrega el lugar.
+RETRO_DONDE = {
+    1: "Sección 2.2; Apéndice B (I13)", 2: "Secciones 2.4, 5.2, 5.5 y 5.6; Capítulo 7", 3: "Secciones 3.1 y 3.2",
+    4: "Sección 3.3", 5: "Secciones 3.1 y 3.2", 6: "Secciones 5.3, 7.2 y 7.3; Apéndice A",
+    7: "Secciones 5.7 y 7.1; Apéndice B (I14); manual técnico", 8: "Apéndice A; README",
+    9: "Secciones 7.1 y 9.3; manual técnico", 10: "Manual técnico", 11: "Manual técnico; Apéndice A",
+    12: "Sección 8.3 y Capítulo 9; manual técnico", 13: "Apéndice A (armado del informe desde `resultados/`)",
+    14: "Sección 7.6", 15: "Sección 7.6; Apéndice A", 16: "Sección 7.3; Apéndice A",
+    17: "Capítulo 7 y Sección 9.1", 18: "Apéndice A", 19: "Sección 7.6",
+}
+RETRO_CAMBIO = {1: "Cambio", 7: "Cambio"}
+
+
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+         "noviembre", "diciembre"]
+
+
+def _fecha(x):
+    """«2026-11-29 00:57» → «29 de noviembre de 2026, 00:57»."""
+    d, h = x.split(" ")
+    a, m, dia = d.split("-")
+    return f"{int(dia)} de {MESES[int(m) - 1]} de {a}, {h}"
+
+
+def valores_apendices():
+    import re
+    v = {}
+    # ---- Apéndice B: correcciones de la primera entrega
+    r = cargar_resultado("fase2_coordenadas_reproduccion")["datos"]["veredictos_originales"]
+    cat = cargar_resultado("fase8_datos")["datos"]["catalogo"]
+    v["apb.frac"] = pct(r["configuraciones_distintas"] / cat["espacio_con_temperatura"], 3)
+
+    # ---- Apéndice C: sesiones de la Fase 7 (libro de consultas)
+    st = cargar_resultado("fase7_sesiones_transcritas")["datos"]
+    ex, rep = st["extraido_de_los_notebooks"], st["reportado_por_el_autor"]
+    libro0 = cargar_resultado("fase7_preparar")["datos"]["consultas_en_libro"]
+    en_cache = rep["respuestas_en_cache_al_empezar_cada_sesion_y_al_final"]
+    tr = st["numeracion"]["sesiones_con_bitacora"]
+    assert len(en_cache) == len(ex) + 1 and en_cache[-1] == tr[0]["libro_al_empezar"]
+    fin = rep["fin_de_cada_sesion"]
+    filas, total = [], 0
+    inicios = [libro0] + en_cache[1:]
+    for i, e in enumerate(ex):
+        nuevas = en_cache[i + 1] - inicios[i]
+        total += nuevas
+        cuando = re.search(r"\d+ de \w+ de \d{4}", fin[f"sesion_{i + 1}"]).group(0)
+        pasos = "preparar, (a), (b) y (c)" if i == 0 else "(c)"
+        como = ("detenida por el autor" if e["estrategia"]["termina_en_interrupcion_de_teclado"]
+                else "cortada por Colab (límite de uso de GPU)")
+        filas.append(f"| {num(i + 1)} | {cuando} (fin) | {pasos} | {num(nuevas)} | {como} | `{e['notebook']}` |")
+    for s in tr:
+        nuevas = s["consultas_nuevas_segun_libro"]
+        total += nuevas
+        pasos = {"estrategia": "(c)", "subespacio": "(d)"}[s["paso"]]
+        if s["sesion"] == 6:
+            pasos += " y entrega"
+        como = "completa" if s["fin_registrado"] == "completo" else "sin fin registrado (corte)"
+        evid = s["evidencia"]
+        evid = f"`{evid}`" if evid.startswith("notebooks/") else "bitácora de Drive; sin copia del notebook"
+        filas.append(f"| {num(s['sesion'])} | {_fecha(s['inicio_colombia'])} (inicio) | {pasos} | {num(nuevas)} | {como} | {evid} |")
+    assert "entrega" in st["numeracion"]["nota_sesion_6"]
+    ver = cargar_resultado("fase7_verificacion")["datos"]
+    assert total == ver["consultas_en_libro"] - libro0, total
+    v["tabla.sesiones_f7"] = "\n".join(filas)
+    v.update({"apc.sesiones": num(len(ex) + len(tr)), "apc.notebooks": num(len(ex)), "apc.total": num(total),
+              "apc.primera_bitacora": num(tr[0]["sesion"])})
+    # la bitácora de Drive registra menos consultas que el libro en las sesiones cortadas sin fin
+    bit = cargar_resultado("fase7_sesiones")
+    menos = [s["sesion"] for s, b in zip(tr, bit) if b["consultas_nuevas"] < s["consultas_nuevas_segun_libro"]
+             and b["paso"] == s["paso"]]
+    sin_fin = [s["sesion"] for s in tr if s["fin_registrado"] is None]
+    assert set(sin_fin) <= set(menos)
+    v["apc.sin_fin"] = ", ".join(num(x) for x in sin_fin[:-1]) + f" y {num(sin_fin[-1])}"
+
+    # ---- Apéndice E: trazabilidad de los 19 ítems
+    texto = (rutas_raiz() / "docs" / "correcciones_primera_entrega.md").read_text(encoding="utf-8")
+    seccion = texto.split("## 4.")[1]
+    items = re.findall(r"^\| (\d+) \| ([^|]+?) \|", seccion, re.MULTILINE)
+    assert [int(i) for i, _ in items] == list(range(1, 20)) and set(RETRO_DONDE) == set(range(1, 20))
+    v["tabla.retro"] = "\n".join(f"| {i} | {tema.strip()} | {RETRO_CAMBIO.get(int(i), 'Mantener')} | {RETRO_DONDE[int(i)]} |"
+                                 for i, tema in items)
+    v["ape.items"] = num(len(items))
     return v

@@ -1,0 +1,80 @@
+# Apéndice A. Repositorio y Reproducibilidad
+
+El repositorio es el fork `Pipe-1z/ADA-2026-2-GP01`, rama `main`. Los archivos del curso (`oraculo.py`, `ayudas.py`, `datos_visibles.json` y `proyecto_oraculo.ipynb`) no se modificaron, y `oraculo.py` solo se usó a través de su interfaz pública (`Oraculo.evaluar`, `Oraculo.validar`, `espacio` y `CATALOGO`).
+
+**Organización.**
+
+- `src/oraculo_ada/oraculos/`: la interfaz común de los oráculos (`base.py`, con el contador de consultas y el control del presupuesto B), la envoltura del oráculo del curso (`real.py`), el oráculo sintético (`sintetico.py`), el subespacio (`subespacio.py`) y la tabla de respuestas medidas (`tabla.py`).
+- `src/oraculo_ada/algoritmos/`: fuerza bruta, backtracking (Algoritmo 1), Successive Halving (Algoritmo 2), ascenso por coordenadas (Algoritmo 3, extraído del notebook de la primera entrega sin cambiar su comportamiento), recocido simulado, reparto uniforme y UCB1 (Algoritmo 4) y las estrategias de mejora.
+- `scripts/`: un script por experimento; cada uno escribe primero su plan y después sus resultados.
+- `resultados/`: archivos JSON y CSV, la única fuente de los números del informe. Cada resultado guarda sus parámetros, su semilla, el hash de git del código y el hardware.
+- `figuras/`: generadas por scripts desde `resultados/`; ninguna se edita a mano.
+- `pruebas/`: pruebas automáticas con pytest, que corren sin GPU.
+- `notebooks/`: el notebook de búsqueda, el de evaluación, el lanzador de la Fase 7 y el del diagnóstico de validación; en `notebooks/ejecuciones/` están las copias con las salidas reales de cada ejecución en Colab.
+- `docs/`: este informe (`docs/informe_final/`), las derivaciones (`docs/derivaciones/`) y las explicaciones para la sustentación (`docs/sustentacion/`).
+
+**Cómo se arma este informe.** Las plantillas de los capítulos (`docs/informe_final/capitulos/`) no contienen resultados escritos a mano: cada número es una clave que `scripts/informe/valores.py` calcula desde `resultados/` o desde la salida guardada de un notebook, y que `scripts/informe/armar.py` reemplaza. El armado falla si una plantilla tiene una cifra fuera de las claves (salvo constantes de las definiciones, como 7/8), si una referencia cruzada apunta a algo que no existe o si alguna de las comprobaciones de `valores.py` no se cumple; esas comprobaciones respaldan las afirmaciones del texto que dependen de los datos.
+
+**Reproducir sin GPU.** Con el entorno descrito en el manual técnico (Python, open-instruct en `a4cd966` y `PYTHONUTF8=1`):
+
+1. `python -m pytest pruebas` corre todas las pruebas, incluidas las de los algoritmos con el oráculo sintético, el control del presupuesto y el armado del informe.
+2. Los scripts de la Fase 1 a la Fase 6 regeneran los resultados sintéticos con sus semillas.
+3. `python scripts/informe/armar.py --estricto` regenera los capítulos.
+
+**Reproducir con el modelo real.** Los experimentos de la Fase 7 corren en Colab con una GPU T4 desde `notebooks/lanzador_fase7.ipynb`, que clona el fork, instala las versiones fijadas, monta el caché en Google Drive y ejecuta `scripts/fase7.py` paso por paso. Cada paso muestra antes las consultas y el tiempo estimados y pide confirmación. Con el caché de la Fase 7, todos los pasos se reproducen sin consultas nuevas, salvo la medición de tiempo, que por diseño genera sus respuestas sin caché. El notebook de evaluación (`notebooks/notebook_evaluacion.ipynb`) corre en Colab sin editar nada y está guardado con sus salidas reales.
+
+# Apéndice B. Correcciones a la Primera Entrega
+
+La revisión de la primera entrega encontró inconsistencias propias, además de las que señaló la retroalimentación (Apéndice E). La lista completa está en `docs/correcciones_primera_entrega.md`. Los números de la primera entrega que cambian se recalcularon con los verificadores `a4cd966` (Sección 7.1).
+
+| Código | Problema en la primera entrega | Corrección en la entrega final |
+|---|---|---|
+| I1 | Mezclaba configuraciones distintas con consultas | Se distinguen las consultas solicitadas ({{coord.solicitadas}}, de {{coord.evaluaciones}} evaluaciones) de las cobradas por el caché ({{coord.cobradas}}, de {{coord.distintas}} configuraciones distintas) (Sección 5.3) |
+| I2 | La fracción explorada usaba numerador y denominador de espacios distintos | La búsqueda varió la temperatura, así que la fracción es {{coord.distintas}} configuraciones distintas de {{datos.C_temp}}: {{apb.frac}} |
+| I3 | Sumaba opciones omitidas en pasadas distintas | Se reportan las opciones distintas descartadas: {{coord.descartadas}} (Sección 5.3) |
+| I4 | Usaba todas las opciones como denominador de las descartadas | En cada pasada se prueban {{coord.evals_pasada}} alternativas, m·(k − 1) (Lema 5.6) |
+| I5 | Los tiempos de GPU no salían de ningún archivo | Se midieron en la T4: T(n) = a + b·n, con a = {{tiempo.a}} s y b = {{tiempo.b}} s por consulta (Sección 6.3) |
+| I6 | Precisiones calificadas con verificadores sin fijar | Recalificadas con `a4cd966`: la configuración anterior pasa de {{a4.mejor_antes}} a {{a4.mejor_despues}} (Sección 7.1) |
+| I7 | Atribuía al oráculo el tamaño de lote | El lote de {{f7.lote}} lo fija el código que llama al oráculo (Sección 7.1) |
+| I8 | El costo de Successive Halving sobre todo el espacio no declaraba sus supuestos | Con n₀ = 1 y el tope de {{datos.n_busqueda}} instancias: {{sh.proy.sin}} consultas sin reutilizar y {{sh.proy.con}} con reutilización (Sección 5.2) |
+| I9 | El orden de Successive Halving no incluía el tope de n | Costo exacto con el tope (Teorema 5.2 y Proposición 5.4) |
+| I10 | El número de tipos de restricción no decía de qué partición | {{datos.tipos_busqueda}} en búsqueda y {{datos.tipos_juntas}} en búsqueda y validación juntas (Sección 2.1) |
+| I11 | Afirmaba que repetir el notebook da las mismas decisiones | Los verificadores cambiaron; quedan fijados en `a4cd966` (Sección 7.1) |
+| I12 | Los errores del enunciado se mencionaban solo en parte | Todos se corrigen en el Apéndice D |
+| I13 | Presentaba \|C\| como tamaño de la entrada | La entrada es el catálogo y las instancias; \|C\| es el espacio de búsqueda derivado (Sección 2.2) |
+| I14 | El presupuesto B no se controlaba | Todos los algoritmos lo comprueban antes de cada evaluación (Sección 5.7) |
+
+# Apéndice C. Sesiones de la Fase 7
+
+Una **sesión** es una ejecución con GPU en Colab. Las sesiones 1 y 2 se documentan con las copias de sus notebooks; desde la sesión {{apc.primera_bitacora}}, el código escribe además una entrada por sesión en una bitácora en Google Drive (`resultados/fase7_sesiones.json`). La numeración y la reconstrucción de las dos primeras están en `resultados/fase7_sesiones_transcritas.json`.
+
+| Sesión | Fecha (hora de Colombia) | Pasos | Consultas nuevas | Cómo terminó | Evidencia |
+|---|---|---|---|---|---|
+{{tabla.sesiones_f7}}
+
+*Nota.* Las consultas nuevas son las del caché principal según el libro: la diferencia entre su valor al empezar la sesión y al empezar la siguiente. Suman {{apc.total}}, las mismas que cuenta la verificación del caché (Sección 7.1). No incluyen las del paso (a), que usó un caché propio (Sección 6.3). En las sesiones {{apc.sin_fin}}, cortadas sin registrar su fin, la bitácora anota menos consultas que el libro; se toma el libro, que es el que controla el tope. Para las sesiones 1 y 2 se da la fecha en que terminaron, que es la que consta.
+
+La estrategia (c) ocupó varias sesiones porque Colab las corta por límite de uso. Como la búsqueda es determinista y el caché se guarda en Drive, cada sesión retoma el camino desde el caché, y el tope de consultas se cuenta sobre todo el paso, no por sesión. En la sesión 2 hubo un aviso de memoria del asignador de CUDA, y la corrida siguió. Desde la sesión {{apc.primera_bitacora}} se registran los contadores de memoria de PyTorch por evaluación.
+
+# Apéndice D. Errores Numéricos del Enunciado
+
+El enunciado del proyecto (`docs/referencia/Proyecto_ADAG1.docx`) tiene cifras que no coinciden con el catálogo y los datos del curso. Se corrigen aquí; ninguna cambia el planteamiento del problema.
+
+| En el enunciado | Problema | Corrección |
+|---|---|---|
+| Tamaño del espacio, «\|C\| = 3840» | No es el tamaño del catálogo del curso | Con {{datos.m}} ranuras de {{datos.k}} opciones, \|C\| = {{datos.C}} (Sección 2.2) |
+| Instancias de búsqueda, «n = 150» | El repositorio trae otra partición | {{datos.n_busqueda}} de búsqueda, {{datos.n_validacion}} de validación y {{datos.n_descartadas}} descartadas, de {{datos.n_total}} (Sección 2.1) |
+| Ejemplo de Successive Halving: «Para \|C\| = 144 y n₀ = 2» y «T(3840, 2) = 3840 · 2 · log₂ 3840 = 91444» | Anuncia un tamaño y calcula con otro, trunca el resultado, supone mitades exactas e ignora el tope de n | Conteo exacto con el tope, que sí depende de n (Sección 5.2, Tabla {{tabla:sh_cifras}}) |
+| Espacio con temperatura, «\|C\| = 432» | Parte del tamaño equivocado del ejemplo | Con {{datos.num_temperaturas}} temperaturas, \|C′\| = {{datos.C}} · {{datos.num_temperaturas}} = {{datos.C_temp}} (Sección 2.5) |
+| «k_max = 4» opciones por ranura | El catálogo tiene más | k = {{datos.k}} en todas las ranuras (Sección 2.1) |
+| Evaluaciones por pasada del Algoritmo 3, «Σ k_i» | La opción actual no se vuelve a evaluar | Σ (k_i − 1) = {{coord.evals_pasada}}, no Σ k_i = {{datos.suma_k}} (Lema 5.6) |
+| Costo del Algoritmo 3, «O(I · k_max · n₀)» | Falta el factor m, que no es constante cuando m es parte de la entrada | O(I·m·k·n) (Lema 5.6) |
+| Reducción desde «Cobertura Máxima» | La guía de la primera entrega fija 3-SAT, y la construcción del enunciado está incompleta | La reducción principal es desde 3-SAT (Capítulo 3); la de Cobertura Máxima se repara y se demuestra en la Sección 3.5 |
+
+# Apéndice E. Trazabilidad de la Retroalimentación de la Primera Entrega
+
+La tabla indica, para cada uno de los {{ape.items}} ítems de la retroalimentación, dónde lo atiende la entrega final. Los ítems marcados «Cambio» pedían modificar la entrega; los demás confirmaban lo que estaba bien y piden mantenerlo con el material nuevo. El tema de cada ítem se toma de `docs/correcciones_primera_entrega.md`, §4, que resume qué implica cada uno; el texto de la retroalimentación no se reproduce.
+
+| Ítem | Tema | Tipo | Dónde se atiende |
+|---|---|---|---|
+{{tabla.retro}}

@@ -102,3 +102,21 @@ def test_las_tablas_generadas_tienen_las_mismas_columnas_que_su_encabezado(tmp_p
                 malas = [n for n, c in bloque if c != columnas]
                 assert not malas, f"{p.name}: filas {malas} con distinto número de columnas que el encabezado"
                 bloque = []
+
+
+def test_citas_y_lista_de_referencias_coinciden():
+    textos = ["# 1. X\nComo dice Håstad (2001) y (Feige, 1998, Teorema 5.3; Agrawal et al., 2025). "
+              "(J. Manoel, comunicación personal, noviembre de 2026). `x (Nadie, 1999)`\n",
+              "# Referencias\n\nHåstad, J. (2001). Algo.\n\nFeige, U. (1998). Otro.\n\nCook, S. A. (1971). Sin citar.\n"]
+    sin_entrada, sin_cita = armar.revisar_citas(textos)
+    assert sin_entrada == [("Agrawal", "2025")]
+    assert sin_cita == [("Cook", "1971")]
+
+
+def test_el_resumen_tiene_a_lo_sumo_250_palabras(tmp_path, monkeypatch):
+    """APA 7: el resumen tiene 250 palabras como máximo (sin las palabras clave)."""
+    monkeypatch.setattr(armar, "GENERADO", tmp_path)
+    armar.main(["00_resumen"])
+    texto = (tmp_path / "00_resumen.md").read_text(encoding="utf-8")
+    cuerpo = texto.split("# Resumen", 1)[1].split("*Palabras clave:*")[0]
+    assert len(cuerpo.split()) <= 250, len(cuerpo.split())
