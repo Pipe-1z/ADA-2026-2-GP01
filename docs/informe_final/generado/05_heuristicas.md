@@ -12,7 +12,7 @@ En todos, la precisión es la exacta del sintético y las consultas se cuentan c
 
 ## 5.1 Algoritmos y Variantes Elegidos
 
-El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, y el monitor pidió una variante por algoritmo (J. Manoel, comunicación personal, noviembre de 2026). La Tabla 8 resume la elección.
+El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, con tres variantes: temperatura (Algoritmo 1), UCB1 (Algoritmos 2 y 4) y recocido simulado (Algoritmo 3). El monitor aclaró que los grupos de tres integrantes hacen una variante más sobre el primer algoritmo (J. Manoel, comunicación personal, noviembre de 2026); este trabajo es individual. La Tabla 8 resume la elección.
 
 **Tabla 8**
 *Algoritmos, Variantes y Justificación*
@@ -198,7 +198,7 @@ Sin independencia, las dos propiedades se pierden. La poda compara una opción c
 
 *Demostración.* Con (0, 0) solo se activa la interacción que rompe h: fallan las n − 1 instancias con h y pasa la de z. Con (1, 1) nada se rompe. Con (1, 0) o (0, 1) se activa una interacción que rompe {h, z}. Si x_1 ≥ 2 o x_2 ≥ 2, esa opción rompe {h, z}. Las demás ranuras no rompen nada. ∎
 
-**Teorema 5.10 (el Algoritmo 3 queda atrapado).** Desde x⁰ = (0, …, 0), el Algoritmo 3 devuelve una configuración con Acc = 1/n, mientras que el óptimo vale 1, con cualquier orden de ranuras, número de pasadas, poda, umbral y desempate. Converge en la primera pasada, con exactamente n·[1 + m(k − 1)] consultas solicitadas, más n·(|T| − 1) con temperaturas. Como n es arbitrario, para todo ρ > 0 hay un caso con Acc(devuelta)/Acc* = 1/n < ρ: el Algoritmo 3 no tiene una razón de aproximación constante.
+**Teorema 5.10 (el Algoritmo 3 queda atrapado).** Desde x⁰ = (0, …, 0), el Algoritmo 3 devuelve una configuración con Acc = 1/n, mientras que el óptimo vale 1, con cualquier orden de ranuras, número de pasadas, poda, umbral y desempate. Converge en la primera pasada, con exactamente n·[1 + m(k − 1)] consultas solicitadas, más n·(|T| − 1) con temperaturas. Como n es arbitrario, para todo γ > 0 hay un caso con Acc(devuelta)/Acc* = 1/n < γ: el Algoritmo 3 no tiene una razón de aproximación constante.
 
 *Demostración.* Por la Proposición 5.9, cambiar la ranura 1 o la 2 desde x⁰ da Acc = 0 < 1/n, y cambiar otra ranura da 1/n, un empate. Ningún cambio mejora estrictamente, así que la primera pasada no mueve x y el algoritmo converge. En las ranuras 1 y 2 ningún cambio empata, y en las demás todas las opciones producen las mismas trazas, así que tampoco el desempate por trazas mueve x. La poda solo quita evaluaciones. El conteo es el del Lema 5.6 con una pasada. ∎
 

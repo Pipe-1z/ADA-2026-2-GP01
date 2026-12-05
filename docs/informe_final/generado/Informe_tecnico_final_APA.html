@@ -15,7 +15,7 @@ li p { text-indent: 0; }
 sub, sup { font-size: 75%; line-height: 0; }
 code { font-family: Consolas, "Courier New", monospace; font-size: 10pt; }
 pre { margin: 0.1in 0 0.15in 0; line-height: 1.25; white-space: pre-wrap; break-inside: avoid; }
-pre code { font-size: 8.5pt; }
+pre code { font-size: 8pt; }
 table { border-collapse: collapse; margin: 0.15in 0 0.1in 0; font-size: 10pt; line-height: 1.3;
         break-inside: auto; width: 100%; }
 thead { display: table-header-group; }
@@ -41,7 +41,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p>Juan Felipe Henao</p><p>Universidad de Caldas</p><p>Análisis y Diseño de Algoritmos (ADAG1)</p>
 <p>Luz Enith Guerrero Mendieta</p><p>7 de diciembre de 2026</p></div>
 <section class="resumen salto"><h1>Resumen</h1>
-<p>Se busca la configuración de un prompt, con 5 ranuras de 8 opciones y una temperatura, que maximice la precisión de un modelo de lenguaje sobre instancias con restricciones verificables, gastando pocas consultas al modelo. La versión exacta del problema es NP-completa por reducción desde 3-SAT, y su optimización no admite una aproximación polinomial mejor que 7/8 salvo P = NP. Se implementaron y analizaron cuatro algoritmos con un presupuesto de consultas: backtracking con poda por cota superior, Successive Halving, ascenso por coordenadas guiado por trazas y reparto uniforme frente a adaptativo, con una variante cada uno (temperatura, UCB1 y recocido simulado). Sus funciones de eficiencia se dedujeron paso a paso y se compararon con mediciones en un oráculo sintético y con el modelo real en una GPU T4. El ascenso por coordenadas se estancaba por la poda permanente y por la dependencia entre ranuras, algo que se comprobó en un subespacio real con óptimo exacto. Una estrategia de movimientos de dos ranuras filtrados con Successive Halving, elegida antes en el sintético, encontró la configuración (5, 7, 0, 5, 1), que es la mejor configuración encontrada, no una óptima: 17 % en las 100 instancias de búsqueda, frente a 13 % de la anterior, y 13/87 (14,9 %) en validación. La mejora va en la misma dirección en las dos particiones, pero no es estadísticamente significativa.</p>
+<p>Se busca la configuración de un prompt, con 5 ranuras de 8 opciones y una temperatura, que maximice la precisión de un modelo de lenguaje sobre instancias con restricciones verificables, gastando pocas consultas al modelo. La versión exacta del problema es NP-completa por reducción desde 3-SAT, y su optimización no admite una aproximación polinomial mejor que 7/8 salvo P = NP. Se implementaron y analizaron cuatro algoritmos con un presupuesto de consultas: backtracking con poda por cota superior, Successive Halving, ascenso por coordenadas guiado por trazas y reparto uniforme frente a adaptativo, con tres variantes: temperatura (Algoritmo 1), UCB1 (Algoritmos 2 y 4) y recocido simulado (Algoritmo 3). Sus funciones de eficiencia se dedujeron paso a paso y se compararon con mediciones en un oráculo sintético y con el modelo real en una GPU T4. El ascenso por coordenadas se estancaba por la poda permanente y por la dependencia entre ranuras, algo que se comprobó en un subespacio real con óptimo exacto. Una estrategia de movimientos de dos ranuras filtrados con Successive Halving, elegida antes en el sintético, encontró la configuración (5, 7, 0, 5, 1), que es la mejor configuración encontrada, no una óptima: 17 % en las 100 instancias de búsqueda, frente a 13 % de la anterior, y 13/87 (14,9 %) en validación. La mejora va en la misma dirección en las dos particiones, pero no es estadísticamente significativa.</p>
 <p class="clave"><em>Palabras clave:</em> optimización de prompts, NP-completitud, backtracking, Successive Halving, ascenso por coordenadas, presupuesto de consultas</p></section>
 <section class="salto"><h1>1. Introducción</h1>
 <p>Los modelos de lenguaje responden de forma distinta según cómo se les pida algo, y la optimización automática de prompts busca la formulación que mejor funciona para una tarea (Agrawal et al., 2025; Chang y Chen, 2026). Este proyecto estudia una versión acotada y verificable de ese problema, propuesta por el curso: un prompt se arma eligiendo una opción en cada una de 5 ranuras, más una temperatura de generación, y se mide con qué fracción de instancias el modelo cumple todas sus restricciones (DanielMelo404, 2026; JuManoel, 2026). El modelo es <code>Qwen/Qwen3-1.7B</code> (Qwen Team, 2025). Cada consulta al modelo cuesta tiempo de GPU, así que el objetivo no es solo encontrar una buena configuración, sino hacerlo con pocas consultas.</p>
@@ -51,11 +51,12 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <li><strong>Los verificadores quedan fijados.</strong> Las restricciones se califican con los verificadores de open-instruct en el commit <code>a4cd966</code>. Con esa versión, la precisión en búsqueda de la configuración anterior pasa de 14 % a 13 %, sin que cambie ninguna respuesta del modelo (Sección 7.1).</li>
 <li><strong>El tamaño de la entrada.</strong> La entrada es el catálogo de opciones y las instancias, de tamaño Θ(m·k + n); el número de configuraciones sin contar la temperatura, 32.768, es el espacio de búsqueda que se deriva de ella y crece de forma exponencial en m (Sección 2.2).</li>
 <li><strong>El presupuesto B.</strong> Todos los algoritmos reciben un presupuesto de consultas y lo comprueban antes de cada evaluación (Sección 5.7).</li>
-<li><strong>Los cuatro algoritmos del enunciado</strong>, cada uno con una variante, en lugar del ascenso por coordenadas solo, que se basa en el descenso por coordenadas de la optimización continua (Wright, 2015).</li>
+<li><strong>Los cuatro algoritmos del enunciado</strong>, con tres variantes, temperatura (Algoritmo 1), UCB1 (Algoritmos 2 y 4) y recocido simulado (Algoritmo 3), en lugar del ascenso por coordenadas solo, que se basa en el descenso por coordenadas de la optimización continua (Wright, 2015).</li>
 <li><strong>Una nueva configuración.</strong> La estrategia elegida en el sintético llevó la precisión en búsqueda de 13 % a 17 %, y <code>entrega.json</code> cambió a (5, 7, 0, 5, 1) (Sección 7.3).</li>
 </ul>
 <p><strong>Organización.</strong> El Capítulo 2 formaliza el problema en dos partes: con un oráculo exacto y con consultas limitadas y ruidosas. El Capítulo 3 demuestra que la versión exacta es NP-completa. El Capítulo 4 analiza los algoritmos exactos y el Capítulo 5 las heurísticas, con sus funciones de eficiencia y sus garantías. El Capítulo 6 compara esas funciones con mediciones, y el Capítulo 7 presenta los experimentos con el modelo real. Los Capítulos 8, 9 y 10 discuten los resultados, sus límites y las conclusiones. Los apéndices documentan la reproducibilidad, las correcciones a la primera entrega, las sesiones de la Fase 7, los errores del enunciado y la retroalimentación.</p>
-<p><strong>Convenciones.</strong> Todos los números del informe salen de archivos de <code>resultados/</code> o de las salidas guardadas de los notebooks (Apéndice A). Las precisiones se dan con su partición: búsqueda (100 instancias) o validación (87). Una configuración encontrada por una heurística se llama «mejor configuración encontrada»: no se afirma que sea óptima.</p></section>
+<p><strong>Convenciones.</strong> Todos los números del informe salen de archivos de <code>resultados/</code> o de las salidas guardadas de los notebooks (Apéndice A). Las precisiones se dan con su partición: búsqueda (100 instancias) o validación (87). Una configuración encontrada por una heurística se llama «mejor configuración encontrada»: no se afirma que sea óptima.</p>
+<p><strong>Uso de herramientas de inteligencia artificial.</strong> En este trabajo se usó Claude Code, un asistente de programación basado en un modelo de lenguaje (Anthropic, 2026), para escribir y depurar el código, las pruebas y los scripts de experimentos, tablas y figuras; para revisar que los números de los documentos coincidieran con <code>resultados/</code>, y para redactar borradores de las secciones. El autor definió el problema, la formalización y los planes de los experimentos, decidió los criterios de elección y autorizó cada corrida con GPU; supervisó el trabajo, revisó cada demostración y cada texto, y verificó los resultados con las pruebas del repositorio y con los archivos de resultados. La responsabilidad por el contenido es del autor.</p></section>
 <section><h1>2. Formalización del Problema</h1>
 <p>Este capítulo define los objetos del problema, separa el tamaño de la entrada del espacio de búsqueda y plantea el problema en dos partes, como pide la guía de la primera entrega: la Parte 1 supone un oráculo exacto y pregunta qué tan difícil es encontrar la mejor configuración; la Parte 2 es la situación real, con consultas costosas y precisión estimada. Respecto de la primera entrega, corrige la definición del tamaño de la entrada (retroalimentación de la docente, ítem 1), precisa sobre qué partición se cuentan los tipos de restricción y reemplaza el costo por consulta sin respaldo por el medido en la GPU T4.</p>
 <h2>2.1 Ranuras, Catálogo, Instancias y Oráculo</h2>
@@ -193,7 +194,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <h2>2.4 Parte 2: Búsqueda con Consultas Limitadas y Ruidosas</h2>
 <p>En la situación real cada consulta cuesta tiempo de GPU, y la precisión observada sobre una muestra de instancias es solo una estimación. Esta parte se analiza por número de consultas y por complejidad de muestreo, no por NP-dureza.</p>
 <p><strong>Entrada.</strong> El catálogo, las instancias de búsqueda I (n = 100), el oráculo e como caja negra y un presupuesto B ∈ ℤ⁺ de consultas.</p>
-<p><strong>Salida.</strong> Una asignación de consultas (n<sub>1</sub>, …, n_|C|), donde n<sub>j</sub> ∈ {0, …, n} es el número de instancias con que se evalúa la configuración c<sub>j</sub>, y una configuración ganadora c* ∈ C. El enunciado llama m<sub>j</sub> a estas cantidades; en este informe se escriben n<sub>j</sub> porque m se reserva para el número de ranuras.</p>
+<p><strong>Salida.</strong> Una asignación de consultas (n<sub>1</sub>, …, n<sub>|C|</sub>), donde n<sub>j</sub> ∈ {0, …, n} es el número de instancias con que se evalúa la configuración c<sub>j</sub>, y una configuración ganadora c* ∈ C. El enunciado llama m<sub>j</sub> a estas cantidades; en este informe se escriben n<sub>j</sub> porque m se reserva para el número de ranuras.</p>
 <p><strong>Objetivo.</strong> El algoritmo solo observa la estimación Âcc(c<sub>j</sub>) = (1/n<sub>j</sub>) Σ<sub>i ∈ I<sub>j</sub></sub> e(c<sub>j</sub>, i) sobre el subconjunto I<sub>j</sub> ⊆ I de tamaño n<sub>j</sub> que asignó a c<sub>j</sub>, y debe elegir la asignación y el ganador que maximicen la precisión real del ganador sin exceder el presupuesto:</p>
 <p>max Acc(c*)  sujeto a  Σ<sub>j=1</sub><sup>|C|</sup> n<sub>j</sub> ≤ B,  0 ≤ n<sub>j</sub> ≤ n.  (7)</p>
 <p>Todos los algoritmos de búsqueda del proyecto reciben B y comprueban, antes de cada evaluación, que su costo no supere el presupuesto restante; si no alcanza, se detienen sin consultar y devuelven la mejor configuración encontrada (Sección 5.7).</p>
@@ -283,7 +284,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 </table>
 <p class="nota"><em>Nota.</em> La prueba <code>test_reduccion_formula_satisfacible_del_informe</code> (<code>pruebas/test_sintetico.py</code>) construye este caso con <code>desde_3sat</code> y comprueba que las configuraciones con Acc = 1 son exactamente las asignaciones que satisfacen φ.</p>
 <h2>3.3 Correctitud de la Reducción</h2>
-<p><strong>Lema 3.2 (cada instancia es su cláusula).</strong> Para toda configuración c ∈ {0, 1}^v, sea σ<sub>c</sub> la asignación σ<sub>c</sub>(x<sub>p</sub>) = verdadero si c<sub>p</sub> = 1 y falso si c<sub>p</sub> = 0. Entonces e(c, i<sub>j</sub>) = 1 si y solo si σ<sub>c</sub> satisface la cláusula C<sub>j</sub>.</p>
+<p><strong>Lema 3.2 (cada instancia es su cláusula).</strong> Para toda configuración c ∈ {0, 1}<sup>v</sup>, sea σ<sub>c</sub> la asignación σ<sub>c</sub>(x<sub>p</sub>) = verdadero si c<sub>p</sub> = 1 y falso si c<sub>p</sub> = 0. Entonces e(c, i<sub>j</sub>) = 1 si y solo si σ<sub>c</sub> satisface la cláusula C<sub>j</sub>.</p>
 <p><em>Demostración.</em> e(c, i<sub>j</sub>) = 1 si y solo si existe (p, a) ∈ L<sub>j</sub> con c<sub>p</sub> = a (Ecuación 6). Por la construcción, (p, 1) ∈ L<sub>j</sub> exactamente cuando x<sub>p</sub> es un literal de C<sub>j</sub>, y (p, 0) ∈ L<sub>j</sub> exactamente cuando ¬x<sub>p</sub> lo es. Si a = 1, c<sub>p</sub> = 1 significa que σ<sub>c</sub> hace verdadero a x<sub>p</sub>; si a = 0, c<sub>p</sub> = 0 significa que σ<sub>c</sub> hace verdadero a ¬x<sub>p</sub>. Luego la instancia pasa si y solo si algún literal de C<sub>j</sub> es verdadero bajo σ<sub>c</sub>, que es la definición de que σ<sub>c</sub> satisface C<sub>j</sub>. ∎</p>
 <p><strong>Teorema 3.3 (correctitud).</strong> φ es satisfacible si y solo si el caso construido tiene una configuración c con Acc(c) ≥ 1.</p>
 <p>(⇒) Sea σ una asignación que satisface φ. Se define c<sub>p</sub> = 1 si σ(x<sub>p</sub>) es verdadero y c<sub>p</sub> = 0 si es falso, de modo que σ<sub>c</sub> = σ. Por el Lema 3.2, cada instancia pasa, porque σ satisface su cláusula; las N instancias pasan y Acc(c) = 1.</p>
@@ -384,7 +385,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <h3>Árbol de Decisiones</h3>
 <p>Un nodo de nivel d, con 0 ≤ d ≤ m, es una asignación parcial σ = (σ<sub>1</sub>, …, σ<sub>d</sub>) de las primeras d ranuras. La raíz es la asignación vacía y las hojas, de nivel m, son las configuraciones completas. Cada nodo de nivel d &lt; m tiene k hijos, uno por opción de la ranura d + 1. Por el principio multiplicativo, el nivel d tiene N<sub>d</sub> = k<sup>d</sup> nodos, y el árbol completo tiene</p>
 <p>N = Σ<sub>d=0</sub><sup>m</sup> k<sup>d</sup> = (k<sup>m+1</sup> − 1)/(k − 1)  (11)</p>
-<p>nodos (serie geométrica, k ≥ 2), de los cuales k<sup>m</sup> = |C| son hojas y (k<sup>m</sup> − 1)/(k − 1) son internos. Se escribe c ⊒ σ cuando la configuración completa c extiende a σ, y P_σ = {1, …, d} es el conjunto de ranuras fijadas.</p>
+<p>nodos (serie geométrica, k ≥ 2), de los cuales k<sup>m</sup> = |C| son hojas y (k<sup>m</sup> − 1)/(k − 1) son internos. Se escribe c ⊒ σ cuando la configuración completa c extiende a σ, y P<sub>σ</sub> = {1, …, d} es el conjunto de ranuras fijadas.</p>
 <h3>Cota Superior</h3>
 <p>La cota se define sobre los dos modelos del oráculo sintético, el conjuntivo y el disyuntivo, con sus interacciones (Sección 2.3, Ecuaciones 5 y 6). Para una asignación parcial σ, una instancia está <strong>viva</strong> si todavía puede pasar con alguna configuración que extienda a σ:</p>
 <ul>
@@ -393,7 +394,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 </ul>
 <p>La cota es UB(σ) = |vivas(σ)|/n.</p>
 <p><strong>Lema 4.1 (monotonía).</strong> Si τ extiende a σ, entonces vivas(τ) ⊆ vivas(σ).</p>
-<p><em>Demostración.</em> En el modelo conjuntivo, cada término de la unión que define rotas(σ) aparece también en rotas(τ): las opciones fijadas en σ siguen fijadas igual en τ, y una interacción con sus dos ranuras fijadas en σ también las tiene fijadas en τ. Luego rotas(σ) ⊆ rotas(τ), y si F<sub>i</sub> no corta a rotas(τ), tampoco corta a rotas(σ). En el modelo disyuntivo, por el mismo argumento, anuladas(σ) ⊆ anuladas(τ). Sea (p, a) el par que hace viva a i en τ. Si p no está fijada en τ, tampoco lo está en σ, porque P_σ ⊆ P_τ. Si está fijada en τ con τ<sub>p</sub> = a, o bien está fijada en σ, y entonces σ<sub>p</sub> = τ<sub>p</sub> = a, o bien no lo está. En todos los casos el mismo par hace viva a i en σ. ∎</p>
+<p><em>Demostración.</em> En el modelo conjuntivo, cada término de la unión que define rotas(σ) aparece también en rotas(τ): las opciones fijadas en σ siguen fijadas igual en τ, y una interacción con sus dos ranuras fijadas en σ también las tiene fijadas en τ. Luego rotas(σ) ⊆ rotas(τ), y si F<sub>i</sub> no corta a rotas(τ), tampoco corta a rotas(σ). En el modelo disyuntivo, por el mismo argumento, anuladas(σ) ⊆ anuladas(τ). Sea (p, a) el par que hace viva a i en τ. Si p no está fijada en τ, tampoco lo está en σ, porque P<sub>σ</sub> ⊆ P<sub>τ</sub>. Si está fijada en τ con τ<sub>p</sub> = a, o bien está fijada en σ, y entonces σ<sub>p</sub> = τ<sub>p</sub> = a, o bien no lo está. En todos los casos el mismo par hace viva a i en σ. ∎</p>
 <p><strong>Lema 4.2 (la cota es admisible y exacta en las hojas).</strong> Para toda asignación parcial σ y toda configuración c ⊒ σ, Acc(c) ≤ UB(σ). Además, si c es completa, UB(c) = Acc(c).</p>
 <p><em>Demostración.</em> Si c es completa, todas las ranuras están fijadas. En el modelo conjuntivo, rotas(c) es el conjunto de familias que c rompe, y una instancia está viva si y solo si pasa. En el disyuntivo no queda ninguna ranura sin fijar, así que una instancia está viva si y solo si no está anulada y alguno de sus pares se cumple, es decir, si y solo si pasa. Luego UB(c) = Acc(c). Si c ⊒ σ, por el Lema 4.1 las instancias que pasan con c, que son vivas(c), están contenidas en vivas(σ); al dividir entre n, Acc(c) ≤ UB(σ). ∎</p>
 <p>La admisibilidad se apoya solo en la monotonía: fijar más ranuras nunca hace pasar una instancia que ya no podía pasar, porque las interacciones del generador solo rompen. En la familia de la reducción desde 3-SAT, UB(σ) es la fracción de cláusulas que la asignación parcial todavía no ha falsificado.</p>
@@ -419,7 +420,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p>Sea V el conjunto de configuraciones ya <strong>resueltas</strong>: las hojas evaluadas, las descartadas y las de los subárboles descartados. Al comienzo de cada iteración del ciclo se cumplen cuatro propiedades:</p>
 <ul>
 <li><strong>(I1) Partición.</strong> C es la unión disjunta de V y de las hojas de cada σ que está en la pila.</li>
-<li><strong>(I2) Mejor.</strong> mejor es la mayor precisión entre las hojas evaluadas (−1 si no hay ninguna), y mejor<sub>c</sub> es una hoja evaluada que la alcanza.</li>
+<li><strong>(I2) Mejor.</strong> mejor es la mayor precisión entre las hojas evaluadas (−1 si no hay ninguna), y <code>mejor_c</code> es una hoja evaluada que la alcanza.</li>
 <li><strong>(I3) Nada resuelto supera a la mejor.</strong> Para toda c ∈ V, Acc(c) ≤ mejor.</li>
 <li><strong>(I4) La cota guardada es válida.</strong> Para cada (σ, u) de la pila y toda c ⊒ σ, Acc(c) ≤ u.</li>
 </ul>
@@ -431,7 +432,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <li><em>Nodo interno descartado</em> (UB(σ) ≤ mejor). Por el Lema 4.2, toda c ⊒ σ cumple Acc(c) ≤ UB(σ) ≤ mejor; todas sus hojas pasan a V y se conserva (I3).</li>
 <li><em>Nodo interno expandido.</em> Sus hijos entran a la pila con u = UB(σ). Las hojas de σ son la unión disjunta de las hojas de sus hijos, y toda c que extiende a un hijo también extiende a σ, así que Acc(c) ≤ UB(σ) por el Lema 4.2: se conservan (I1) y (I4).</li>
 </ol>
-<p><strong>Terminación.</strong> Cada nodo entra a la pila a lo sumo una vez, porque solo lo mete su padre, y en cada iteración sale uno. El árbol tiene N nodos, así que el ciclo termina tras a lo sumo N iteraciones. Al terminar la pila está vacía; por (I1), V = C; por (I3), Acc(c) ≤ mejor para toda c ∈ C; y por (I2), mejor = Acc(mejor<sub>c</sub>).</p>
+<p><strong>Terminación.</strong> Cada nodo entra a la pila a lo sumo una vez, porque solo lo mete su padre, y en cada iteración sale uno. El árbol tiene N nodos, así que el ciclo termina tras a lo sumo N iteraciones. Al terminar la pila está vacía; por (I1), V = C; por (I3), Acc(c) ≤ mejor para toda c ∈ C; y por (I2), mejor = Acc(<code>mejor_c</code>).</p>
 <p><strong>Teorema 4.3 (correctitud).</strong> El Algoritmo 1 devuelve una configuración de precisión máxima: la poda nunca descarta el óptimo. ∎</p>
 <h3>Función de Eficiencia por Conteo</h3>
 <p><strong>Peor caso, ninguna poda.</strong> Se visitan todos los nodos. Solo las hojas consultan, n consultas cada una, y cada nodo interno calcula una cota:</p>
@@ -485,22 +486,22 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <td>Calibrado 24 %</td>
 <td>30</td>
 <td>32.768</td>
-<td>0,11 % [0,02 %; 0,20 %]</td>
-<td>0,02 % [0,00 %; 0,02 %]</td>
+<td>0,11 % [0,018 %; 0,20 %]</td>
+<td>0,017 % [0,0031 %; 0,024 %]</td>
 </tr>
 <tr>
 <td>Calibrado 28 %</td>
 <td>25</td>
 <td>32.768</td>
-<td>0,26 % [0,01 %; 0,73 %]</td>
-<td>0,01 % [0,01 %; 0,02 %]</td>
+<td>0,26 % [0,012 %; 0,73 %]</td>
+<td>0,0092 % [0,0061 %; 0,024 %]</td>
 </tr>
 <tr>
 <td>Conjuntivo, toda opción rompe alguna familia</td>
 <td>30</td>
 <td>32.768</td>
-<td>0,55 % [0,02 %; 1,90 %]</td>
-<td>0,24 % [0,00 %; 0,75 %]</td>
+<td>0,55 % [0,024 %; 1,90 %]</td>
+<td>0,24 % [0,0031 %; 0,75 %]</td>
 </tr>
 <tr>
 <td>Disyuntivo aleatorio</td>
@@ -514,28 +515,28 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <td>10</td>
 <td>1.024</td>
 <td>2,60 % [0,20 %; 7,42 %]</td>
-<td>1,53 % [0,10 %; 4,10 %]</td>
+<td>1,53 % [0,098 %; 4,10 %]</td>
 </tr>
 <tr>
 <td>3-SAT, v = 12, razón 4,26</td>
 <td>10</td>
 <td>4.096</td>
 <td>0,64 % [0,20 %; 1,98 %]</td>
-<td>0,48 % [0,07 %; 1,83 %]</td>
+<td>0,48 % [0,073 %; 1,83 %]</td>
 </tr>
 <tr>
 <td>3-SAT, v = 14, razón 4,26</td>
 <td>10</td>
 <td>16.384</td>
-<td>0,18 % [0,06 %; 0,59 %]</td>
-<td>0,13 % [0,03 %; 0,48 %]</td>
+<td>0,18 % [0,061 %; 0,59 %]</td>
+<td>0,13 % [0,031 %; 0,48 %]</td>
 </tr>
 <tr>
 <td>3-SAT, v = 16, razón 4,26</td>
 <td>10</td>
 <td>65.536</td>
-<td>0,10 % [0,02 %; 0,33 %]</td>
-<td>0,07 % [0,01 %; 0,24 %]</td>
+<td>0,095 % [0,020 %; 0,33 %]</td>
+<td>0,073 % [0,012 %; 0,24 %]</td>
 </tr>
 </tbody>
 </table>
@@ -552,7 +553,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p><strong>Supuesto.</strong> La temperatura ocupa el <strong>último</strong> nivel del árbol del backtracking: se decide después de las m ranuras del catálogo. Así está implementada la variante y así se midió. El número de hojas no depende de esa posición, pero el de cotas sí, como se muestra al final de esta sección.</p>
 <p><strong>Fuerza bruta.</strong> Por el mismo conteo de la Sección 4.1, Q = n·|T|·k<sup>m</sup> = Θ(n·|C′|).</p>
 <p><strong>Backtracking.</strong> Con el supuesto anterior, el árbol tiene m + 1 niveles de decisión: los m primeros con k hijos por nodo y el último con |T|. Sus hojas son |T|·k<sup>m</sup> y sus nodos internos, los de niveles 0 a m, son Σ<sub>d=0</sub><sup>m</sup> k<sup>d</sup>. En el peor caso:</p>
-<p>Q′<sub>peor</sub> = n·|T|·k<sup>m</sup>,  K′<em>peor = Σ</em>{d=0}<sup>m</sup> k<sup>d</sup> = (k<sup>m+1</sup> − 1)/(k − 1) cotas.  (15)</p>
+<p>Q′<sub>peor</sub> = n·|T|·k<sup>m</sup>,  K′<sub>peor</sub> = Σ<sub>d=0</sub><sup>m</sup> k<sup>d</sup> = (k<sup>m+1</sup> − 1)/(k − 1) cotas.  (15)</p>
 <p>Con la temperatura en el último nivel, el número de cotas no depende de |T|, porque esa capa la forman las hojas, que no calculan cota. La cota del sintético sobre el espacio con k opciones en la última ranura sigue siendo admisible en el espacio restringido a |T| opciones, porque es una cota sobre un conjunto mayor; por eso el Lema 4.1, el Lema 4.2 y el Teorema 4.3 valen sin cambios.</p>
 <p><strong>Medición.</strong> El experimento <code>scripts/fase7_variantes_sinteticas.py</code>, con su plan escrito antes de correr (<code>resultados/fase7_variantes_sinteticas_plan_2.json</code>), verificó las dos fórmulas de dos maneras:</p>
 <ul>
@@ -602,7 +603,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p class="nota"><em>Nota.</em> Peor caso construido, variando k, n y |T| por separado. Fila superior: consultas Q, con la curva teórica n·|T|·k<sup>m</sup> de la Ecuación 15 sin escalar. Fila inferior: tiempo de CPU del oráculo sintético, que no es tiempo de GPU, con la misma función multiplicada por una constante ajustada; con los tamaños más pequeños pesa el costo fijo de cada corrida. Fuente: <code>resultados/fase7_variantes_sinteticas.json</code>.</p>
 <p>Con más niveles de temperatura la fracción evaluada baja, porque el espacio crece en un factor |T| mientras que la poda de los primeros niveles es la misma. El número absoluto de hojas evaluadas, en cambio, puede crecer, y en el peor caso crece en proporción a |T|: agregar la temperatura multiplica por 3 el costo exhaustivo en consultas.</p>
 <p><strong>Si la temperatura estuviera en otro nivel.</strong> Sea q, con 1 ≤ q ≤ m + 1, la posición de la temperatura entre las m + 1 decisiones. El nivel d tiene k<sup>d</sup> nodos si d &lt; q y |T|·k<sup>d−1</sup> si d ≥ q, así que las hojas siguen siendo |T|·k<sup>m</sup> (y Q′<sub>peor</sub> no cambia), pero las cotas son</p>
-<p>K′<em>peor(q) = Σ</em>{d=0}<sup>q−1</sup> k<sup>d</sup> + |T|·Σ<sub>d=q</sub><sup>m</sup> k<sup>d−1</sup> = (k<sup>q</sup> − 1)/(k − 1) + |T|·(k<sup>m</sup> − k<sup>q−1</sup>)/(k − 1).  (16)</p>
+<p>K′<sub>peor</sub>(q) = Σ<sub>d=0</sub><sup>q−1</sup> k<sup>d</sup> + |T|·Σ<sub>d=q</sub><sup>m</sup> k<sup>d−1</sup> = (k<sup>q</sup> − 1)/(k − 1) + |T|·(k<sup>m</sup> − k<sup>q−1</sup>)/(k − 1).  (16)</p>
 <p>Con q = m + 1 el segundo término se anula y se recupera la Ecuación 15. Para cualquier otra posición, K′<sub>peor</sub>(q) − K′<sub>peor</sub>(m + 1) = (|T| − k)·(k<sup>m</sup> − k<sup>q−1</sup>)/(k − 1): el número de cotas pasa a depender de |T|, y es menor al poner la temperatura al final siempre que |T| &lt; k, como en el proyecto. El orden asintótico no cambia, porque las dos expresiones son Θ(n·|C′|) en el peor caso, y la correctitud tampoco: el Lema 4.1 y el Lema 4.2 valen con cualquier orden de las ranuras. Lo que sí puede cambiar es la poda en los casos concretos, porque el orden decide qué ranuras están fijadas cuando se calcula cada cota; las fracciones medidas en la Tabla 7 valen solo para la temperatura al final. La prueba <code>test_cotas_con_la_temperatura_en_cualquier_nivel</code> (<code>pruebas/test_backtracking.py</code>) comprueba la Ecuación 16 contra el conteo de nodos por nivel del código para todas las posiciones.</p></section>
 <section><h1>5. Heurísticas: Diseño, T(n) y Garantías</h1>
 <p>Los algoritmos exactos del Capítulo 4 cuestan Θ(n·k<sup>m</sup>) consultas en el peor caso, demasiado para el modelo real (Sección 2.2). Este capítulo analiza los algoritmos que consultan solo una parte del espacio: Successive Halving (Algoritmo 2), el ascenso por coordenadas guiado por trazas (Algoritmo 3), el recocido simulado como variante del Algoritmo 3, el reparto del presupuesto entre configuraciones (Algoritmo 4) y UCB1 como su variante adaptativa. Para cada uno deduce paso a paso su función de eficiencia en consultas y dice qué garantía tiene, demostrada o citada, o demuestra que no la tiene. Al final describe cómo todos respetan el presupuesto B y compara, con el mismo presupuesto, las estrategias de mejora que se consideraron para el modelo real.</p>
@@ -614,7 +615,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 </ul>
 <p>En todos, la precisión es la exacta del sintético y las consultas se cuentan como con el modelo real.</p>
 <h2>5.1 Algoritmos y Variantes Elegidos</h2>
-<p>El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, y el monitor pidió una variante por algoritmo (J. Manoel, comunicación personal, noviembre de 2026). La Tabla 8 resume la elección.</p>
+<p>El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, con tres variantes: temperatura (Algoritmo 1), UCB1 (Algoritmos 2 y 4) y recocido simulado (Algoritmo 3). El monitor aclaró que los grupos de tres integrantes hacen una variante más sobre el primer algoritmo (J. Manoel, comunicación personal, noviembre de 2026); este trabajo es individual. La Tabla 8 resume la elección.</p>
 <p class="rotulo">Tabla 8</p>
 <p class="titulo-tabla"><em>Algoritmos, Variantes y Justificación</em></p>
 <table>
@@ -659,7 +660,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p><em>Demostración.</em> Se parte la suma en ρ. Cada ronda r &lt; ρ no toca el tope y cuesta 2<sup>R−r</sup>·n₀·2<sup>r</sup> = |S|·n₀; las ρ rondas suman |S|·n₀·ρ. Cada ronda r ≥ ρ cuesta 2<sup>R−r</sup>·n; con j = R − r, suman n·Σ<sub>j=1</sub><sup>R−ρ</sup> 2<sup>j</sup> = n·(2<sup>R−ρ+1</sup> − 2) por la serie geométrica. ∎</p>
 <p>Sin tope (ρ = R), el segundo término se anula y Q<sub>sin</sub> = |S|·n₀·log₂|S|, que es la fórmula del enunciado.</p>
 <p><strong>Corolario 5.3 (orden).</strong> Si ρ ≥ 1, Q<sub>sin</sub> = Θ(|S|·n₀·ρ) = Θ(|S|·n₀·min(log₂|S|, log₂(n/n₀))).</p>
-<p><em>Demostración.</em> Si ρ &lt; R, por la definición de ρ, n ≤ n₀·2^ρ, así que 2<sup>R−ρ</sup> = |S|/2^ρ ≤ |S|·n₀/n y el segundo término es a lo sumo 2·|S|·n₀. Luego |S|·n₀·ρ ≤ Q<sub>sin</sub> ≤ |S|·n₀·(ρ + 2) ≤ 3·|S|·n₀·ρ, con c₁ = 1 y c₂ = 3. Si ρ = R el segundo término es cero. ∎</p>
+<p><em>Demostración.</em> Si ρ &lt; R, por la definición de ρ, n ≤ n₀·2<sup>ρ</sup>, así que 2<sup>R−ρ</sup> = |S|/2<sup>ρ</sup> ≤ |S|·n₀/n y el segundo término es a lo sumo 2·|S|·n₀. Luego |S|·n₀·ρ ≤ Q<sub>sin</sub> ≤ |S|·n₀·(ρ + 2) ≤ 3·|S|·n₀·ρ, con c₁ = 1 y c₂ = 3. Si ρ = R el segundo término es cero. ∎</p>
 <p>El costo es O(|S|·log|S|) «independiente de n» solo mientras no se alcanza el tope; con el tope, el número de rondas caras depende de n/n₀. Si n₀ ≥ n, todas las rondas usan las n instancias y Q<sub>sin</sub> = n·(2|S| − 2) = Θ(|S|·n).</p>
 <p><strong>Proposición 5.4 (costo con reutilización).</strong> Como las muestras están anidadas y el oráculo no cobra dos veces la misma consulta, cada configuración paga solo hasta el n<sub>r</sub> de la última ronda en que se evaluó. En la ronda r se eliminan 2<sup>R−r−1</sup> configuraciones, y el ganador llega a la última ronda:</p>
 <p>Q<sub>con</sub> = Σ<sub>r=0</sub><sup>R−1</sup> 2<sup>R−r−1</sup>·n<sub>r</sub> + n<sub>R−1</sub> = (|S|/2)·n₀·ρ + n·(2<sup>R−ρ</sup> − 1) + min(n₀·2<sup>R−1</sup>, n).  (19)</p>
@@ -975,7 +976,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 </ul>
 <p><strong>Proposición 5.9 (el paisaje).</strong> Acc(x) = 1/n si (x<sub>1</sub>, x<sub>2</sub>) = (0, 0); Acc(x) = 1 si (x<sub>1</sub>, x<sub>2</sub>) = (1, 1); y Acc(x) = 0 en cualquier otro caso.</p>
 <p><em>Demostración.</em> Con (0, 0) solo se activa la interacción que rompe h: fallan las n − 1 instancias con h y pasa la de z. Con (1, 1) nada se rompe. Con (1, 0) o (0, 1) se activa una interacción que rompe {h, z}. Si x<sub>1</sub> ≥ 2 o x<sub>2</sub> ≥ 2, esa opción rompe {h, z}. Las demás ranuras no rompen nada. ∎</p>
-<p><strong>Teorema 5.10 (el Algoritmo 3 queda atrapado).</strong> Desde x⁰ = (0, …, 0), el Algoritmo 3 devuelve una configuración con Acc = 1/n, mientras que el óptimo vale 1, con cualquier orden de ranuras, número de pasadas, poda, umbral y desempate. Converge en la primera pasada, con exactamente n·[1 + m(k − 1)] consultas solicitadas, más n·(|T| − 1) con temperaturas. Como n es arbitrario, para todo ρ &gt; 0 hay un caso con Acc(devuelta)/Acc* = 1/n &lt; ρ: el Algoritmo 3 no tiene una razón de aproximación constante.</p>
+<p><strong>Teorema 5.10 (el Algoritmo 3 queda atrapado).</strong> Desde x⁰ = (0, …, 0), el Algoritmo 3 devuelve una configuración con Acc = 1/n, mientras que el óptimo vale 1, con cualquier orden de ranuras, número de pasadas, poda, umbral y desempate. Converge en la primera pasada, con exactamente n·[1 + m(k − 1)] consultas solicitadas, más n·(|T| − 1) con temperaturas. Como n es arbitrario, para todo γ &gt; 0 hay un caso con Acc(devuelta)/Acc* = 1/n &lt; γ: el Algoritmo 3 no tiene una razón de aproximación constante.</p>
 <p><em>Demostración.</em> Por la Proposición 5.9, cambiar la ranura 1 o la 2 desde x⁰ da Acc = 0 &lt; 1/n, y cambiar otra ranura da 1/n, un empate. Ningún cambio mejora estrictamente, así que la primera pasada no mueve x y el algoritmo converge. En las ranuras 1 y 2 ningún cambio empata, y en las demás todas las opciones producen las mismas trazas, así que tampoco el desempate por trazas mueve x. La poda solo quita evaluaciones. El conteo es el del Lema 5.6 con una pasada. ∎</p>
 <p>Para llegar al óptimo hay que cambiar dos ranuras a la vez, de (0, 0) a (1, 1): cada cambio individual cruza un valle de precisión 0. Es la forma más simple de dependencia entre ranuras, y motivó los movimientos de dos ranuras de la Sección 5.8. El caso cumple la monotonía del Capítulo 4, así que el Algoritmo 1 sigue siendo exacto en él. El teorema no depende de ninguna hipótesis de complejidad; la NP-dureza (Capítulo 3) dice además que ninguna heurística polinomial puede garantizar más de 7/8 en general, salvo P = NP.</p>
 <h2>5.4 Variante del Algoritmo 3: Recocido Simulado</h2>
@@ -1144,8 +1145,8 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p>Los casos probados son las cuatro variantes, los dos conjuntos y los presupuestos B = b·|S| con b ∈ {2, 4, 8, 16, 32}: 40 combinaciones, con 3 casos por variante y 100 permutaciones por caso. En todos los casos probados en que fue factible, Successive Halving tuvo mayor probabilidad de acierto y menor regret que los otros dos esquemas, también variante por variante. UCB1 igualó o superó al reparto uniforme en el promedio de las variantes en todos los presupuestos probados, pero no en cada variante: hubo 3 excepciones, en el calibrado 24 %, con la muestra al azar y b = 4, mayor regret (acierto de 8,0 % frente a 8,0 %; regret de 4,35 frente a 4,34 puntos); en el disyuntivo, con la muestra al azar y b = 8, menor probabilidad de acierto (acierto de 3,7 % frente a 4,0 %; regret de 7,06 frente a 7,68 puntos); en el disyuntivo, con la muestra al azar y b = 16, menor probabilidad de acierto (acierto de 5,3 % frente a 6,0 %; regret de 5,69 frente a 6,18 puntos). Son diferencias pequeñas, de menos de un punto. Con los B más pequeños, Successive Halving no es factible y los otros dos eligen casi al azar. El costo en consultas no explica la diferencia, porque los tres gastan B: la diferencia está en dónde se gastan.</p>
 <h2>5.6 Variante del Algoritmo 4: UCB1</h2>
 <p><strong>Definición</strong> (Auer et al., 2002, Figura 1, p. 237). Cada configuración es un brazo, y jugarlo es evaluarla en su siguiente instancia, con recompensa 1 si la respuesta cumple todas las restricciones y 0 si no. Primero se juega cada brazo una vez; después, el brazo j que maximiza</p>
-<p>x̄_j + √(2·ln t / n<sub>j</sub>),  (23)</p>
-<p>donde x̄_j es su recompensa media, n<sub>j</sub> el número de veces que se ha jugado y t el total de jugadas. En este proyecto, un brazo que ya usó las n instancias se conoce con exactitud y no se vuelve a jugar, y al agotar B se recomienda el brazo más jugado (en empate, el de mayor media).</p>
+<p>x̄<sub>j</sub> + √(2·ln t / n<sub>j</sub>),  (23)</p>
+<p>donde x̄<sub>j</sub> es su recompensa media, n<sub>j</sub> el número de veces que se ha jugado y t el total de jugadas. En este proyecto, un brazo que ya usó las n instancias se conoce con exactitud y no se vuelve a jugar, y al agotar B se recomienda el brazo más jugado (en empate, el de mayor media).</p>
 <p><strong>Proposición 5.13 (función de eficiencia).</strong> Con K = |S| brazos, n instancias y B ≥ K, UCB1 hace exactamente Q = min(B, K·n) consultas (y ninguna si B &lt; K). En CPU cuesta Θ(K·(Q − K) + n + K) operaciones.</p>
 <p><em>Demostración.</em> Paso a paso: la inicialización juega los K brazos, t = K. Cada iteración del ciclo hace exactamente una jugada. El ciclo sigue mientras t &lt; B y queden brazos sin agotar, es decir, mientras Σ<sub>j</sub> n<sub>j</sub> &lt; K·n, porque cada brazo tiene a lo sumo n instancias. Termina cuando una de las dos condiciones se vuelve igualdad, así que el total de jugadas es min(B, K·n). Cada jugada es un par (brazo, instancia) distinto, así que todas son consultas nuevas. En CPU, cada jugada del ciclo calcula el índice de la Ecuación 23 para los K brazos y su máximo, O(K); la permutación de las instancias cuesta O(n), y la recomendación final, O(K). ∎</p>
 <p><strong>Garantía publicada.</strong> Para K brazos con recompensas en [0, 1], independientes y con la misma distribución para cada brazo, el regret esperado de UCB1 después de N jugadas es a lo sumo 8 · Σ<sub>i : μ<sub>i</sub> &lt; μ*</sub> (ln N / Δ<sub>i</sub>) + (1 + π²/3) · Σ<sub>j</sub> Δ<sub>j</sub> (Auer et al., 2002, Teorema 1, p. 237). Su alcance aquí es limitado por dos razones:</p>
@@ -1594,7 +1595,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <td>peor caso |C|·n</td>
 <td>0,36</td>
 <td>1,10</td>
-<td>frente al peor caso: 0,0001 a 0,017</td>
+<td>frente al peor caso: 0,000079 a 0,017</td>
 </tr>
 <tr>
 <td>Algoritmo 1, 3-SAT aleatorio</td>
@@ -1603,7 +1604,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <td>peor caso (|C| − 1)/(k − 1)</td>
 <td>0,48</td>
 <td>1,00</td>
-<td>frente al peor caso: 0,0023 a 0,141</td>
+<td>frente al peor caso: 0,0023 a 0,14</td>
 </tr>
 <tr>
 <td>Algoritmo 1, 3-SAT aleatorio</td>
@@ -1612,7 +1613,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <td>peor caso, ∝ |C|·n</td>
 <td>0,55</td>
 <td>1,10</td>
-<td>frente al peor caso: 0,0009 a 0,065</td>
+<td>frente al peor caso: 0,00090 a 0,065</td>
 </tr>
 <tr>
 <td>Algoritmo 2, Successive Halving</td>
@@ -1783,7 +1784,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <ul>
 <li><strong>Successive Halving frente a n.</strong> La pendiente es 0,13, muy lejos de 1, y aun así coincide con la fórmula exacta: n solo cambia el costo de las rondas que tocan el tope, como predice el Teorema 5.2. Es la medición que refuta la afirmación del enunciado de que el costo no depende de n, y a la vez muestra que depende poco.</li>
 <li><strong>Algoritmo 3.</strong> La fórmula es una cota superior, que supone las I pasadas completas. Con la constante ajustada (0,45 frente a n), los cocientes quedan cerca de 1: las consultas crecen en proporción a la cota, pero el algoritmo hace menos de I pasadas completas, porque converge antes o porque la poda quita evaluaciones.</li>
-<li><strong>Algoritmo 1 en 3-SAT.</strong> Con fórmulas aleatorias de 10 a 20 variables y razón 4,26, las consultas crecen con pendiente 0,36, frente a 1,10 del peor caso, y el cociente frente al peor caso baja de 0,017 a 0,00008. La poda gana cada vez más con el tamaño en estos casos, pero el peor caso sigue siendo Θ(n·|C|) (Teorema 4.4), y ocurre en el caso construido.</li>
+<li><strong>Algoritmo 1 en 3-SAT.</strong> Con fórmulas aleatorias de 10 a 20 variables y razón 4,26, las consultas crecen con pendiente 0,36, frente a 1,10 del peor caso, y el cociente frente al peor caso baja de 0,017 a 0,000079. La poda gana cada vez más con el tamaño en estos casos, pero el peor caso sigue siendo Θ(n·|C|) (Teorema 4.4), y ocurre en el caso construido.</li>
 </ul>
 <p><strong>Tiempo de CPU.</strong> En las filas ajustadas, los cocientes entre el tiempo observado y el modelo a·(evaluaciones) + b·Q quedan entre 0,65 y 1,30. En 9 de las 12 filas ajustadas, la desviación mayor está en el tamaño más pequeño, donde las corridas duran milisegundos y pesan las variaciones del sistema operativo. En las otras 3, Successive Halving frente a n y el Algoritmo 3 frente a n y frente a m, está en un tamaño intermedio; en el Algoritmo 3 las consultas también se apartan de la cota, porque el número de pasadas cambia de un tamaño a otro. Cuando la dimensión variada solo cambia el número de consultas por evaluación, como n en el reparto uniforme, la pendiente queda por debajo de 1: el costo fijo de cada evaluación no crece con n. Es el mismo fenómeno que se mide con el modelo real en la Sección 6.3.</p>
 <p>La Figura 4 muestra un caso típico: el peor caso construido del Algoritmo 1, frente a n y frente a |C|, con las tres medidas.</p>
@@ -1989,7 +1990,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 </tr>
 </tbody>
 </table>
-<p class="nota"><em>Nota.</em> Tiempos de la bitácora de cada sesión, que incluyen la carga del modelo y del caché. La numeración de las sesiones se explica en el Apéndice C. Fuente: <code>resultados/fase8_costo_fijo.json</code>, a partir de <code>resultados/fase7_sesiones.json</code> y <code>resultados/fase7_estrategia.json</code>.</p>
+<p class="nota"><em>Nota.</em> Tiempos de la bitácora de cada sesión, que incluyen la carga del modelo y del caché. La numeración de las sesiones se explica en el Apéndice C. Las consultas nuevas son las que anota la bitácora, porque son las que corresponden a esos tiempos, y no coinciden con las del libro de consultas del Apéndice C: en las sesiones 3, 4 y 5, cortadas sin registrar su fin, la bitácora anota menos consultas que el libro, y en la sesión 6 solo cuenta las de la estrategia, mientras que el libro suma 1.519, con las 87 de la validación del paso de entrega. Fuente: <code>resultados/fase8_costo_fijo.json</code>, a partir de <code>resultados/fase7_sesiones.json</code> y <code>resultados/fase7_estrategia.json</code>.</p>
 <p>La conclusión no cambia la elección de la Sección 5.8, que se hizo con el criterio fijado antes de correr, pero sí su lectura: comparar estrategias por consultas favorece a las que hacen muchas evaluaciones pequeñas. Una comparación por tiempo de GPU usaría el costo a + b·n₀ por evaluación. Con un n₀ mayor, la fracción de consultas y la de tiempo se acercan, aunque el tiempo total aumenta (Tabla 18).</p></section>
 <section><h1>7. Experimentos con el Modelo Real</h1>
 <p>Este capítulo reúne los experimentos con el modelo real (<code>Qwen/Qwen3-1.7B</code> en fp16) en Google Colab con una GPU Tesla T4. Tienen tres objetivos: completar el camino del Algoritmo 3 con los verificadores fijados, aplicar la estrategia de mejora elegida en el sintético (Sección 5.8) y medir, en un subespacio pequeño, qué tan lejos queda cada algoritmo del óptimo exacto. Todo el plan, con sus topes de consultas, semillas y criterio de entrega, se escribió y se subió al repositorio el 22 de noviembre de 2026, antes de la primera corrida (<code>resultados/fase7_plan.json</code>), y no se cambió a la vista de los resultados.</p>
@@ -2218,7 +2219,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p>Con las mismas 700 consultas que usó el Algoritmo 3, elegir 7 configuraciones al azar da en esperanza un regret de 1,52 puntos, frente a 5, y elige una óptima con probabilidad 40 %. Successive Halving usa menos consultas que el Algoritmo 3 con los tres valores de n₀; con los dos mayores tiene además menor regret medio, y con el menor, mayor. Estas conclusiones valen para <strong>un</strong> subespacio de 32 configuraciones y <strong>una</strong> corrida determinista del Algoritmo 3, así que no se generalizan al espacio completo. Muestran, sin embargo, que el estancamiento del Algoritmo 3 con el modelo real no es solo teórico.</p>
 <p><strong>Versión de transformers.</strong> La versión de los paquetes no quedó registrada en esta sesión, pero dos indicios apuntan a transformers 5.25.0, y no a la 5.24.1 de las Secciones 7.2 y 7.3. El primero son las fechas: la sesión empezó después de que se publicara 5.25.0. El segundo son las trazas. Al cargar el modelo, la salida guardada del paso (d) (<code>notebooks/ejecuciones/lanzador_fase7_2026-12-01_subespacio.ipynb</code>) muestra descargas adicionales del Hub, «Fetching 7 files» y «Fetching 21 files». Las mismas descargas aparecen en la corrida del diagnóstico con 5.25.0, donde un aviso de la biblioteca <code>kernels</code> las identifica como <code>kernels-community/activation</code>, y en la ejecución del notebook de evaluación que dio 14/87. En cambio, con 5.24.1 solo aparece la descarga del modelo, «Fetching 2 files»: así ocurre en el notebook de evaluación con las versiones fijadas, que imprime la versión, y en las sesiones 1 a 3 del lanzador, que según las fechas corrieron con 5.24.1. Las trazas indican, entonces, que esta sesión corrió con 5.25.0, aunque la versión no quedó registrada. La Sección 7.6 muestra que esas dos versiones generan algunos textos distintos. El análisis del subespacio es consistente, porque todas sus respuestas son de la misma sesión, pero sus precisiones no se comparan con las de las Secciones 7.2 y 7.3 como si vinieran del mismo entorno.</p>
 <h2>7.5 Variantes con Datos Reales y Temperatura</h2>
-<p>El monitor pidió una variante por algoritmo (J. Manoel, comunicación personal, noviembre de 2026). La Sección 5.1 las presenta y las Secciones 4.3 y 5.4 las analizan en el sintético. Aquí se prueban con datos reales en dos niveles más: sobre la tabla de respuestas del subespacio, sin GPU, y con un experimento pequeño con el modelo.</p>
+<p>La Sección 5.1 presenta las tres variantes y las Secciones 4.3 y 5.4 las analizan en el sintético. Aquí se prueban con datos reales en dos niveles más: sobre la tabla de respuestas del subespacio, sin GPU, y con un experimento pequeño con el modelo.</p>
 <p><strong>Sobre la tabla del subespacio.</strong> <code>OraculoTabla</code> responde con los veredictos ya medidos en la Sección 7.4, así que cada método puede repetirse muchas veces sin consultas nuevas. El plan se subió antes de correr (<code>resultados/fase7_variantes_plan.json</code>) y declara que se escribió conociendo las precisiones agregadas del subespacio. La Tabla 22 da el regret medio y la probabilidad de elegir una configuración óptima con tres presupuestos.</p>
 <p class="rotulo">Tabla 22</p>
 <p class="titulo-tabla"><em>Variantes con el Mismo Presupuesto sobre la Tabla Real del Subespacio</em></p>
@@ -2346,7 +2347,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <p><strong>Lo que el contraejemplo predice y lo que se observó.</strong> El Teorema 5.10 predice que, con interacciones fuertes, un método que cambia una ranura a la vez puede quedar atrapado sin importar el orden ni la poda. Con datos reales el atrapamiento es más débil. Sin poda, desde el mismo inicio, 80,8 % de los órdenes de ranuras llegan a una configuración óptima del subespacio; pero el orden de la primera entrega es uno de los que no lo logran, y termina en el único óptimo local no global (Sección 7.5). La predicción teórica describe el peor caso; lo observado es un caso intermedio, en que el resultado depende del orden y del punto de partida.</p>
 <p><strong>Escapar del óptimo local.</strong> La estrategia elegida en el sintético calibrado ataca las dos causas: evalúa movimientos de dos ranuras, que el Algoritmo 3 no hace, y usa Successive Halving para pagar ese vecindario de 490 configuraciones con pocas consultas. En el sintético mejoró en promedio 4,63 puntos al Algoritmo 3 (Sección 5.8). Con el modelo real, el primer filtro encontró un movimiento doble que subió la precisión en búsqueda de 13 % a 17 %, una mejora de 4 puntos (Sección 7.3). Es del mismo orden que lo previsto, pero es <strong>una</strong> corrida, y la mejora no es estadísticamente significativa (Sección 7.6).</p>
 <h2>8.2 La Distancia al Techo Indicado por el Monitor</h2>
-<p>Según el monitor, la precisión máxima alcanzable en búsqueda está entre 24 a 28 % (J. Manoel, comunicación personal, noviembre de 2026). No es un resultado de este proyecto, que no calculó el óptimo del espacio completo: hacerlo por fuerza bruta costaría 3.276.800 consultas (Sección 2.2). Si el techo es correcto, la mejor configuración encontrada, con 17 %, queda entre 7 y 11 puntos por debajo. Hay tres explicaciones posibles, que no se comprobaron:</p>
+<p>Según el monitor, la precisión máxima alcanzable en búsqueda está entre 24 y 28 % (J. Manoel, comunicación personal, noviembre de 2026). No es un resultado de este proyecto, que no calculó el óptimo del espacio completo: hacerlo por fuerza bruta costaría 3.276.800 consultas (Sección 2.2). Si el techo es correcto, la mejor configuración encontrada, con 17 %, queda entre 7 y 11 puntos por debajo. Hay tres explicaciones posibles, que no se comprobaron:</p>
 <ol>
 <li><strong>El vecindario es local.</strong> La estrategia solo mira configuraciones a dos cambios de la actual. Si el óptimo está más lejos, o el camino hacia él pasa por configuraciones peores, no lo alcanza.</li>
 <li><strong>El filtro es ruidoso.</strong> Con n₀ = 2 instancias en la primera ronda, una o dos instancias no separan a configuraciones de precisión baja. En el sintético calibrado, Successive Halving con ese n₀ sobre el vecindario doble no eligió una configuración óptima en el 46,5 % de las permutaciones (Sección 5.2). El ganador del segundo filtro, con 15 %, pudo no ser el mejor vecino.</li>
@@ -2524,6 +2525,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <section class="referencias salto"><h1>Referencias</h1>
 <p>Agrawal, L. A., Tan, S., Soylu, D., Ziems, N., Khare, R., Opsahl-Ong, K., Singhvi, A., Shandilya, H., Ryan, M. J., Jiang, M., Potts, C., Sen, K., Dimakis, A. G., Stoica, I., Klein, D., Zaharia, M., y Khattab, O. (2025). <em>GEPA: Reflective prompt evolution can outperform reinforcement learning</em> (arXiv:2507.19457). arXiv. https://arxiv.org/abs/2507.19457</p>
 <p>Allen Institute for AI. (2026). <em>open-instruct</em> (commit a4cd966) [Software]. GitHub. https://github.com/allenai/open-instruct</p>
+<p>Anthropic. (2026). <em>Claude Code</em> (Claude Opus 5.5) [Asistente de programación basado en un modelo de lenguaje grande]. https://claude.com/claude-code</p>
 <p>Auer, P., Cesa-Bianchi, N., y Fischer, P. (2002). Finite-time analysis of the multiarmed bandit problem. <em>Machine Learning, 47</em>(2–3), 235–256. https://doi.org/10.1023/A:1013689704352</p>
 <p>Chang, Y., y Chen, X. (2026). <em>Naive prompt optimization: Rethinking the need for complex prompt search</em> (arXiv:2608.27266). arXiv. https://arxiv.org/abs/2608.27266</p>
 <p>Cook, S. A. (1971). The complexity of theorem-proving procedures. En <em>Proceedings of the Third Annual ACM Symposium on Theory of Computing</em> (pp. 151–158). Association for Computing Machinery. https://doi.org/10.1145/800157.805047</p>
@@ -2749,7 +2751,7 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 </tr>
 <tr>
 <td>«k<sub>max</sub> = 4» opciones por ranura</td>
-<td>El catálogo tiene más</td>
+<td>El catálogo del curso tiene más opciones por ranura que las cuatro que supone el enunciado</td>
 <td>k = 8 en todas las ranuras (Sección 2.1)</td>
 </tr>
 <tr>

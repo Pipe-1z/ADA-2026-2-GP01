@@ -74,7 +74,7 @@ def fraccion(p, n):
 
 
 def caso(m=None, k=None, n=None, semilla=None):
-    """Caso conjuntivo sin opciones limpias y con interacciones (el óptimo no es trivial)."""
+    """Caso conjuntivo exigente (toda opción rompe alguna familia), con interacciones (el óptimo no es trivial)."""
     return generar_conjuntivo(m or P.m, k or P.k, n or P.n, P.semilla if semilla is None else semilla,
                               limpias_por_ranura=0, interacciones=6)
 

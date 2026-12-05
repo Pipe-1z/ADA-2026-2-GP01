@@ -72,7 +72,7 @@ El enunciado del proyecto (`docs/referencia/Proyecto_ADAG1.docx`) tiene cifras q
 | Instancias de búsqueda, «n = 150» | El repositorio trae otra partición | 100 de búsqueda, 87 de validación y 263 descartadas, de 450 (Sección 2.1) |
 | Ejemplo de Successive Halving: «Para \|C\| = 144 y n₀ = 2» y «T(3840, 2) = 3840 · 2 · log₂ 3840 = 91444» | Anuncia un tamaño y calcula con otro, trunca el resultado, supone mitades exactas e ignora el tope de n | Conteo exacto con el tope, que sí depende de n (Sección 5.2, Tabla 9) |
 | Espacio con temperatura, «\|C\| = 432» | Parte del tamaño equivocado del ejemplo | Con 3 temperaturas, \|C′\| = 32.768 · 3 = 98.304 (Sección 2.5) |
-| «k_max = 4» opciones por ranura | El catálogo tiene más | k = 8 en todas las ranuras (Sección 2.1) |
+| «k_max = 4» opciones por ranura | El catálogo del curso tiene más opciones por ranura que las cuatro que supone el enunciado | k = 8 en todas las ranuras (Sección 2.1) |
 | Evaluaciones por pasada del Algoritmo 3, «Σ k_i» | La opción actual no se vuelve a evaluar | Σ (k_i − 1) = 35, no Σ k_i = 40 (Lema 5.6) |
 | Costo del Algoritmo 3, «O(I · k_max · n₀)» | Falta el factor m, que no es constante cuando m es parte de la entrada | O(I·m·k·n) (Lema 5.6) |
 | Reducción desde «Cobertura Máxima» | La guía de la primera entrega fija 3-SAT, y la construcción del enunciado está incompleta | La reducción principal es desde 3-SAT (Capítulo 3); la de Cobertura Máxima se repara y se demuestra en la Sección 3.5 |

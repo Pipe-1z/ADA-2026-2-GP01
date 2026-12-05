@@ -75,7 +75,7 @@ Con este orden, las hojas que no se descartan se visitan en orden lexicográfico
 Sea V el conjunto de configuraciones ya **resueltas**: las hojas evaluadas, las descartadas y las de los subárboles descartados. Al comienzo de cada iteración del ciclo se cumplen cuatro propiedades:
 
 - **(I1) Partición.** C es la unión disjunta de V y de las hojas de cada σ que está en la pila.
-- **(I2) Mejor.** mejor es la mayor precisión entre las hojas evaluadas (−1 si no hay ninguna), y mejor_c es una hoja evaluada que la alcanza.
+- **(I2) Mejor.** mejor es la mayor precisión entre las hojas evaluadas (−1 si no hay ninguna), y `mejor_c` es una hoja evaluada que la alcanza.
 - **(I3) Nada resuelto supera a la mejor.** Para toda c ∈ V, Acc(c) ≤ mejor.
 - **(I4) La cota guardada es válida.** Para cada (σ, u) de la pila y toda c ⊒ σ, Acc(c) ≤ u.
 
@@ -88,7 +88,7 @@ Sea V el conjunto de configuraciones ya **resueltas**: las hojas evaluadas, las 
 3. *Nodo interno descartado* (UB(σ) ≤ mejor). Por el Lema 4.2, toda c ⊒ σ cumple Acc(c) ≤ UB(σ) ≤ mejor; todas sus hojas pasan a V y se conserva (I3).
 4. *Nodo interno expandido.* Sus hijos entran a la pila con u = UB(σ). Las hojas de σ son la unión disjunta de las hojas de sus hijos, y toda c que extiende a un hijo también extiende a σ, así que Acc(c) ≤ UB(σ) por el Lema 4.2: se conservan (I1) y (I4).
 
-**Terminación.** Cada nodo entra a la pila a lo sumo una vez, porque solo lo mete su padre, y en cada iteración sale uno. El árbol tiene N nodos, así que el ciclo termina tras a lo sumo N iteraciones. Al terminar la pila está vacía; por (I1), V = C; por (I3), Acc(c) ≤ mejor para toda c ∈ C; y por (I2), mejor = Acc(mejor_c).
+**Terminación.** Cada nodo entra a la pila a lo sumo una vez, porque solo lo mete su padre, y en cada iteración sale uno. El árbol tiene N nodos, así que el ciclo termina tras a lo sumo N iteraciones. Al terminar la pila está vacía; por (I1), V = C; por (I3), Acc(c) ≤ mejor para toda c ∈ C; y por (I2), mejor = Acc(`mejor_c`).
 
 **Teorema 4.3 (correctitud).** El Algoritmo 1 devuelve una configuración de precisión máxima: la poda nunca descarta el óptimo. ∎
 
@@ -148,14 +148,14 @@ El script `scripts/fase3_backtracking.py` corrió el Algoritmo 1 con los dos ór
 | Familia de casos | Casos | Hojas del peor caso | Orden por índice | Orden por cota |
 |---|---|---|---|---|
 | Peor caso construido | 1 | 32.768 | 100,00 % [100,00 %; 100,00 %] | 100,00 % [100,00 %; 100,00 %] |
-| Calibrado 24 % | 30 | 32.768 | 0,11 % [0,02 %; 0,20 %] | 0,02 % [0,00 %; 0,02 %] |
-| Calibrado 28 % | 25 | 32.768 | 0,26 % [0,01 %; 0,73 %] | 0,01 % [0,01 %; 0,02 %] |
-| Conjuntivo, toda opción rompe alguna familia | 30 | 32.768 | 0,55 % [0,02 %; 1,90 %] | 0,24 % [0,00 %; 0,75 %] |
+| Calibrado 24 % | 30 | 32.768 | 0,11 % [0,018 %; 0,20 %] | 0,017 % [0,0031 %; 0,024 %] |
+| Calibrado 28 % | 25 | 32.768 | 0,26 % [0,012 %; 0,73 %] | 0,0092 % [0,0061 %; 0,024 %] |
+| Conjuntivo, toda opción rompe alguna familia | 30 | 32.768 | 0,55 % [0,024 %; 1,90 %] | 0,24 % [0,0031 %; 0,75 %] |
 | Disyuntivo aleatorio | 30 | 32.768 | 99,99 % [99,90 %; 100,00 %] | 99,99 % [99,90 %; 100,00 %] |
-| 3-SAT, v = 10, razón 4,26 | 10 | 1.024 | 2,60 % [0,20 %; 7,42 %] | 1,53 % [0,10 %; 4,10 %] |
-| 3-SAT, v = 12, razón 4,26 | 10 | 4.096 | 0,64 % [0,20 %; 1,98 %] | 0,48 % [0,07 %; 1,83 %] |
-| 3-SAT, v = 14, razón 4,26 | 10 | 16.384 | 0,18 % [0,06 %; 0,59 %] | 0,13 % [0,03 %; 0,48 %] |
-| 3-SAT, v = 16, razón 4,26 | 10 | 65.536 | 0,10 % [0,02 %; 0,33 %] | 0,07 % [0,01 %; 0,24 %] |
+| 3-SAT, v = 10, razón 4,26 | 10 | 1.024 | 2,60 % [0,20 %; 7,42 %] | 1,53 % [0,098 %; 4,10 %] |
+| 3-SAT, v = 12, razón 4,26 | 10 | 4.096 | 0,64 % [0,20 %; 1,98 %] | 0,48 % [0,073 %; 1,83 %] |
+| 3-SAT, v = 14, razón 4,26 | 10 | 16.384 | 0,18 % [0,061 %; 0,59 %] | 0,13 % [0,031 %; 0,48 %] |
+| 3-SAT, v = 16, razón 4,26 | 10 | 65.536 | 0,095 % [0,020 %; 0,33 %] | 0,073 % [0,012 %; 0,24 %] |
 
 *Nota.* Media de la fracción de hojas evaluadas y, entre corchetes, mínimo y máximo sobre los casos. La fracción de consultas es la misma, porque cada hoja cuesta n consultas. Las familias calibradas reproducen la precisión inicial y la mejor encontrada en el benchmark (Sección 5.8), con óptimos de 24 % y 28 %. Fuente: `resultados/fase3_backtracking.json`.
 

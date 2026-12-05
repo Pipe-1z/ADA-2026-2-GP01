@@ -105,8 +105,22 @@ def capitulos(generado=None):
     return cuerpo + refs + apend
 
 
-SIMPLE = re.compile(r"(?<=[\w)\]|′*∗])([_^])(\([^()]*\)|[A-Za-z0-9′∗*]+)")
+# Base: una letra (también con tilde o barra combinadas, como x̄ o Â), un dígito, un paréntesis, una llave
+# ({0, 1}^v) o una prima.
+# Índice: letras latinas o griegas, dígitos, primas y asteriscos (x_1, P_σ, k_p, x̄_j, 2^R).
+SIMPLE = re.compile(r"(?<=[\w)\]}|′*∗̂̄])([_^])(\([^()]*\)|[A-Za-z0-9α-ωΑ-Ω′∗*]+)")
 LLAVES = re.compile(r"([_^])\{([^{}]*)\}")
+# Lo que Markdown no debe tocar al escapar los guiones bajos: bloques e incrustaciones de código, destinos de
+# enlaces e imágenes y comentarios.
+PROTEGIDO = re.compile(r"(```.*?```|`[^`\n]*`|\]\([^)]*\)|<!--.*?-->)", re.S)
+
+
+def escapar_guiones(texto):
+    """Escapa los «_» de la notación (Q′_peor, Σ_{d=0}) para que Markdown no los tome como cursiva.
+
+    Las plantillas no usan «_» para la cursiva (usan «*»), así que todo «_» fuera del código es notación."""
+    partes = PROTEGIDO.split(texto)
+    return "".join(x if i % 2 else x.replace("_", "\\_") for i, x in enumerate(partes))
 
 
 def indices(html):
@@ -127,7 +141,7 @@ def indices(html):
 
 
 def a_html(texto):
-    html = indices(markdown.markdown(texto, extensions=["tables", "sane_lists", "fenced_code"], output_format="html5"))
+    html = indices(markdown.markdown(escapar_guiones(texto), extensions=["tables", "sane_lists", "fenced_code"], output_format="html5"))
     # Títulos de tablas y figuras (APA): «Tabla N» en negrita en su línea y el título en cursiva debajo,
     # sin sangría. En el Markdown pueden venir en el mismo párrafo o en dos.
     html = re.sub(r"<p><strong>((?:Tabla|Figura) \d+)</strong>\s*(?:</p>\s*<p>)?<em>((?:(?!</p>).)*)</em></p>",

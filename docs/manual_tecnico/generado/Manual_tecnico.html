@@ -43,7 +43,8 @@ p.figura img { max-width: 100%; max-height: 6.2in; }
 <section class="salto"><h1>1. Propósito y Alcance</h1>
 <p>Este manual describe cómo está construida la solución del Proyecto Oráculo en su entrega final y cómo reproducirla sin ayuda de su autor. El problema, propuesto por el curso (DanielMelo404, 2026; JuManoel, 2026), es elegir una opción en cada una de 5 ranuras de un prompt (<code>rol</code>, <code>estrategia</code>, <code>formato</code>, <code>estilo</code>, <code>cierre</code>), con 8 opciones cada una, más una temperatura de generación, de modo que el modelo <code>Qwen/Qwen3-1.7B</code> (Qwen Team, 2025) cumpla todas las restricciones verificables del mayor número posible de instancias, gastando pocas consultas al modelo.</p>
 <p>La configuración entregada en <code>entrega.json</code> es (5, 7, 0, 5, 1) con temperatura 0,0. Es la mejor configuración encontrada, no una configuración óptima: logra 17 % en las 100 instancias de búsqueda y 14,9 % (13/87) en las de validación. El análisis, las demostraciones y los experimentos están en el informe técnico final (<code>docs/Informe_tecnico_final_APA.pdf</code>); este manual se limita a lo necesario para instalar, ejecutar, probar y mantener el código.</p>
-<p>El código está en el fork <code>Pipe-1z/ADA-2026-2-GP01</code>, rama <code>main</code> (Henao, 2026). Como en el informe, ningún número de este manual está escrito a mano: cada uno sale de un archivo de <code>resultados/</code>, de la salida guardada de un notebook o del propio repositorio, y lo inserta <code>scripts/informe/armar.py</code> (Sección 5.5).</p></section>
+<p>El código está en el fork <code>Pipe-1z/ADA-2026-2-GP01</code>, rama <code>main</code> (Henao, 2026). Como en el informe, ningún número de este manual está escrito a mano: cada uno sale de un archivo de <code>resultados/</code>, de la salida guardada de un notebook o del propio repositorio, y lo inserta <code>scripts/informe/armar.py</code> (Sección 5.5).</p>
+<p><strong>Uso de herramientas de inteligencia artificial.</strong> El código, las pruebas, los scripts y los borradores de este manual se escribieron con ayuda de Claude Code, un asistente de programación basado en un modelo de lenguaje (Anthropic, 2026). El autor tomó las decisiones de diseño, supervisó el trabajo, revisó cada texto y verificó el funcionamiento con las pruebas del repositorio (Sección 6) y con las corridas documentadas. La responsabilidad por el contenido es del autor.</p></section>
 <section><h1>2. Entorno</h1>
 <p>La solución tiene dos entornos. Los experimentos con el modelo real que entran al informe, y la evaluación que corre la docente, se ejecutan en Google Colab con una GPU T4. El equipo local sirve para el desarrollo, las pruebas y todos los experimentos que no usan el modelo, que son la mayoría. La Tabla 1 resume los dos.</p>
 <p class="rotulo">Tabla 1</p>
@@ -486,11 +487,11 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>fase5_figuras.py</code></td>
-<td>Fase 5: figuras generadas desde resultados/ (nunca se editan a mano).</td>
+<td>Fase 5: figuras generadas desde <code>resultados/</code> (nunca se editan a mano).</td>
 </tr>
 <tr>
 <td><code>fase6_figuras.py</code></td>
-<td>Fase 6: figuras de la validación experimental, generadas desde resultados/fase6<sub>validacion</sub>.json.</td>
+<td>Fase 6: figuras de la validación experimental, generadas desde <code>resultados/fase6_validacion.json</code>.</td>
 </tr>
 <tr>
 <td><code>fase6_validacion.py</code></td>
@@ -510,7 +511,7 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>fase8_costo_fijo.py</code></td>
-<td>Tabla del costo fijo por evaluación (informe final, §6.4). Sin GPU: solo lee resultados/.</td>
+<td>Tabla del costo fijo por evaluación (informe final, §6.4). Sin GPU: solo lee <code>resultados/</code>.</td>
 </tr>
 <tr>
 <td><code>fase8_datos.py</code></td>
@@ -518,7 +519,7 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>fase8_figura_tiempo.py</code></td>
-<td>Figura del tiempo real en la T4 frente a n (informe, Sección 6.3), desde resultados/fase7<sub>tiempo</sub>.json.</td>
+<td>Figura del tiempo real en la T4 frente a n (informe, Sección 6.3), desde <code>resultados/fase7_tiempo.json</code>.</td>
 </tr>
 <tr>
 <td><code>fase8_mcnemar.py</code></td>
@@ -526,7 +527,7 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>informe/armar.py</code></td>
-<td>Arma los capítulos del informe final desde sus plantillas (CLAUDE.md, regla 4).</td>
+<td>Arma los capítulos del informe final desde sus plantillas (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
 <tr>
 <td><code>informe/pdf.py</code></td>
@@ -534,19 +535,19 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>informe/readme.py</code></td>
-<td>Genera README.md desde docs/readme/README.plantilla.md con los valores de valores.py (CLAUDE.md, regla 4).</td>
+<td>Genera <code>README.md</code> desde <code>docs/readme/README.plantilla.md</code> con los valores de <code>valores.py</code> (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
 <tr>
 <td><code>informe/valores.py</code></td>
-<td>Valores del informe final: cada número que aparece en el texto sale de aquí (CLAUDE.md, regla 4).</td>
+<td>Valores del informe final: cada número que aparece en el texto sale de aquí (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
 <tr>
 <td><code>registrar_datos_externos.py</code></td>
-<td>Registra en resultados/ datos externos que no produce el repositorio (CLAUDE.md, regla 4).</td>
+<td>Registra en <code>resultados/</code> datos externos que no produce el repositorio (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
 <tr>
 <td><code>registrar_sesiones_fase7.py</code></td>
-<td>Registra las sesiones de la Fase 7 y su numeración (CLAUDE.md, regla 4).</td>
+<td>Registra las sesiones de la Fase 7 y su numeración (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
 </tbody>
 </table>
@@ -595,27 +596,27 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>test_costo_fijo.py</code></td>
-<td>Pruebas de scripts/fase8<sub>costo</sub><sub>fijo</sub>.py (informe §6.4).</td>
+<td>Pruebas de <code>scripts/fase8_costo_fijo.py</code> (informe §6.4).</td>
 </tr>
 <tr>
 <td><code>test_demo.py</code></td>
-<td>La demostración de la sustentación (scripts/demo.py) corre completa y sus comprobaciones pasan, sin GPU.</td>
+<td>La demostración de la sustentación (<code>scripts/demo.py</code>) corre completa y sus comprobaciones pasan, sin GPU.</td>
 </tr>
 <tr>
 <td><code>test_derivaciones.py</code></td>
-<td>Pruebas de las afirmaciones de docs/derivaciones/algoritmo3<sub>coordenadas</sub>.md, recocido<sub>simulado</sub>.md y la sección de UCB1 de algoritmo4<sub>reparto</sub>.md. Cada prueba cita el resultado que comprueba.</td>
+<td>Pruebas de las afirmaciones de <code>docs/derivaciones/algoritmo3_coordenadas.md</code>, <code>recocido_simulado.md</code> y la sección de UCB1 de <code>algoritmo4_reparto.md</code>. Cada prueba cita el resultado que comprueba.</td>
 </tr>
 <tr>
 <td><code>test_diagnostico_validacion.py</code></td>
-<td>Diagnóstico de la validación (scripts/diagnostico<sub>validacion</sub>.py) y versiones fijadas en los notebooks.</td>
+<td>Diagnóstico de la validación (<code>scripts/diagnostico_validacion.py</code>) y versiones fijadas en los notebooks.</td>
 </tr>
 <tr>
 <td><code>test_entrega.py</code></td>
-<td>entrega.json coherente con resultados/ (ejecuta pruebas/verificar<sub>entrega</sub>.py).</td>
+<td><code>entrega.json</code> coherente con <code>resultados/</code> (ejecuta <code>pruebas/verificar_entrega.py</code>).</td>
 </tr>
 <tr>
 <td><code>test_informe.py</code></td>
-<td>El informe se arma desde resultados/ sin claves desconocidas ni cifras escritas a mano (CLAUDE.md, regla 4).</td>
+<td>El informe se arma desde <code>resultados/</code> sin claves desconocidas ni cifras escritas a mano (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
 <tr>
 <td><code>test_integridad.py</code></td>
@@ -627,11 +628,11 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>test_mcnemar.py</code></td>
-<td>Pruebas de scripts/fase8<sub>mcnemar</sub>.py (sin caché real ni GPU).</td>
+<td>Pruebas de <code>scripts/fase8_mcnemar.py</code> (sin caché real ni GPU).</td>
 </tr>
 <tr>
 <td><code>test_notebook_evaluacion_familias.py</code></td>
-<td>El código del notebook de evaluación funciona con familias de restricciones que no están en datos<sub>visibles</sub>.json (test privado), sin GPU.</td>
+<td>El código del notebook de evaluación funciona con familias de restricciones que no están en <code>datos_visibles.json</code> (test privado), sin GPU.</td>
 </tr>
 <tr>
 <td><code>test_presupuesto.py</code></td>
@@ -643,7 +644,7 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>test_reduccion_cobertura.py</code></td>
-<td>Pruebas de docs/derivaciones/reduccion<sub>cobertura</sub><sub>maxima</sub>.md (reducción reparada desde Cobertura Máxima). Cada prueba cita el resultado que comprueba.</td>
+<td>Pruebas de <code>docs/derivaciones/reduccion_cobertura_maxima.md</code> (reducción reparada desde Cobertura Máxima). Cada prueba cita el resultado que comprueba.</td>
 </tr>
 <tr>
 <td><code>test_registro.py</code></td>
@@ -675,7 +676,7 @@ PRECISIÓN:     14.9%
 </tr>
 <tr>
 <td><code>verificar_entrega.py</code></td>
-<td>Verifica que entrega.json sea válido y coherente con los resultados de la búsqueda (sin GPU).</td>
+<td>Verifica que <code>entrega.json</code> sea válido y coherente con los resultados de la búsqueda (sin GPU).</td>
 </tr>
 </tbody>
 </table>
@@ -788,6 +789,7 @@ PRECISIÓN:     14.9%
 <p>El detalle de cada punto está en los Capítulos 8 y 9 del informe.</p></section>
 <section class="referencias salto"><h1>Referencias</h1>
 <p>Allen Institute for AI. (2026). <em>open-instruct</em> (commit a4cd966) [Software]. GitHub. https://github.com/allenai/open-instruct</p>
+<p>Anthropic. (2026). <em>Claude Code</em> (Claude Opus 5.5) [Asistente de programación basado en un modelo de lenguaje grande]. https://claude.com/claude-code</p>
 <p>Auer, P., Cesa-Bianchi, N., y Fischer, P. (2002). Finite-time analysis of the multiarmed bandit problem. <em>Machine Learning, 47</em>(2–3), 235–256. https://doi.org/10.1023/A:1013689704352</p>
 <p>DanielMelo404. (2026). <em>Proyecto-Oraculo-AyD</em> [Software]. GitHub. https://github.com/DanielMelo404/Proyecto-Oraculo-AyD</p>
 <p>Henao, J. F. (2026). <em>ADA-2026-2-GP01: Proyecto Oráculo, entrega final</em> [Software]. GitHub. https://github.com/Pipe-1z/ADA-2026-2-GP01</p>

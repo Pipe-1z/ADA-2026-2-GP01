@@ -158,3 +158,47 @@ def test_el_readme_esta_generado_desde_su_plantilla_y_al_dia():
     readme = importlib.util.module_from_spec(spec_r)
     spec_r.loader.exec_module(readme)
     readme.main(["--comprobar"])
+
+
+def _html_sin_codigo(documento):
+    """HTML del documento sin estilos, código ni etiquetas (salvo <sub> y <sup>)."""
+    import datetime
+    import re
+    pytest.importorskip("markdown")
+    spec_pdf = importlib.util.spec_from_file_location("pdf_informe", DIR / "pdf.py")
+    pdf = importlib.util.module_from_spec(spec_pdf)
+    spec_pdf.loader.exec_module(pdf)
+    html = pdf.armar_html(datetime.date(2026, 12, 7), documento)
+    html = re.sub(r"<style>.*?</style>", "", html, flags=re.S)
+    html = re.sub(r"<(code|pre)>.*?</\1>", " ", html, flags=re.S)
+    return re.sub(r"<(?!/?su[bp]>)[^>]+>", " ", html)
+
+
+def notacion_mal_renderizada(texto):
+    """Problemas de notación en el texto de un HTML (sin código): lista de fragmentos con su contexto.
+
+    - Llaves literales de índices: «Σ{d=0}», «_{», «^{» que no se convirtieron.
+    - Notación cruda: «x_j», «P_σ» o «{0, 1}^v» que quedaron sin subíndice o superíndice.
+    - Nombres de archivo o identificadores partidos: un subíndice o superíndice cuya base es una palabra de dos o
+      más letras o dígitos (fase8<sub>costo</sub>, datos<sub>visibles</sub>), salvo max y min (max_c, max_j)."""
+    import re
+    plano = re.sub(r"</?su[bp]>", "", texto)
+    malos = [m.group(0) for m in re.finditer(r".{0,15}(?:Σ\{|[_^]\{).{0,15}", texto)]
+    malos += [m.group(0) for m in re.finditer(r"\S{0,15}[^\s\\]_\S{0,15}|\S{0,15}[\w)}\]]\^\S{0,15}", plano)]
+    for m in re.finditer(r"([A-Za-z0-9]+)<(su[bp])>([^<]*)</\2>", texto):
+        if len(m.group(1)) >= 2 and m.group(1) not in {"max", "min"}:
+            malos.append(m.group(0))
+    return malos
+
+
+def test_deteccion_de_notacion_mal_renderizada():
+    assert notacion_mal_renderizada("Σ{d=0} y K′_peor y fase8<sub>costo</sub> y {0, 1}^v")
+    assert len(notacion_mal_renderizada("Σ{d=0}")) == 1
+    assert notacion_mal_renderizada("x<sub>j</sub>, max<sub>c</sub>, Q<sub>sin</sub>, 2<sup>R</sup>") == []
+
+
+@pytest.mark.parametrize("documento", ["informe", "manual"])
+def test_formulas_y_nombres_de_archivo_bien_renderizados_en_el_html(documento):
+    """Ninguna fórmula con llaves literales o índices crudos, ningún nombre de archivo como subíndice."""
+    malos = notacion_mal_renderizada(_html_sin_codigo(documento))
+    assert not malos, malos

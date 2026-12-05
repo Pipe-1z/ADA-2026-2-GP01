@@ -119,7 +119,7 @@ Las ranuras 1 y 2 están acopladas y las demás no influyen (sus opciones no rom
 - Si x_1 ≥ 2 o x_2 ≥ 2, esa opción rompe {h, z}: Acc = 0.
 - Las ranuras 3, …, m no rompen nada, así que no cambian ningún caso. ∎
 
-**Teorema 2 (el Algoritmo 3 queda atrapado y su razón de aproximación no está acotada).** Desde la configuración inicial por defecto x⁰ = (0, …, 0), el Algoritmo 3 devuelve una configuración con Acc = 1/n, mientras que el óptimo es 1. Esto vale con cualquier orden de ranuras, número de pasadas I, tipo de poda, umbral, criterio de poda y desempate. Converge en la primera pasada con exactamente n·[1 + m(k − 1)] consultas solicitadas (más n·(|T| − 1) si se prueban temperaturas). Como n es arbitrario, para todo ρ > 0 hay un caso en que Acc(devuelta)/Acc* = 1/n < ρ: el Algoritmo 3 no tiene una razón de aproximación constante.
+**Teorema 2 (el Algoritmo 3 queda atrapado y su razón de aproximación no está acotada).** Desde la configuración inicial por defecto x⁰ = (0, …, 0), el Algoritmo 3 devuelve una configuración con Acc = 1/n, mientras que el óptimo es 1. Esto vale con cualquier orden de ranuras, número de pasadas I, tipo de poda, umbral, criterio de poda y desempate. Converge en la primera pasada con exactamente n·[1 + m(k − 1)] consultas solicitadas (más n·(|T| − 1) si se prueban temperaturas). Como n es arbitrario, para todo γ > 0 hay un caso en que Acc(devuelta)/Acc* = 1/n < γ: el Algoritmo 3 no tiene una razón de aproximación constante.
 
 *Demostración.* Se revisan los vecinos de x⁰ a una ranura, según la Proposición:
 - Cambiar la ranura 1 o la 2 a cualquier otra opción da Acc = 0 < 1/n.

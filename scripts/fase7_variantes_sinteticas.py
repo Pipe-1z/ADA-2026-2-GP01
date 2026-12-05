@@ -21,7 +21,7 @@ from oraculo_ada import rutas
 from oraculo_ada.algoritmos import ascenso_coordenadas, backtracking, fuerza_bruta, recocido_simulado
 from oraculo_ada.algoritmos.coordenadas import reinicios
 from oraculo_ada.analisis.ajuste import ajustar_combinacion, ajustar_constante, pendiente_loglog
-from oraculo_ada.experimentos.casos import RANURAS, VARIANTES, casos_de
+from oraculo_ada.experimentos.casos import RANURAS, ROTULOS, VARIANTES, casos_de
 from oraculo_ada.experimentos.plan import escribir_plan, exigir_plan_en_git
 from oraculo_ada.oraculos import generar_conjuntivo, generar_disyuntivo, generar_peor_caso_backtracking
 from oraculo_ada.oraculos.subespacio import OraculoSubespacio
@@ -301,7 +301,7 @@ def figuras(d):
         ax.set_xticks([2000, 5000, 10000])
         ax.set_xticklabels(["2.000", "5.000", "10.000"])
         ax.minorticks_off()
-        ax.set_title(v, fontsize=9, color=TEXTO)
+        ax.set_title(ROTULOS.get(v, v), fontsize=9, color=TEXTO)
         ax.set_xlabel("B (consultas)", fontsize=9, color=TEXTO)
     ejes[0].set_ylabel("regret medio (puntos)", fontsize=9, color=TEXTO)
     ejes[-1].legend(fontsize=7, frameon=False)

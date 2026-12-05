@@ -17,13 +17,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from oraculo_ada import rutas
+from oraculo_ada.experimentos.casos import ROTULOS
 from oraculo_ada.registro import cargar_resultado
 
 SUPERFICIE, TEXTO, TEXTO2, REJILLA = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 CATEGORICA = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 MARCADORES = ["o", "s", "^", "D", "v", "P", "X", "*"]
-VARIANTES = {"calibrado_24": "Calibrado (techo 24 %)", "calibrado_28": "Calibrado (techo 28 %)",
-             "disyuntivo": "Disyuntivo (3-SAT generalizado)", "sin_limpias": "Sin opciones limpias"}
+VARIANTES = ROTULOS
 ESQUEMAS = {"uniforme": "Uniforme", "successive_halving": "Successive Halving", "ucb1": "UCB1"}
 
 

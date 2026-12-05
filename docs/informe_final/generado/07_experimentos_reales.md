@@ -93,7 +93,7 @@ Con las mismas 700 consultas que usó el Algoritmo 3, elegir 7 configuraciones a
 
 ## 7.5 Variantes con Datos Reales y Temperatura
 
-El monitor pidió una variante por algoritmo (J. Manoel, comunicación personal, noviembre de 2026). La Sección 5.1 las presenta y las Secciones 4.3 y 5.4 las analizan en el sintético. Aquí se prueban con datos reales en dos niveles más: sobre la tabla de respuestas del subespacio, sin GPU, y con un experimento pequeño con el modelo.
+La Sección 5.1 presenta las tres variantes y las Secciones 4.3 y 5.4 las analizan en el sintético. Aquí se prueban con datos reales en dos niveles más: sobre la tabla de respuestas del subespacio, sin GPU, y con un experimento pequeño con el modelo.
 
 **Sobre la tabla del subespacio.** `OraculoTabla` responde con los veredictos ya medidos en la Sección 7.4, así que cada método puede repetirse muchas veces sin consultas nuevas. El plan se subió antes de correr (`resultados/fase7_variantes_plan.json`) y declara que se escribió conociendo las precisiones agregadas del subespacio. La Tabla 22 da el regret medio y la probabilidad de elegir una configuración óptima con tres presupuestos.
 

@@ -25,6 +25,12 @@ VARIANTES = {
 }
 
 
+# Nombres para mostrar en figuras y tablas. La clave interna "sin_limpias" (fijada en los planes y resultados ya
+# guardados) se muestra como "Conjuntivo exigente": toda opción de cada ranura rompe al menos una familia.
+ROTULOS = {"calibrado_24": "Calibrado (techo 24 %)", "calibrado_28": "Calibrado (techo 28 %)",
+           "disyuntivo": "Disyuntivo (3-SAT generalizado)", "sin_limpias": "Conjuntivo exigente"}
+
+
 def casos_de(var):
     """Lista de (número de caso, función que genera el oráculo, parámetros del caso)."""
     if var["generador"] == "generar_calibrado":

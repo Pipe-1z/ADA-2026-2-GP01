@@ -102,6 +102,6 @@ Las sesiones reales de la Fase 7 en Colab lo confirman (Tabla {{tabla:sesiones}}
 |---|---|---|---|---|---|
 {{tabla.sesiones}}
 
-*Nota.* Tiempos de la bitácora de cada sesión, que incluyen la carga del modelo y del caché. La numeración de las sesiones se explica en el Apéndice C. Fuente: `resultados/fase8_costo_fijo.json`, a partir de `resultados/fase7_sesiones.json` y `resultados/fase7_estrategia.json`.
+*Nota.* Tiempos de la bitácora de cada sesión, que incluyen la carga del modelo y del caché. La numeración de las sesiones se explica en el Apéndice C. Las consultas nuevas son las que anota la bitácora, porque son las que corresponden a esos tiempos, y no coinciden con las del libro de consultas del Apéndice C: en las sesiones {{apc.sin_fin}}, cortadas sin registrar su fin, la bitácora anota menos consultas que el libro, y en la sesión {{cf.s6.sesion}} solo cuenta las de la estrategia, mientras que el libro suma {{ses.libro6}}, con las {{ses.dif6}} de la validación del paso de entrega. Fuente: `resultados/fase8_costo_fijo.json`, a partir de `resultados/fase7_sesiones.json` y `resultados/fase7_estrategia.json`.
 
 La conclusión no cambia la elección de la Sección 5.8, que se hizo con el criterio fijado antes de correr, pero sí su lectura: comparar estrategias por consultas favorece a las que hacen muchas evaluaciones pequeñas. Una comparación por tiempo de GPU usaría el costo a + b·n₀ por evaluación. Con un n₀ mayor, la fracción de consultas y la de tiempo se acercan, aunque el tiempo total aumenta (Tabla {{tabla:costo_fijo}}).

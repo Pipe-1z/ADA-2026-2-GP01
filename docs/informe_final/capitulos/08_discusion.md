@@ -14,7 +14,7 @@ La primera entrega terminó en {{coord.config}}, con {{a4.mejor_despues}} en bú
 
 ## 8.2 La Distancia al Techo Indicado por el Monitor
 
-Según el monitor, la precisión máxima alcanzable en búsqueda está entre {{techo.rango}} {{monitor.techo}}. No es un resultado de este proyecto, que no calculó el óptimo del espacio completo: hacerlo por fuerza bruta costaría {{datos.exhaustiva_consultas}} consultas (Sección 2.2). Si el techo es correcto, la mejor configuración encontrada, con {{est.mejor_p}}, queda entre {{techo.brecha_min}} y {{techo.brecha_max}} puntos por debajo. Hay tres explicaciones posibles, que no se comprobaron:
+Según el monitor, la precisión máxima alcanzable en búsqueda está entre {{techo.entre}} {{monitor.techo}}. No es un resultado de este proyecto, que no calculó el óptimo del espacio completo: hacerlo por fuerza bruta costaría {{datos.exhaustiva_consultas}} consultas (Sección 2.2). Si el techo es correcto, la mejor configuración encontrada, con {{est.mejor_p}}, queda entre {{techo.brecha_min}} y {{techo.brecha_max}} puntos por debajo. Hay tres explicaciones posibles, que no se comprobaron:
 
 1. **El vecindario es local.** La estrategia solo mira configuraciones a dos cambios de la actual. Si el óptimo está más lejos, o el camino hacia él pasa por configuraciones peores, no lo alcanza.
 2. **El filtro es ruidoso.** Con n₀ = {{est.n0}} instancias en la primera ronda, una o dos instancias no separan a configuraciones de precisión baja. En el sintético calibrado, Successive Halving con ese n₀ sobre el vecindario doble no eligió una configuración óptima en el {{sh.prob.c24_vd_n2}} de las permutaciones (Sección 5.2). El ganador del segundo filtro, con {{est.g2_p}}, pudo no ser el mejor vecino.

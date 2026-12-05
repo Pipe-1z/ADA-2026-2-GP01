@@ -101,7 +101,7 @@ En la situación real cada consulta cuesta tiempo de GPU, y la precisión observ
 
 **Entrada.** El catálogo, las instancias de búsqueda I (n = {{datos.n_busqueda}}), el oráculo e como caja negra y un presupuesto B ∈ ℤ⁺ de consultas.
 
-**Salida.** Una asignación de consultas (n_1, …, n_|C|), donde n_j ∈ {0, …, n} es el número de instancias con que se evalúa la configuración c_j, y una configuración ganadora c* ∈ C. El enunciado llama m_j a estas cantidades; en este informe se escriben n_j porque m se reserva para el número de ranuras.
+**Salida.** Una asignación de consultas (n_1, …, n_{|C|}), donde n_j ∈ {0, …, n} es el número de instancias con que se evalúa la configuración c_j, y una configuración ganadora c* ∈ C. El enunciado llama m_j a estas cantidades; en este informe se escriben n_j porque m se reserva para el número de ranuras.
 
 **Objetivo.** El algoritmo solo observa la estimación Âcc(c_j) = (1/n_j) Σ_{i ∈ I_j} e(c_j, i) sobre el subconjunto I_j ⊆ I de tamaño n_j que asignó a c_j, y debe elegir la asignación y el ganador que maximicen la precisión real del ganador sin exceder el presupuesto:
 

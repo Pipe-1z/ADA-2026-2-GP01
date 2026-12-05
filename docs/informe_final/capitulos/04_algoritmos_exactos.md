@@ -75,7 +75,7 @@ Con este orden, las hojas que no se descartan se visitan en orden lexicográfico
 Sea V el conjunto de configuraciones ya **resueltas**: las hojas evaluadas, las descartadas y las de los subárboles descartados. Al comienzo de cada iteración del ciclo se cumplen cuatro propiedades:
 
 - **(I1) Partición.** C es la unión disjunta de V y de las hojas de cada σ que está en la pila.
-- **(I2) Mejor.** mejor es la mayor precisión entre las hojas evaluadas (−1 si no hay ninguna), y mejor_c es una hoja evaluada que la alcanza.
+- **(I2) Mejor.** mejor es la mayor precisión entre las hojas evaluadas (−1 si no hay ninguna), y `mejor_c` es una hoja evaluada que la alcanza.
 - **(I3) Nada resuelto supera a la mejor.** Para toda c ∈ V, Acc(c) ≤ mejor.
 - **(I4) La cota guardada es válida.** Para cada (σ, u) de la pila y toda c ⊒ σ, Acc(c) ≤ u.
 
@@ -88,7 +88,7 @@ Sea V el conjunto de configuraciones ya **resueltas**: las hojas evaluadas, las 
 3. *Nodo interno descartado* (UB(σ) ≤ mejor). Por el Lema 4.2, toda c ⊒ σ cumple Acc(c) ≤ UB(σ) ≤ mejor; todas sus hojas pasan a V y se conserva (I3).
 4. *Nodo interno expandido.* Sus hijos entran a la pila con u = UB(σ). Las hojas de σ son la unión disjunta de las hojas de sus hijos, y toda c que extiende a un hijo también extiende a σ, así que Acc(c) ≤ UB(σ) por el Lema 4.2: se conservan (I1) y (I4).
 
-**Terminación.** Cada nodo entra a la pila a lo sumo una vez, porque solo lo mete su padre, y en cada iteración sale uno. El árbol tiene N nodos, así que el ciclo termina tras a lo sumo N iteraciones. Al terminar la pila está vacía; por (I1), V = C; por (I3), Acc(c) ≤ mejor para toda c ∈ C; y por (I2), mejor = Acc(mejor_c).
+**Terminación.** Cada nodo entra a la pila a lo sumo una vez, porque solo lo mete su padre, y en cada iteración sale uno. El árbol tiene N nodos, así que el ciclo termina tras a lo sumo N iteraciones. Al terminar la pila está vacía; por (I1), V = C; por (I3), Acc(c) ≤ mejor para toda c ∈ C; y por (I2), mejor = Acc(`mejor_c`).
 
 **Teorema 4.3 (correctitud).** El Algoritmo 1 devuelve una configuración de precisión máxima: la poda nunca descarta el óptimo. ∎
 

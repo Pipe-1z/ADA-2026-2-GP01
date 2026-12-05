@@ -14,7 +14,7 @@ La primera entrega terminó en (0, 0, 0, 5, 1), con 13 % en búsqueda con los ve
 
 ## 8.2 La Distancia al Techo Indicado por el Monitor
 
-Según el monitor, la precisión máxima alcanzable en búsqueda está entre 24 a 28 % (J. Manoel, comunicación personal, noviembre de 2026). No es un resultado de este proyecto, que no calculó el óptimo del espacio completo: hacerlo por fuerza bruta costaría 3.276.800 consultas (Sección 2.2). Si el techo es correcto, la mejor configuración encontrada, con 17 %, queda entre 7 y 11 puntos por debajo. Hay tres explicaciones posibles, que no se comprobaron:
+Según el monitor, la precisión máxima alcanzable en búsqueda está entre 24 y 28 % (J. Manoel, comunicación personal, noviembre de 2026). No es un resultado de este proyecto, que no calculó el óptimo del espacio completo: hacerlo por fuerza bruta costaría 3.276.800 consultas (Sección 2.2). Si el techo es correcto, la mejor configuración encontrada, con 17 %, queda entre 7 y 11 puntos por debajo. Hay tres explicaciones posibles, que no se comprobaron:
 
 1. **El vecindario es local.** La estrategia solo mira configuraciones a dos cambios de la actual. Si el óptimo está más lejos, o el camino hacia él pasa por configuraciones peores, no lo alcanza.
 2. **El filtro es ruidoso.** Con n₀ = 2 instancias en la primera ronda, una o dos instancias no separan a configuraciones de precisión baja. En el sintético calibrado, Successive Halving con ese n₀ sobre el vecindario doble no eligió una configuración óptima en el 46,5 % de las permutaciones (Sección 5.2). El ganador del segundo filtro, con 15 %, pudo no ser el mejor vecino.

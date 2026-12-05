@@ -70,22 +70,22 @@ Con el entorno local de la Sección 2.2:
 | `fase4_estrategias.py` | Fase 4: Successive Halving como estrategia, "dos ranuras con filtro por SH" y probabilidad de eliminar a la mejor configuración (sin GPU). |
 | `fase4_formula_sh.py` | Fase 4: fórmula exacta de Successive Halving con tope y corrección de las cifras del enunciado (sin GPU). |
 | `fase5.py` | Fase 5: Algoritmo 4 (reparto uniforme, Successive Halving y UCB1 con el mismo presupuesto B) y elección de la estrategia de mejora para la Fase 7 con el mismo presupuesto (sin GPU). |
-| `fase5_figuras.py` | Fase 5: figuras generadas desde resultados/ (nunca se editan a mano). |
-| `fase6_figuras.py` | Fase 6: figuras de la validación experimental, generadas desde resultados/fase6_validacion.json. |
+| `fase5_figuras.py` | Fase 5: figuras generadas desde `resultados/` (nunca se editan a mano). |
+| `fase6_figuras.py` | Fase 6: figuras de la validación experimental, generadas desde `resultados/fase6_validacion.json`. |
 | `fase6_validacion.py` | Fase 6: validación experimental de las funciones de eficiencia (sin GPU). |
 | `fase7.py` | Fase 7: experimentos con el modelo real en Colab T4, por pasos que se pueden retomar. |
 | `fase7_variantes.py` | Variantes sobre el oráculo de tabla con datos reales (Fase 7 d): sin GPU y sin consultas nuevas. |
 | `fase7_variantes_sinteticas.py` | Variantes, nivel (a): oráculo sintético, sin GPU (Fase 7). |
-| `fase8_costo_fijo.py` | Tabla del costo fijo por evaluación (informe final, §6.4). Sin GPU: solo lee resultados/. |
+| `fase8_costo_fijo.py` | Tabla del costo fijo por evaluación (informe final, §6.4). Sin GPU: solo lee `resultados/`. |
 | `fase8_datos.py` | Datos del benchmark y del catálogo para el informe final (capítulo 2). Sin GPU. |
-| `fase8_figura_tiempo.py` | Figura del tiempo real en la T4 frente a n (informe, Sección 6.3), desde resultados/fase7_tiempo.json. |
+| `fase8_figura_tiempo.py` | Figura del tiempo real en la T4 frente a n (informe, Sección 6.3), desde `resultados/fase7_tiempo.json`. |
 | `fase8_mcnemar.py` | Comparación pareada de McNemar entre la configuración entregada y la anterior (informe §7.6). Sin GPU. |
-| `informe/armar.py` | Arma los capítulos del informe final desde sus plantillas (CLAUDE.md, regla 4). |
+| `informe/armar.py` | Arma los capítulos del informe final desde sus plantillas (`CLAUDE.md`, regla 4). |
 | `informe/pdf.py` | Arma el informe final en HTML con formato APA 7 (trabajo de estudiante) y lo imprime a PDF con Chromium. |
-| `informe/readme.py` | Genera README.md desde docs/readme/README.plantilla.md con los valores de valores.py (CLAUDE.md, regla 4). |
-| `informe/valores.py` | Valores del informe final: cada número que aparece en el texto sale de aquí (CLAUDE.md, regla 4). |
-| `registrar_datos_externos.py` | Registra en resultados/ datos externos que no produce el repositorio (CLAUDE.md, regla 4). |
-| `registrar_sesiones_fase7.py` | Registra las sesiones de la Fase 7 y su numeración (CLAUDE.md, regla 4). |
+| `informe/readme.py` | Genera `README.md` desde `docs/readme/README.plantilla.md` con los valores de `valores.py` (`CLAUDE.md`, regla 4). |
+| `informe/valores.py` | Valores del informe final: cada número que aparece en el texto sale de aquí (`CLAUDE.md`, regla 4). |
+| `registrar_datos_externos.py` | Registra en `resultados/` datos externos que no produce el repositorio (`CLAUDE.md`, regla 4). |
+| `registrar_sesiones_fase7.py` | Registra las sesiones de la Fase 7 y su numeración (`CLAUDE.md`, regla 4). |
 
 *Nota.* La descripción es la primera línea de la documentación de cada script; ahí mismo están sus opciones.
 

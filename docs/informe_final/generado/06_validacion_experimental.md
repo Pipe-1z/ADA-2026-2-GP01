@@ -39,9 +39,9 @@ La Tabla 16 resume los 31 pares de experimento y medida. Las tablas completas de
 | Algoritmo 1, peor caso construido | \|C\|: 16 a 16.384 (6) | Q | \|C\|·n | 1,00 | 1,00 | 1 (exacto) |
 | Algoritmo 1, peor caso construido | \|C\|: 16 a 16.384 (6) | K | (\|C\| − 1)/(k − 1) | 1,01 | 1,01 | 1 (exacto) |
 | Algoritmo 1, peor caso construido | \|C\|: 16 a 16.384 (6) | CPU (s) | a·N + b·N·n, N = hojas + cotas | 1,06 | 1,00 | 0,65 a 1,01 |
-| Algoritmo 1, 3-SAT aleatorio | \|C\|: 1.024 a 1.048.576 (6) | Q | peor caso \|C\|·n | 0,36 | 1,10 | frente al peor caso: 0,0001 a 0,017 |
-| Algoritmo 1, 3-SAT aleatorio | \|C\|: 1.024 a 1.048.576 (6) | K | peor caso (\|C\| − 1)/(k − 1) | 0,48 | 1,00 | frente al peor caso: 0,0023 a 0,141 |
-| Algoritmo 1, 3-SAT aleatorio | \|C\|: 1.024 a 1.048.576 (6) | CPU (s) | peor caso, ∝ \|C\|·n | 0,55 | 1,10 | frente al peor caso: 0,0009 a 0,065 |
+| Algoritmo 1, 3-SAT aleatorio | \|C\|: 1.024 a 1.048.576 (6) | Q | peor caso \|C\|·n | 0,36 | 1,10 | frente al peor caso: 0,000079 a 0,017 |
+| Algoritmo 1, 3-SAT aleatorio | \|C\|: 1.024 a 1.048.576 (6) | K | peor caso (\|C\| − 1)/(k − 1) | 0,48 | 1,00 | frente al peor caso: 0,0023 a 0,14 |
+| Algoritmo 1, 3-SAT aleatorio | \|C\|: 1.024 a 1.048.576 (6) | CPU (s) | peor caso, ∝ \|C\|·n | 0,55 | 1,10 | frente al peor caso: 0,00090 a 0,065 |
 | Algoritmo 2, Successive Halving | \|S\|: 64 a 4.096 (7) | Q sin reutilizar | exacta, Teorema 5.2 | 1,08 | 1,08 | 1 (exacto) |
 | Algoritmo 2, Successive Halving | \|S\|: 64 a 4.096 (7) | Q con reutilización | exacta, Proposición 5.4 | 1,04 | 1,04 | 1 (exacto) |
 | Algoritmo 2, Successive Halving | \|S\|: 64 a 4.096 (7) | CPU (s) | a·Σ\|S_r\| + b·Q_sin | 1,02 | 1,08 | 0,94 a 1,30 |
@@ -67,7 +67,7 @@ La Tabla 16 resume los 31 pares de experimento y medida. Las tablas completas de
 
 - **Successive Halving frente a n.** La pendiente es 0,13, muy lejos de 1, y aun así coincide con la fórmula exacta: n solo cambia el costo de las rondas que tocan el tope, como predice el Teorema 5.2. Es la medición que refuta la afirmación del enunciado de que el costo no depende de n, y a la vez muestra que depende poco.
 - **Algoritmo 3.** La fórmula es una cota superior, que supone las I pasadas completas. Con la constante ajustada (0,45 frente a n), los cocientes quedan cerca de 1: las consultas crecen en proporción a la cota, pero el algoritmo hace menos de I pasadas completas, porque converge antes o porque la poda quita evaluaciones.
-- **Algoritmo 1 en 3-SAT.** Con fórmulas aleatorias de 10 a 20 variables y razón 4,26, las consultas crecen con pendiente 0,36, frente a 1,10 del peor caso, y el cociente frente al peor caso baja de 0,017 a 0,00008. La poda gana cada vez más con el tamaño en estos casos, pero el peor caso sigue siendo Θ(n·|C|) (Teorema 4.4), y ocurre en el caso construido.
+- **Algoritmo 1 en 3-SAT.** Con fórmulas aleatorias de 10 a 20 variables y razón 4,26, las consultas crecen con pendiente 0,36, frente a 1,10 del peor caso, y el cociente frente al peor caso baja de 0,017 a 0,000079. La poda gana cada vez más con el tamaño en estos casos, pero el peor caso sigue siendo Θ(n·|C|) (Teorema 4.4), y ocurre en el caso construido.
 
 **Tiempo de CPU.** En las filas ajustadas, los cocientes entre el tiempo observado y el modelo a·(evaluaciones) + b·Q quedan entre 0,65 y 1,30. En 9 de las 12 filas ajustadas, la desviación mayor está en el tamaño más pequeño, donde las corridas duran milisegundos y pesan las variaciones del sistema operativo. En las otras 3, Successive Halving frente a n y el Algoritmo 3 frente a n y frente a m, está en un tamaño intermedio; en el Algoritmo 3 las consultas también se apartan de la cota, porque el número de pasadas cambia de un tamaño a otro. Cuando la dimensión variada solo cambia el número de consultas por evaluación, como n en el reparto uniforme, la pendiente queda por debajo de 1: el costo fijo de cada evaluación no crece con n. Es el mismo fenómeno que se mide con el modelo real en la Sección 6.3.
 
@@ -144,6 +144,6 @@ Las sesiones reales de la Fase 7 en Colab lo confirman (Tabla 19). Sus tiempos i
 | 6 | estrategia | 1.432 | 0,89 | 2,24 | — |
 | 7 | subespacio | 3.200 | 1,77 | 1,99 | 1,38 h (observado/predicho 1,29) |
 
-*Nota.* Tiempos de la bitácora de cada sesión, que incluyen la carga del modelo y del caché. La numeración de las sesiones se explica en el Apéndice C. Fuente: `resultados/fase8_costo_fijo.json`, a partir de `resultados/fase7_sesiones.json` y `resultados/fase7_estrategia.json`.
+*Nota.* Tiempos de la bitácora de cada sesión, que incluyen la carga del modelo y del caché. La numeración de las sesiones se explica en el Apéndice C. Las consultas nuevas son las que anota la bitácora, porque son las que corresponden a esos tiempos, y no coinciden con las del libro de consultas del Apéndice C: en las sesiones 3, 4 y 5, cortadas sin registrar su fin, la bitácora anota menos consultas que el libro, y en la sesión 6 solo cuenta las de la estrategia, mientras que el libro suma 1.519, con las 87 de la validación del paso de entrega. Fuente: `resultados/fase8_costo_fijo.json`, a partir de `resultados/fase7_sesiones.json` y `resultados/fase7_estrategia.json`.
 
 La conclusión no cambia la elección de la Sección 5.8, que se hizo con el criterio fijado antes de correr, pero sí su lectura: comparar estrategias por consultas favorece a las que hacen muchas evaluaciones pequeñas. Una comparación por tiempo de GPU usaría el costo a + b·n₀ por evaluación. Con un n₀ mayor, la fracción de consultas y la de tiempo se acercan, aunque el tiempo total aumenta (Tabla 18).

@@ -8,6 +8,7 @@ Formato: coma decimal y punto de miles, como la primera entrega (APA 7 en españ
 """
 
 import math
+import re
 
 from oraculo_ada.registro import cargar_resultado
 
@@ -34,6 +35,18 @@ def num(x, decimales=0):
 
 def pct(x, decimales=0):
     return f"{num(100 * x, decimales)} %"
+
+
+def sig(x, cifras=2):
+    """Número con ``cifras`` cifras significativas (0,000079; 0,017; 0,14), para que texto y tablas coincidan."""
+    if x == 0:
+        return "0"
+    return num(x, max(0, cifras - 1 - math.floor(math.log10(abs(x)))))
+
+
+def pct_sig(x, decimales=2):
+    """Porcentaje con ``decimales`` decimales; por debajo de 1 %, con dos cifras significativas (0,095 %)."""
+    return pct(x, decimales) if abs(100 * x) >= 1 else f"{sig(100 * x)} %"
 
 
 def eps_hoeffding(m, K, delta=DELTA):
@@ -134,7 +147,7 @@ RAZON_SAT = 4.26
 
 
 def _fraccion(x):
-    return f"{pct(x['media'], 2)} [{pct(x['minimo'], 2)}; {pct(x['maximo'], 2)}]"
+    return f"{pct_sig(x['media'])} [{pct_sig(x['minimo'])}; {pct_sig(x['maximo'])}]"
 
 
 def valores_capitulo_4():
@@ -163,8 +176,8 @@ def valores_capitulo_4():
     sat = [r[f"3sat_v{n}_r{RAZON_SAT}"]["indice"]["fraccion_hojas"]["media"] for n in SAT_POR_VARIABLES]
     assert sat == sorted(sat, reverse=True), "el texto dice que la fracción baja al crecer v"
     v.update({"fase3.sat.v_min": num(SAT_POR_VARIABLES[0]), "fase3.sat.v_max": num(SAT_POR_VARIABLES[-1]),
-              "fase3.sat.razon": num(RAZON_SAT, 2), "fase3.sat.frac_v_min": pct(sat[0], 2),
-              "fase3.sat.frac_v_max": pct(sat[-1], 3)})
+              "fase3.sat.razon": num(RAZON_SAT, 2), "fase3.sat.frac_v_min": pct_sig(sat[0]),
+              "fase3.sat.frac_v_max": pct_sig(sat[-1])})
 
     t = cargar_resultado("fase7_variantes_sinteticas")["datos"]["temperatura"]
     peor, tipico, res = t["peor_caso"], t["tipico"], t["resumen_peor_caso"]
@@ -473,7 +486,7 @@ def valores_capitulo_6():
         dim_et = "n_u" if (alg == "uniforme" and dim == "m") else DIM6[dim]
         c = f["cocientes_frente_al_ajuste"]
         if f["curva_sin_ajuste"]:
-            coc = "frente al peor caso: " + f"{num(c['c1'], 4)} a {num(c['c2'], 3)}"
+            coc = "frente al peor caso: " + f"{sig(c['c1'])} a {sig(c['c2'])}"
         elif c["c1"] == c["c2"] == 1:
             coc = "1 (exacto)"
             exactas += 1
@@ -494,8 +507,8 @@ def valores_capitulo_6():
     sat = next(f for f in filas_json if f["algoritmo"] == "backtracking_3sat" and f["medida"] == "Q")
     v.update({"f6.sat.pend": num(sat["pendiente_loglog_observada"], 2), "f6.sat.pend_peor": num(sat["pendiente_loglog_ajuste"], 2),
               "f6.sat.v_min": num(min(sat["tamanos"])), "f6.sat.v_max": num(max(sat["tamanos"])),
-              "f6.sat.c_max": num(sat["cocientes_frente_al_ajuste"]["c2"], 3),
-              "f6.sat.c_min": num(sat["cocientes_frente_al_ajuste"]["c1"], 5)})
+              "f6.sat.c_max": sig(sat["cocientes_frente_al_ajuste"]["c2"]),
+              "f6.sat.c_min": sig(sat["cocientes_frente_al_ajuste"]["c1"])})
     shn = next(f for f in filas_json if f["algoritmo"] == "successive_halving" and f["dimension"] == "n" and f["medida"] == "Q_sin")
     v["f6.sh_n.pend"] = num(shn["pendiente_loglog_observada"], 2)
     co = next(f for f in filas_json if f["algoritmo"] == "coordenadas" and f["dimension"] == "n" and f["medida"] == "Q")
@@ -928,7 +941,7 @@ def valores_capitulos_8_a_10():
     ent = cargar_resultado("fase7_entrega")["datos"]
     p = round(100 * ent["precision_nueva"])
     assert t24 < t28 and p < t24
-    v.update({"techo.min": f"{t24} %", "techo.max": f"{t28} %", "techo.rango": f"{t24} a {t28} %",
+    v.update({"techo.min": f"{t24} %", "techo.max": f"{t28} %", "techo.rango": f"{t24} a {t28} %", "techo.entre": f"{t24} y {t28} %",
               "techo.brecha_min": num(t24 - p), "techo.brecha_max": num(t28 - p)})
     est = cargar_resultado("fase7_estrategia")
     usadas = est["datos"]["consultas_nuevas_sesion"] + est["datos"]["consultas_nuevas_sesiones_previas"]
@@ -1012,6 +1025,12 @@ def valores_apendices():
     sin_fin = [s["sesion"] for s in tr if s["fin_registrado"] is None]
     assert set(sin_fin) <= set(menos)
     v["apc.sin_fin"] = ", ".join(num(x) for x in sin_fin[:-1]) + f" y {num(sin_fin[-1])}"
+    # Tabla de sesiones de 6.4 (bitácora) frente al libro: sesión 6 = estrategia + entrega (validación)
+    t6 = next(s for s in tr if s["sesion"] == 6)
+    b6 = next(x for x in cargar_resultado("fase8_costo_fijo")["datos"]["sesiones"] if x["sesion"] == 6)
+    dif6 = t6["consultas_nuevas_segun_libro"] - b6["consultas_nuevas"]
+    assert dif6 == cargar_resultado("fase8_datos")["datos"]["validacion"]["instancias"], dif6
+    v.update({"ses.dif6": num(dif6), "ses.libro6": num(t6["consultas_nuevas_segun_libro"])})
 
     # ---- Apéndice E: trazabilidad de los 19 ítems
     texto = (rutas_raiz() / "docs" / "correcciones_primera_entrega.md").read_text(encoding="utf-8")
@@ -1099,7 +1118,22 @@ def _primer_parrafo(ruta):
     doc = ast.get_docstring(ast.parse(ruta.read_text(encoding="utf-8"))) or ""
     texto = " ".join(doc.split("\n\n")[0].split())
     assert texto, f"{ruta}: sin docstring"
-    return texto.replace("|", "\\|")
+    texto = texto.replace("``", "`")                      # reStructuredText → Markdown
+    return _codigo_en_nombres(texto).replace("|", "\\|")
+
+
+# Nombres de archivo, rutas e identificadores (fase8_costo_fijo.py, resultados/, open_instruct, nvidia-smi):
+# van como código, para que sus «_» no se lean como subíndices en el PDF.
+_NOMBRE = re.compile(r"(?<![`\w/.])((?:[\w.-]+/)*[\w.-]*(?:_[\w.-]*|\.(?:py|json|md|ipynb|csv|txt|pdf)\b|/)"
+                     r"(?:[\w.-]+/?)*)(?![`\w])")
+
+
+def _codigo_en_nombres(texto):
+    partes = re.split(r"(`[^`]*`)", texto)
+    for i in range(0, len(partes), 2):
+        partes[i] = _NOMBRE.sub(lambda m: f"`{m.group(1).rstrip('.')}`" + ("." if m.group(1).endswith(".") else ""),
+                                partes[i])
+    return "".join(partes)
 
 
 def _salidas_notebook(ruta):

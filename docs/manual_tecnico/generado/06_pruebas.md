@@ -11,19 +11,19 @@ Las pruebas corren con pytest desde la raíz del repositorio (`python -m pytest`
 | `test_ajuste.py` | Pruebas de las utilidades de ajuste de la Fase 6. |
 | `test_algoritmos.py` | Pruebas de la fuerza bruta y del Algoritmo 3 (Fase 2). |
 | `test_backtracking.py` | Pruebas del Algoritmo 1: backtracking con poda por cota superior (Fase 3). |
-| `test_costo_fijo.py` | Pruebas de scripts/fase8_costo_fijo.py (informe §6.4). |
-| `test_demo.py` | La demostración de la sustentación (scripts/demo.py) corre completa y sus comprobaciones pasan, sin GPU. |
-| `test_derivaciones.py` | Pruebas de las afirmaciones de docs/derivaciones/algoritmo3_coordenadas.md, recocido_simulado.md y la sección de UCB1 de algoritmo4_reparto.md. Cada prueba cita el resultado que comprueba. |
-| `test_diagnostico_validacion.py` | Diagnóstico de la validación (scripts/diagnostico_validacion.py) y versiones fijadas en los notebooks. |
-| `test_entrega.py` | entrega.json coherente con resultados/ (ejecuta pruebas/verificar_entrega.py). |
-| `test_informe.py` | El informe se arma desde resultados/ sin claves desconocidas ni cifras escritas a mano (CLAUDE.md, regla 4). |
+| `test_costo_fijo.py` | Pruebas de `scripts/fase8_costo_fijo.py` (informe §6.4). |
+| `test_demo.py` | La demostración de la sustentación (`scripts/demo.py`) corre completa y sus comprobaciones pasan, sin GPU. |
+| `test_derivaciones.py` | Pruebas de las afirmaciones de `docs/derivaciones/algoritmo3_coordenadas.md`, `recocido_simulado.md` y la sección de UCB1 de `algoritmo4_reparto.md`. Cada prueba cita el resultado que comprueba. |
+| `test_diagnostico_validacion.py` | Diagnóstico de la validación (`scripts/diagnostico_validacion.py`) y versiones fijadas en los notebooks. |
+| `test_entrega.py` | `entrega.json` coherente con `resultados/` (ejecuta `pruebas/verificar_entrega.py`). |
+| `test_informe.py` | El informe se arma desde `resultados/` sin claves desconocidas ni cifras escritas a mano (`CLAUDE.md`, regla 4). |
 | `test_integridad.py` | Integridad de la Fase 7: OOM, caché dañado, libro y presupuesto entre sesiones (sin GPU ni modelo real). |
 | `test_lanzador.py` | El lanzador de la Fase 7 en un entorno de CPU, sin nvidia-smi: ejecuta de verdad la celda 2 y los comandos sin GPU del notebook, con las rutas de Colab cambiadas por carpetas temporales. |
-| `test_mcnemar.py` | Pruebas de scripts/fase8_mcnemar.py (sin caché real ni GPU). |
-| `test_notebook_evaluacion_familias.py` | El código del notebook de evaluación funciona con familias de restricciones que no están en datos_visibles.json (test privado), sin GPU. |
+| `test_mcnemar.py` | Pruebas de `scripts/fase8_mcnemar.py` (sin caché real ni GPU). |
+| `test_notebook_evaluacion_familias.py` | El código del notebook de evaluación funciona con familias de restricciones que no están en `datos_visibles.json` (test privado), sin GPU. |
 | `test_presupuesto.py` | Pruebas del control del presupuesto B (retroalimentación de la primera entrega, ítem 7). |
 | `test_real.py` | Pruebas de la envoltura del oráculo real, con un oráculo falso (sin GPU ni modelo). |
-| `test_reduccion_cobertura.py` | Pruebas de docs/derivaciones/reduccion_cobertura_maxima.md (reducción reparada desde Cobertura Máxima). Cada prueba cita el resultado que comprueba. |
+| `test_reduccion_cobertura.py` | Pruebas de `docs/derivaciones/reduccion_cobertura_maxima.md` (reducción reparada desde Cobertura Máxima). Cada prueba cita el resultado que comprueba. |
 | `test_registro.py` | Pruebas del registro de experimentos y del cronómetro. |
 | `test_reparto.py` | Pruebas del Algoritmo 4: reparto uniforme, Successive Halving con presupuesto y UCB1. |
 | `test_sintetico.py` | Pruebas del oráculo sintético (Fase 1). |
@@ -31,7 +31,7 @@ Las pruebas corren con pytest desde la raíz del repositorio (`python -m pytest`
 | `test_successive_halving.py` | Pruebas del Algoritmo 2 (Successive Halving) y de las estrategias de la Fase 4. |
 | `test_tabla.py` | Oráculo de tabla, recocido simulado, backtracking con temperatura como ranura y análisis de (d). |
 | `test_variantes.py` | Pruebas de las variantes del Algoritmo 3 (Fase 2b). |
-| `verificar_entrega.py` | Verifica que entrega.json sea válido y coherente con los resultados de la búsqueda (sin GPU). |
+| `verificar_entrega.py` | Verifica que `entrega.json` sea válido y coherente con los resultados de la búsqueda (sin GPU). |
 
 *Nota.* La descripción es la primera línea de la documentación de cada archivo. `prueba_sintetica.py` y `verificar_entrega.py` también se pueden ejecutar solos, con `python`.
 

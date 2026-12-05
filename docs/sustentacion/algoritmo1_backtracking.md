@@ -25,7 +25,7 @@ Es la fuerza bruta organizada como un árbol, con un "detector de ramas inútile
 - Una instancia está **muerta** si lo que ya fijé la hace fallar sin remedio: en el modelo del curso (conjuntivo), si alguna de sus familias ya está rota; en el de la reducción (disyuntivo), si ya fijé todas las ranuras de sus literales sin cumplir ninguno (o una interacción la anuló).
 - La cota es la fracción de instancias vivas. Es **optimista**: supone que todas las vivas van a pasar.
 - **Por qué no falla nunca (admisible):** fijar más ranuras nunca revive una instancia muerta. Las opciones solo rompen y las interacciones solo rompen. Entonces lo que pase al final es un subconjunto de lo que está vivo ahora: Acc(completa) ≤ cota(parcial).
-- No necesito que exista una opción limpia: basta con que "romper" sea irreversible.
+- No necesito que exista una opción que no rompa nada: basta con que "romper" sea irreversible.
 
 ## Correctitud: el invariante (como en las diapositivas de insertion sort)
 

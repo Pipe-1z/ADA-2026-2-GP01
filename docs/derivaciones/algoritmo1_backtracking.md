@@ -46,7 +46,7 @@ Disyuntivo: por el mismo argumento, anuladas(σ) ⊆ anuladas(τ), así que si i
 *Demostración.* Si c es completa, P_c son todas las ranuras. En el conjuntivo, rotas(c) es exactamente el conjunto de familias rotas por c y una instancia está viva si y solo si pasa. En el disyuntivo, ninguna ranura queda sin fijar, así que la instancia está viva si y solo si no está anulada y algún par se cumple, es decir, si y solo si pasa. Luego UB(c) = Acc(c). Para c ⊒ σ, por el Lema 1, las instancias que pasan con c (= vivas(c)) están contenidas en vivas(σ); dividiendo por n, Acc(c) ≤ UB(σ). ∎
 
 **Observaciones.**
-- La admisibilidad se apoya en la **monotonía** (fijar más ranuras solo puede hacer fallar más instancias), que vale porque las interacciones del generador solo rompen (CLAUDE.md §7.1). No se necesita que cada ranura tenga una opción limpia.
+- La admisibilidad se apoya en la **monotonía** (fijar más ranuras solo puede hacer fallar más instancias), que vale porque las interacciones del generador solo rompen (CLAUDE.md §7.1). No se necesita que cada ranura tenga una opción que no rompa ninguna familia.
 - En la reducción desde 3-SAT (modelo disyuntivo con k = 2 y sin interacciones), UB(σ) es la fracción de cláusulas que la asignación parcial no ha falsificado todavía.
 - Consecuencia de los Lemas 1 y 2: UB(hijo) ≤ UB(padre), y en la raíz UB es la fracción de instancias que alguna configuración podría resolver.
 
@@ -139,4 +139,4 @@ Como el mejor caso es Θ(n·m·k) y el peor Θ(n·|C|), y no son del mismo orden
 
 ## 8. Medición empírica de la poda
 
-`scripts/fase3_backtracking.py` mide, para cada caso y cada orden de hijos, los nodos explorados por nivel, las hojas evaluadas y las consultas, y su fracción frente al peor caso (N nodos, |C| hojas, n·|C| consultas). Cada resultado se compara con la fuerza bruta. Casos: el peor caso construido, las variantes calibradas (24 y 28 %), el disyuntivo y el sin opciones limpias (los de la Fase 2b) y fórmulas 3-SAT aleatorias con 10 a 16 variables y razones cláusulas/variables de 2 a 6 (incluida 4,26). Resultados: `resultados/fase3_backtracking.json` (resumen) y `resultados/fase3_backtracking.csv` (por corrida).
+`scripts/fase3_backtracking.py` mide, para cada caso y cada orden de hijos, los nodos explorados por nivel, las hojas evaluadas y las consultas, y su fracción frente al peor caso (N nodos, |C| hojas, n·|C| consultas). Cada resultado se compara con la fuerza bruta. Casos: el peor caso construido, las variantes calibradas (24 y 28 %), el disyuntivo y el conjuntivo exigente (los de la Fase 2b) y fórmulas 3-SAT aleatorias con 10 a 16 variables y razones cláusulas/variables de 2 a 6 (incluida 4,26). Resultados: `resultados/fase3_backtracking.json` (resumen) y `resultados/fase3_backtracking.csv` (por corrida).
