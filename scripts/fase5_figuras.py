@@ -17,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from oraculo_ada import rutas
-from oraculo_ada.experimentos.casos import ROTULOS
+from oraculo_ada.experimentos.casos import ESTRATEGIAS_FASE5, ROTULOS
 from oraculo_ada.registro import cargar_resultado
 
 SUPERFICIE, TEXTO, TEXTO2, REJILLA = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
@@ -80,12 +80,7 @@ def figura_estrategias():
     eleccion = datos["eleccion"]["elegida"]
     nombres = ["original", "dos_ranuras", "reinicios", "dos_ranuras_sh_n2_r1", "dos_ranuras_sh_n2_r2",
                "dos_ranuras_sh_n4_r1", "dos_ranuras_sh_n8_r2"]
-    rotulos = {"original": "Original", "dos_ranuras": "Dos ranuras (2b)", "reinicios": "Reinicios (hasta 20)",
-               "dos_ranuras_sh_n2_r1": "Dos ranuras + SH, n₀=2, 1 ronda",
-               "dos_ranuras_sh_n4_r1": "Dos ranuras + SH, n₀=4, 1 ronda",
-               "dos_ranuras_sh_n2_r2": "Dos ranuras + SH, n₀=2, 2 rondas",
-               "dos_ranuras_sh_n8_r1": "Dos ranuras + SH, n₀=8, 1 ronda",
-               "dos_ranuras_sh_n8_r2": "Dos ranuras + SH, n₀=8, 2 rondas"}
+    rotulos = dict(ESTRATEGIAS_FASE5)                  # los mismos nombres de la tabla del informe
     fig, ejes = plt.subplots(1, 4, figsize=(14, 4.2), facecolor=SUPERFICIE)
     for col, (var, titulo) in enumerate(VARIANTES.items()):
         ax = ejes[col]

@@ -10,6 +10,7 @@ Formato: coma decimal y punto de miles, como la primera entrega (APA 7 en españ
 import math
 import re
 
+from oraculo_ada.experimentos.casos import ESTRATEGIAS_FASE5
 from oraculo_ada.registro import cargar_resultado
 
 # Parámetros de análisis (no son resultados): nivel de confianza de las cotas de Hoeffding.
@@ -170,8 +171,8 @@ def valores_capitulo_4():
               "fase3.peor.cotas": num(pc["nodos_peor_caso"] - pc["hojas_peor_caso"]),
               "fase3.peor.cpu": num(pc["segundos_cpu"]["media"], 1)})
     for clave in ("calibrado_24", "calibrado_28", "disyuntivo"):
-        v[f"fase3.{clave}.hojas_indice"] = pct(r[clave]["indice"]["fraccion_hojas"]["media"], 2)
-        v[f"fase3.{clave}.hojas_cota"] = pct(r[clave]["cota"]["fraccion_hojas"]["media"], 2)
+        v[f"fase3.{clave}.hojas_indice"] = pct_sig(r[clave]["indice"]["fraccion_hojas"]["media"])  # como en la Tabla de poda
+        v[f"fase3.{clave}.hojas_cota"] = pct_sig(r[clave]["cota"]["fraccion_hojas"]["media"])
         v[f"fase3.{clave}.optimo"] = pct(r[clave]["indice"]["optimo"]["media"], 0)
     sat = [r[f"3sat_v{n}_r{RAZON_SAT}"]["indice"]["fraccion_hojas"]["media"] for n in SAT_POR_VARIABLES]
     assert sat == sorted(sat, reverse=True), "el texto dice que la fracción baja al crecer v"
@@ -214,13 +215,7 @@ ESTRATEGIAS_4 = [("original", "Algoritmo 3 original"), ("dos_ranuras", "Movimien
                  ("sh_4096_n4", "SH sobre 4.096 al azar, n₀ = 4"), ("sh_todo_n1", "SH sobre todo C, n₀ = 1"),
                  ("dos_ranuras_sh_n2", "Dos ranuras con filtro SH, n₀ = 2"),
                  ("dos_ranuras_sh_n8", "Dos ranuras con filtro SH, n₀ = 8")]
-ESTRATEGIAS_5 = [("dos_ranuras", "Movimientos de dos ranuras (muestra)"), ("reinicios", "Hasta 20 inicios"),
-                 ("dos_ranuras_sh_n2_r1", "Dos ranuras con filtro SH, n₀ = 2, 1 ronda"),
-                 ("dos_ranuras_sh_n4_r1", "Dos ranuras con filtro SH, n₀ = 4, 1 ronda"),
-                 ("dos_ranuras_sh_n8_r1", "Dos ranuras con filtro SH, n₀ = 8, 1 ronda"),
-                 ("dos_ranuras_sh_n2_r2", "Dos ranuras con filtro SH, n₀ = 2, 2 rondas"),
-                 ("dos_ranuras_sh_n4_r2", "Dos ranuras con filtro SH, n₀ = 4, 2 rondas"),
-                 ("dos_ranuras_sh_n8_r2", "Dos ranuras con filtro SH, n₀ = 8, 2 rondas")]
+ESTRATEGIAS_5 = ESTRATEGIAS_FASE5[1:]          # sin el original (las mejoras se miden frente a él)
 METODOS_RECOCIDO = [("algoritmo3", "Algoritmo 3"), ("reinicios", "Reinicios"), ("recocido", "Recocido"),
                     ("recocido_inicio_azar", "Recocido desde un inicio al azar")]
 ESQUEMAS = [("uniforme", "Uniforme"), ("successive_halving", "SH"), ("ucb1", "UCB1")]

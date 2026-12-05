@@ -68,7 +68,7 @@ Pasos (Windows con PowerShell, o WSL2 si algo falla):
 
 1. Python 3.11 o 3.12 en un entorno virtual: `python -m venv .venv` y activarlo.
 2. PyTorch con CUDA según la GPU (https://pytorch.org/get-started/locally/).
-3. `pip install -U "bitsandbytes>=0.46.1" transformers accelerate nltk spacy emoji langdetect immutabledict pandas matplotlib tqdm pytest`
+3. `pip install -U "bitsandbytes>=0.46.1" transformers accelerate nltk spacy emoji langdetect immutabledict absl-py pandas matplotlib tqdm pytest` (`absl-py` la necesitan los verificadores de open-instruct; sin ella, las pruebas con el oráculo del curso se omiten).
 4. `python -m spacy download en_core_web_sm`
 5. `git clone https://github.com/allenai/open-instruct ..\open-instruct` (fuera del repositorio), `git -C ..\open-instruct checkout a4cd966a9e202843baba653115045e6fd6f473db` (regla 13) y agregar esa ruta al `PYTHONPATH`.
 6. Datos de nltk (`punkt`, `punkt_tab`, `averaged_perceptron_tagger`, `averaged_perceptron_tagger_eng`), igual que la celda 1 del notebook.

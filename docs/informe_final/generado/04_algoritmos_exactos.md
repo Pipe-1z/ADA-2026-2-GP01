@@ -162,7 +162,7 @@ El script `scripts/fase3_backtracking.py` corrió el Algoritmo 1 con los dos ór
 La tabla muestra tres situaciones:
 
 - **El peor caso construido** no poda nada, como predice el análisis.
-- **Los casos conjuntivos**, incluidos los calibrados, podan casi todo el árbol. En el calibrado de 24 %, el orden por índice evalúa el 0,11 % de las hojas y el orden por cota el 0,02 %. Una sola opción que rompe una familia frecuente deja muertas muchas instancias desde los primeros niveles, y la cota cae por debajo de la mejor ya encontrada.
+- **Los casos conjuntivos**, incluidos los calibrados, podan casi todo el árbol. En el calibrado de 24 %, el orden por índice evalúa el 0,11 % de las hojas y el orden por cota el 0,017 %. Una sola opción que rompe una familia frecuente deja muertas muchas instancias desde los primeros niveles, y la cota cae por debajo de la mejor ya encontrada.
 - **El disyuntivo aleatorio** casi no poda (99,99 % de las hojas). Su óptimo ronda el 50 %, pero mientras quede alguna ranura sin fijar casi todas las instancias tienen un par disponible, así que la cota de los nodos internos sigue cerca de 1 y no baja de la mejor hasta el último nivel. Es la misma familia de la reducción, en la que el problema es NP-difícil.
 
 En las fórmulas de 3-SAT con razón cláusulas/variables 4,26, la fracción de hojas evaluadas baja de 2,60 % con 10 variables a 0,095 % con 16, porque al haber más cláusulas una asignación parcial falsifica antes alguna. La fracción baja, pero el número de hojas evaluadas sigue creciendo con el tamaño del espacio, y en el peor caso el crecimiento es el de la Ecuación 12. El Capítulo 6 mide Q y K para tamaños crecientes y los compara con estas funciones.

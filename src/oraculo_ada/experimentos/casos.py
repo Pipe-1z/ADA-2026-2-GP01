@@ -30,6 +30,16 @@ VARIANTES = {
 ROTULOS = {"calibrado_24": "Calibrado (techo 24 %)", "calibrado_28": "Calibrado (techo 28 %)",
            "disyuntivo": "Disyuntivo (3-SAT generalizado)", "sin_limpias": "Conjuntivo exigente"}
 
+# Nombres de las estrategias de la Fase 5, los mismos en la tabla del informe y en la leyenda de su figura.
+ESTRATEGIAS_FASE5 = [("original", "Algoritmo 3 original"),
+                     ("dos_ranuras", "Movimientos de dos ranuras (muestra)"), ("reinicios", "Hasta 20 inicios"),
+                     ("dos_ranuras_sh_n2_r1", "Dos ranuras con filtro SH, n₀ = 2, 1 ronda"),
+                     ("dos_ranuras_sh_n4_r1", "Dos ranuras con filtro SH, n₀ = 4, 1 ronda"),
+                     ("dos_ranuras_sh_n8_r1", "Dos ranuras con filtro SH, n₀ = 8, 1 ronda"),
+                     ("dos_ranuras_sh_n2_r2", "Dos ranuras con filtro SH, n₀ = 2, 2 rondas"),
+                     ("dos_ranuras_sh_n4_r2", "Dos ranuras con filtro SH, n₀ = 4, 2 rondas"),
+                     ("dos_ranuras_sh_n8_r2", "Dos ranuras con filtro SH, n₀ = 8, 2 rondas")]
+
 
 def casos_de(var):
     """Lista de (número de caso, función que genera el oráculo, parámetros del caso)."""
