@@ -57,7 +57,7 @@ pruebas/                           pruebas con pytest, sin GPU
 resultados/                        69 archivos JSON, CSV y MD: la fuente de todos los números
 figuras/                           14 figuras generadas por scripts
 notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico
-  ejecuciones/                     10 copias de notebooks con las salidas reales de Colab
+  ejecuciones/                     11 copias de notebooks con las salidas reales de Colab
 docs/                              informe, manual, derivaciones y material de referencia
   informe_final/                   plantillas, capítulos generados e índice del informe
   manual_tecnico/                  plantillas y capítulos generados del manual técnico

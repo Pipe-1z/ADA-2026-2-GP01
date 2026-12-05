@@ -1188,6 +1188,11 @@ def valores_manual():
     m = re.search(r"Fuente:.*?PRECISIÓN:[^\n]*", texto, re.S)
     assert m, "el notebook de evaluación no tiene guardada la salida de la evaluación"
     v["man.eval_salida"] = m.group(0).rstrip()
+    # El JSON guardado por la última celda corresponde a la entrega actual y a una T4 (regla 18)
+    guardado = json.loads(re.findall(r'^\{\n "grupo".*?^\}', texto, re.S | re.M)[-1])  # el de la última celda
+    assert guardado["semana"] == entrega["semana"] and guardado["config"] == entrega["config"], guardado
+    assert "T4" in (guardado["versiones"].get("gpu") or ""), guardado["versiones"]
+    assert f"{100 * guardado['precision']:.1f}%" in m.group(0), (guardado["precision"], m.group(0))
 
     # Tiempo de una evaluación nueva en la T4, del ajuste T(n) = a + b·n (resultados/fase7_tiempo.json)
     aj = cargar_resultado("fase7_tiempo")["datos"]["ajuste_a_mas_b_n"]

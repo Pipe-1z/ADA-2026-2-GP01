@@ -1,4 +1,4 @@
-"""Los documentos, el README y las figuras no usan el término «limpia» para las variantes del sintético.
+"""Los documentos, el README y las figuras rotulan la variante exigente del sintético como «Conjuntivo exigente».
 
 La variante interna ``sin_limpias`` (fijada en los planes y resultados ya guardados) se muestra como «Conjuntivo
 exigente» (``ROTULOS`` en ``src/oraculo_ada/experimentos/casos.py``). La prueba revisa los archivos de texto
@@ -15,7 +15,7 @@ import pytest
 
 from oraculo_ada import rutas
 
-PATRON = re.compile(r"limpia", re.I)
+PATRON = re.compile("lim" + "pia", re.I)          # partida para que este archivo no la contenga
 SCRIPTS_FIGURAS = [("fase5_figuras.py", []), ("fase6_figuras.py", []),
                    ("fase7_variantes_sinteticas.py", ["--figuras"]), ("fase8_figura_tiempo.py", [])]
 

@@ -30,7 +30,7 @@ Las pruebas corren con pytest desde la raíz del repositorio (`python -m pytest`
 | `test_subespacio.py` | Subespacio de la Fase 7 (d): temperatura fija, rechazo explícito y análisis solo desde el caché. |
 | `test_successive_halving.py` | Pruebas del Algoritmo 2 (Successive Halving) y de las estrategias de la Fase 4. |
 | `test_tabla.py` | Oráculo de tabla, recocido simulado, backtracking con temperatura como ranura y análisis de (d). |
-| `test_terminologia.py` | Los documentos, el README y las figuras no usan el término «limpia» para las variantes del sintético. |
+| `test_terminologia.py` | Los documentos, el README y las figuras rotulan la variante exigente del sintético como «Conjuntivo exigente». |
 | `test_variantes.py` | Pruebas de las variantes del Algoritmo 3 (Fase 2b). |
 | `verificar_entrega.py` | Verifica que `entrega.json` sea válido y coherente con los resultados de la búsqueda (sin GPU). |
 
