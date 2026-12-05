@@ -61,7 +61,11 @@ def test_solo_comparar_de_punta_a_punta_con_los_ids_reales(diag, tmp_path):
     import sys
 
     rutas.preparar_modulos_del_curso()
-    from ayudas import cargar_datos, dividir
+    try:
+        from ayudas import cargar_datos, dividir
+        import oraculo  # noqa: F401  (el script lo importa; necesita open-instruct y sus dependencias)
+    except ImportError as error:                          # sin open-instruct o sin dependencias
+        pytest.skip(f"el oráculo del curso no se puede importar aquí: {error}")
 
     _, validacion = dividir(cargar_datos(str(rutas.RAIZ / "datos_visibles.json")))
     assert isinstance(validacion[0]["id"], int) and 315 in {x["id"] for x in validacion}

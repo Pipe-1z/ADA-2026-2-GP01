@@ -26,9 +26,9 @@ Los notebooks de la entrega (evaluación y lanzador de la Fase 7) instalan todo 
 
 El código del curso solo exige una GPU NVIDIA con CUDA para el modelo; todo lo demás corre en cualquier equipo. En Windows con PowerShell (o Git Bash), desde la raíz del repositorio:
 
-1. Crear y activar un entorno virtual con Python {{man.py_local}}: `python -m venv .venv`.
+1. Crear y activar un entorno virtual con Python {{man.py_local}}. En Windows, con el lanzador `py`: `py -3.12 -m venv .venv` y luego `.venv\Scripts\Activate.ps1` en PowerShell o `source .venv/Scripts/activate` en Git Bash (en Windows, `python` puede ser solo el acceso directo a la Microsoft Store). Con el entorno activo, `python` ya es el del entorno.
 2. Instalar PyTorch con CUDA según la GPU (en el equipo de desarrollo, `torch` {{man.torch_local}}); para las pruebas no hace falta.
-3. Instalar el paquete en modo editable con sus extras: `pip install -e ".[pruebas,informe]"`, y además `transformers accelerate bitsandbytes nltk spacy emoji langdetect immutabledict pandas matplotlib`.
+3. Instalar el paquete en modo editable con sus extras: `pip install -e ".[pruebas,informe]"`, y además `transformers accelerate bitsandbytes nltk spacy emoji langdetect immutabledict absl-py pandas matplotlib`. `absl-py` la necesitan los verificadores de open-instruct; sin ella, las pruebas que usan el oráculo del curso se omiten.
 4. `python -m spacy download en_core_web_sm` y los datos de nltk `punkt`, `punkt_tab`, `averaged_perceptron_tagger` y `averaged_perceptron_tagger_eng`.
 5. Clonar los verificadores fuera del repositorio y fijar su versión: `git clone https://github.com/allenai/open-instruct ../open-instruct` y `git -C ../open-instruct checkout a4cd966a9e202843baba653115045e6fd6f473db`. El código los encuentra en `../open-instruct` o en la ruta de `ORACULO_OPEN_INSTRUCT`.
 6. Activar el modo `UTF-8` de Python: `$env:PYTHONUTF8 = "1"` en PowerShell o `export PYTHONUTF8=1` en Git Bash. `ayudas.py` abre `datos_visibles.json` sin indicar la codificación y, en Windows, Python usaría cp1252; como ese archivo del curso no se modifica, se activa el modo `UTF-8`.

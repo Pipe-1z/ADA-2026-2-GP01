@@ -50,8 +50,9 @@ No hay que editar código, rutas ni parámetros. La primera celda instala versio
 Con Python {{man.py_local}} (el probado en el equipo local), desde la raíz del repositorio:
 
 ```bash
-python -m venv .venv                     # y activarlo
+python -m venv .venv                     # en Windows: py -3.12 -m venv .venv; y activarlo
 pip install -e ".[pruebas,informe]"
+pip install transformers accelerate bitsandbytes nltk spacy emoji langdetect immutabledict absl-py pandas matplotlib
 git clone https://github.com/allenai/open-instruct ../open-instruct
 git -C ../open-instruct checkout a4cd966a9e202843baba653115045e6fd6f473db
 export PYTHONUTF8=1                      # en PowerShell: $env:PYTHONUTF8 = "1"
