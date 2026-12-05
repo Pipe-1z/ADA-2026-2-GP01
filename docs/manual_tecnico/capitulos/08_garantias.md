@@ -26,5 +26,6 @@ Este capítulo separa, para cada componente, lo que está demostrado de lo que s
 - **Una corrida por experimento real.** La estrategia, el subespacio y las temperaturas se corrieron una vez, con semillas fijas.
 - **La configuración entregada no es óptima.** Es la mejor configuración encontrada en búsqueda con el presupuesto usado.
 - **Familias nuevas en el conjunto privado.** El notebook de evaluación las cuenta sin fallar, pero calificarlas depende de que los verificadores del curso las conozcan.
+- **Versión de `huggingface_hub` sin registrar (mejora futura).** La celda de versiones del notebook de evaluación no incluye `huggingface_hub`, el paquete que descarga el modelo, así que la salida guardada no dice qué versión se usó. En una ejecución futura conviene agregarlo a esa lista. No se cambió en esta entrega porque el notebook conserva exactamente el código que produjo sus salidas guardadas, y `pruebas/test_notebook_evaluacion_codigo.py` lo comprueba contra la huella registrada en `resultados/fase9_notebook_evaluacion_codigo.json`.
 
 El detalle de cada punto está en los Capítulos 8 y 9 del informe.

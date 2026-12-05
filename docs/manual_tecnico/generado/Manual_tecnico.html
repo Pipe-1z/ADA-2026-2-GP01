@@ -145,10 +145,10 @@ src/oraculo_ada/                   paquete de la solución
 scripts/                           un script por experimento: plan y resultados
   informe/                         valores, armado y PDF del informe y del manual
 pruebas/                           pruebas con pytest, sin GPU
-resultados/                        69 archivos JSON, CSV y MD: la fuente de todos los números
+resultados/                        74 archivos JSON, CSV y MD: la fuente de todos los números
 figuras/                           14 figuras generadas por scripts
 notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico
-  ejecuciones/                     11 copias de notebooks con las salidas reales de Colab
+  ejecuciones/                     12 copias de notebooks con las salidas reales de Colab
 docs/                              informe, manual, derivaciones y material de referencia
   informe_final/                   plantillas, capítulos generados e índice del informe
   manual_tecnico/                  plantillas y capítulos generados del manual técnico
@@ -526,6 +526,10 @@ PRECISIÓN:     14.9%
 <td>Comparación pareada de McNemar entre la configuración entregada y la anterior (informe §7.6). Sin GPU.</td>
 </tr>
 <tr>
+<td><code>fase9_huella_notebook.py</code></td>
+<td>Fase 9: huella del código del notebook de evaluación tal como se ejecutó en la T4 (regla 18).</td>
+</tr>
+<tr>
 <td><code>informe/armar.py</code></td>
 <td>Arma los capítulos del informe final desde sus plantillas (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
@@ -629,6 +633,10 @@ PRECISIÓN:     14.9%
 <tr>
 <td><code>test_mcnemar.py</code></td>
 <td>Pruebas de <code>scripts/fase8_mcnemar.py</code> (sin caché real ni GPU).</td>
+</tr>
+<tr>
+<td><code>test_notebook_evaluacion_codigo.py</code></td>
+<td>El código de <code>notebook_evaluacion.ipynb</code> es exactamente el que produjo sus salidas guardadas (regla 18).</td>
 </tr>
 <tr>
 <td><code>test_notebook_evaluacion_familias.py</code></td>
@@ -789,6 +797,7 @@ PRECISIÓN:     14.9%
 <li><strong>Una corrida por experimento real.</strong> La estrategia, el subespacio y las temperaturas se corrieron una vez, con semillas fijas.</li>
 <li><strong>La configuración entregada no es óptima.</strong> Es la mejor configuración encontrada en búsqueda con el presupuesto usado.</li>
 <li><strong>Familias nuevas en el conjunto privado.</strong> El notebook de evaluación las cuenta sin fallar, pero calificarlas depende de que los verificadores del curso las conozcan.</li>
+<li><strong>Versión de <code>huggingface_hub</code> sin registrar (mejora futura).</strong> La celda de versiones del notebook de evaluación no incluye <code>huggingface_hub</code>, el paquete que descarga el modelo, así que la salida guardada no dice qué versión se usó. En una ejecución futura conviene agregarlo a esa lista. No se cambió en esta entrega porque el notebook conserva exactamente el código que produjo sus salidas guardadas, y <code>pruebas/test_notebook_evaluacion_codigo.py</code> lo comprueba contra la huella registrada en <code>resultados/fase9_notebook_evaluacion_codigo.json</code>.</li>
 </ul>
 <p>El detalle de cada punto está en los Capítulos 8 y 9 del informe.</p></section>
 <section class="referencias salto"><h1>Referencias</h1>

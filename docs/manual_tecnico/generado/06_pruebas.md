@@ -20,6 +20,7 @@ Las pruebas corren con pytest desde la raíz del repositorio (`python -m pytest`
 | `test_integridad.py` | Integridad de la Fase 7: OOM, caché dañado, libro y presupuesto entre sesiones (sin GPU ni modelo real). |
 | `test_lanzador.py` | El lanzador de la Fase 7 en un entorno de CPU, sin nvidia-smi: ejecuta de verdad la celda 2 y los comandos sin GPU del notebook, con las rutas de Colab cambiadas por carpetas temporales. |
 | `test_mcnemar.py` | Pruebas de `scripts/fase8_mcnemar.py` (sin caché real ni GPU). |
+| `test_notebook_evaluacion_codigo.py` | El código de `notebook_evaluacion.ipynb` es exactamente el que produjo sus salidas guardadas (regla 18). |
 | `test_notebook_evaluacion_familias.py` | El código del notebook de evaluación funciona con familias de restricciones que no están en `datos_visibles.json` (test privado), sin GPU. |
 | `test_presupuesto.py` | Pruebas del control del presupuesto B (retroalimentación de la primera entrega, ítem 7). |
 | `test_real.py` | Pruebas de la envoltura del oráculo real, con un oráculo falso (sin GPU ni modelo). |

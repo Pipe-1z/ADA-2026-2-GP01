@@ -1,0 +1,55 @@
+{
+ "descripcion": "Fase 7: integridad del caché y consultas por paso (sin GPU)",
+ "parametros": {},
+ "semilla": null,
+ "metadatos": {
+  "fecha": "2026-12-02 19:40:07",
+  "git_hash": "ed1b28612f1f8f9b33b1d032eb7eca555358f065",
+  "git_sucio": false,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.13.16",
+   "sistema": "Linux-6.6.159+-x86_64-with-glibc2.39",
+   "procesador": "x86_64",
+   "colab": true,
+   "gpu": "Tesla T4",
+   "torch": "2.14.1+cu130",
+   "cuda_torch": "13.0",
+   "gpu_capacidad": "7.5",
+   "gpu_memoria_gb": 15.64,
+   "driver": "580.82.07"
+  }
+ },
+ "datos": {
+  "cache": {
+   "respuestas": 19832,
+   "vacias_o_menos_de_5_caracteres": 0,
+   "con_texto_de_error": 0
+  },
+  "consultas_en_libro": 19832,
+  "consultas_del_libro_que_no_estaban_en_el_cache": 0,
+  "consultas_por_paso": {
+   "pendiente": {
+    "libro_al_empezar": 6087,
+    "consultas_gastadas": 13745,
+    "segun_libro": 13745,
+    "segun_cache": 13745,
+    "tope": 100
+   },
+   "estrategia": {
+    "libro_al_empezar": 6187,
+    "consultas_gastadas": 13645,
+    "segun_libro": 13645,
+    "segun_cache": 13645,
+    "tope": 15000
+   },
+   "subespacio": {
+    "libro_al_empezar": 16632,
+    "consultas_gastadas": 3200,
+    "segun_libro": 3200,
+    "segun_cache": 3200,
+    "tope": 3200
+   }
+  }
+ }
+}

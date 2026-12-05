@@ -80,6 +80,7 @@ Con el entorno local de la Sección 2.2:
 | `fase8_datos.py` | Datos del benchmark y del catálogo para el informe final (capítulo 2). Sin GPU. |
 | `fase8_figura_tiempo.py` | Figura del tiempo real en la T4 frente a n (informe, Sección 6.3), desde `resultados/fase7_tiempo.json`. |
 | `fase8_mcnemar.py` | Comparación pareada de McNemar entre la configuración entregada y la anterior (informe §7.6). Sin GPU. |
+| `fase9_huella_notebook.py` | Fase 9: huella del código del notebook de evaluación tal como se ejecutó en la T4 (regla 18). |
 | `informe/armar.py` | Arma los capítulos del informe final desde sus plantillas (`CLAUDE.md`, regla 4). |
 | `informe/pdf.py` | Arma el informe final en HTML con formato APA 7 (trabajo de estudiante) y lo imprime a PDF con Chromium. |
 | `informe/readme.py` | Genera `README.md` desde `docs/readme/README.plantilla.md` con los valores de `valores.py` (`CLAUDE.md`, regla 4). |
