@@ -78,3 +78,19 @@ def test_ejemplo_tiene_el_formato_del_curso():
     d = json.loads(EJEMPLO.read_text(encoding="utf-8"))
     visibles = {x["id"]: x for x in json.loads((RAIZ / "datos_visibles.json").read_text(encoding="utf-8"))}
     assert d and all(x == visibles[x["id"]] for x in d)   # copia literal de instancias públicas
+
+
+def test_constante_ucb1_desde_la_linea_de_comandos(tmp_path):
+    carpeta = ccd.main(["tabla", str(TABLA), "--B", "700", "--c-ucb1", "0.5", "--salida", str(tmp_path)])
+    assert _resumen(carpeta)["c_ucb1"] == 0.5
+    assert "# c: 0.5" in (carpeta / "ucb1.log").read_text(encoding="utf-8")
+
+
+def test_controles_rechazan_otra_c_en_las_entregas():
+    import pytest
+    spec_c = importlib.util.spec_from_file_location("controles_g1", RAIZ / "scripts" / "controles_g1.py")
+    cg = importlib.util.module_from_spec(spec_c)
+    spec_c.loader.exec_module(cg)
+    with pytest.raises(SystemExit, match="entregas usan el plan"):
+        cg.main(["entregas", "--c-ucb1", "1"])
+    assert cg.C_UCB1_PLAN == 2

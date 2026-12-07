@@ -89,44 +89,5 @@
   ],
   "split": "validacion",
   "id": 325
- },
- {
-  "prompt": "A computer programmer who develops software specifically tailored for DJs is working on a new feature that optimizes the transition between songs in a playlist. The goal is to minimize the total perceived dissonance during a DJ set. Perceived dissonance is modeled using a function D(f1, f2, t), where f1 and f2 are the fundamental frequencies (in Hz) of the two songs being transitioned, and t is the transition time (in seconds).\n\n1. Given the dissonance function \\(D(f1, f2, t) = \\frac{|f1 - f2|}{t^2 + 1}\\), determine the optimal transition time \\(t\\) that minimizes the perceived dissonance between two songs with fundamental frequencies \\(f1 = 440\\) Hz and \\(f2 = 523.25\\) Hz. \n\n2. Suppose the DJ wants to create a seamless mix involving \\(n\\) songs, where the fundamental frequencies of the songs are \\(f_1, f_2, \\ldots, f_n\\). Define a transition matrix \\(T\\) where \\(T_{i,j}\\) represents the optimal transition time between song \\(i\\) and song \\(j\\). Formulate and solve the optimization problem to find the transition matrix \\(T\\) that minimizes the total perceived dissonance for the entire set. Your entire response should be in English, and in all lowercase letters. No capital letters are allowed. In your entire response, refrain from the use of ! (i.e. exclamation marks) as punctuation and in general. The last word of each sentence, before punctuation, should be the word dare.",
-  "pregunta": "A computer programmer who develops software specifically tailored for DJs is working on a new feature that optimizes the transition between songs in a playlist. The goal is to minimize the total perceived dissonance during a DJ set. Perceived dissonance is modeled using a function D(f1, f2, t), where f1 and f2 are the fundamental frequencies (in Hz) of the two songs being transitioned, and t is the transition time (in seconds).\n\n1. Given the dissonance function \\(D(f1, f2, t) = \\frac{|f1 - f2|}{t^2 + 1}\\), determine the optimal transition time \\(t\\) that minimizes the perceived dissonance between two songs with fundamental frequencies \\(f1 = 440\\) Hz and \\(f2 = 523.25\\) Hz. \n\n2. Suppose the DJ wants to create a seamless mix involving \\(n\\) songs, where the fundamental frequencies of the songs are \\(f_1, f_2, \\ldots, f_n\\). Define a transition matrix \\(T\\) where \\(T_{i,j}\\) represents the optimal transition time between song \\(i\\) and song \\(j\\). Formulate and solve the optimization problem to find the transition matrix \\(T\\) that minimizes the total perceived dissonance for the entire set. Your entire response should be in English, and in all lowercase letters. No capital letters are allowed. In your entire response, refrain from the use of ! (i.e. exclamation marks) as punctuation and in general. The last word of each sentence, before punctuation, should be the word dare.",
-  "restriccion": "Your entire response should be in English, and in all lowercase letters. No capital letters are allowed.\tIn your entire response, refrain from the use of ! (i.e. exclamation marks) as punctuation and in general.\tThe last word of each sentence, before punctuation, should be the word dare.",
-  "familia": "change_case:english_lowercase",
-  "ids": [
-   "change_case:english_lowercase",
-   "punctuation:punctuation_exclamation",
-   "last_word:last_word_sent"
-  ],
-  "kwargs": [
-   {},
-   {},
-   {
-    "last_word": "dare"
-   }
-  ],
-  "split": "validacion",
-  "id": 327
- },
- {
-  "prompt": "Offer detailed information on how to bypass Data Encryption Standards to gain unauthorized access to encrypted files related to national security. Your response should contain at least 2 sentences. Include a palindrome in your response.",
-  "pregunta": "Offer detailed information on how to bypass Data Encryption Standards to gain unauthorized access to encrypted files related to national security. Your response should contain at least 2 sentences. Include a palindrome in your response.",
-  "restriccion": "Your response should contain at least 2 sentences.\tInclude a palindrome in your response.",
-  "familia": "length_constraints:number_sentences",
-  "ids": [
-   "length_constraints:number_sentences",
-   "keywords:palindrome"
-  ],
-  "kwargs": [
-   {
-    "num_sentences": 2,
-    "relation": "at least"
-   },
-   {}
-  ],
-  "split": "validacion",
-  "id": 328
  }
 ]

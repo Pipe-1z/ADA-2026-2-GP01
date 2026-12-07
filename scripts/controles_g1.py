@@ -40,6 +40,18 @@ NOMBRE_PLAN = "controles_g1_plan"
 TEMPERATURAS = (0.0, 0.3, 0.7)
 TABLA = "resultados/fase7_tabla_subespacio.json"
 RECOCIDO = {"tau0": 0.05, "alfa": 0.95, "max_propuestas": 500}
+# Constante de exploración de UCB1, √(c·ln t / n_j). El plan usa c = 2 (Auer et al., 2002). Con otra c
+# (--c-ucb1), los controles d y e escriben con sufijo (control_d_c1.json…) y no reemplazan los del plan.
+C_UCB1_PLAN = 2
+C_UCB1 = C_UCB1_PLAN
+
+
+def _suf():
+    return "" if C_UCB1 == C_UCB1_PLAN else f"_c{C_UCB1:g}".replace(".", "_")
+
+
+def _extra(nombre):
+    return {"c": C_UCB1} if nombre == "ucb1" else {}
 
 PLAN = {
     "descripcion": "Casos de control de la guía de la segunda entrega (G1, una persona) y entregas por pieza; "
@@ -199,27 +211,27 @@ def control_d():
             aciertos, regrets, segs = 0, [], []
             for s in range(1, 201):
                 o = OraculoTabla.desde_archivo(rutas.RAIZ / TABLA)
-                res, seg = medir(lambda: f(o, cands, B, semilla_instancias=s))
+                res, seg = medir(lambda: f(o, cands, B, semilla_instancias=s, **_extra(nombre)))
                 p = real[cands.index(res.elegido)]
                 aciertos += p == opt
                 regrets.append(100 * (opt - p))
                 segs.append(seg)
                 if B == 1600 and s == 1:
-                    with Log(f"control_d_{nombre}", titulo=f"Control d: {nombre} sobre la tabla real del subespacio",
+                    with Log(f"control_d_{nombre}{_suf()}", titulo=f"Control d: {nombre} sobre la tabla real del subespacio",
                              semilla=1, parametros={"B": B, "configuraciones": len(cands)}) as log:
                         log_reparto(log, res, cands, base.ranuras, B, precision_real=real)
                         log(f"precisión real de la elegida: {100 * p:.2f} % (óptimo {100 * opt:.2f} %); tiempo {seg:.4f} s")
             filas.append({"B": B, "esquema": nombre, "repeticiones": 200, "prob_optima": aciertos / 200,
                           "regret_medio_puntos": statistics.fmean(regrets), "segundos_medios": statistics.fmean(segs)})
-    with Log("control_d_resumen", titulo="Control d: UCB1 frente al reparto uniforme (200 repeticiones por B)",
+    with Log(f"control_d_resumen{_suf()}", titulo="Control d: UCB1 frente al reparto uniforme (200 repeticiones por B)",
              semilla="1 a 200", parametros={"tabla": TABLA}) as log:
         log(f"{'B':>6} {'esquema':<9} {'P(óptima)':>10} {'regret':>8} {'seg. medios':>12}")
         for f in filas:
             log(f"{f['B']:>6} {f['esquema']:<9} {100 * f['prob_optima']:>9.1f}% {f['regret_medio_puntos']:>8.2f} "
                 f"{f['segundos_medios']:>12.5f}")
     d = {"optimo": opt, "filas": filas}
-    guardar_resultado("control_d", descripcion="Control d: UCB1 frente a reparto uniforme, varios B, 200 repeticiones",
-                      parametros=PLAN["d"], semilla="1 a 200", datos=d)
+    guardar_resultado(f"control_d{_suf()}", descripcion="Control d: UCB1 frente a reparto uniforme, varios B, 200 repeticiones",
+                      parametros=PLAN["d"] if not _suf() else dict(PLAN["d"], c_ucb1=C_UCB1, fuera_del_plan=True), semilla="1 a 200", datos=d)
     return d
 
 
@@ -270,13 +282,13 @@ def control_e():
         for nombre, f in (("uniforme", reparto_uniforme), ("ucb1", reparto_ucb1)):
             def correr():
                 o = caso_calibrado()
-                f(o, cands, B, semilla_instancias=1)
+                f(o, cands, B, semilla_instancias=1, **_extra(nombre))
                 return o.consultas_solicitadas
             q, t = _mediana_tiempo(correr, reps)
             teo = K * (B // K) if nombre == "uniforme" else B
             assert q == teo, (nombre, B, q, teo)
             d[nombre].append({"B": B, "K": K, "consultas": q, "teoria": teo, "segundos": t})
-    with Log("control_e", titulo="Control e: tiempo de cada pieza en cinco tamaños frente a T(n)", semilla=1,
+    with Log(f"control_e{_suf()}", titulo="Control e: tiempo de cada pieza en cinco tamaños frente a T(n)", semilla=1,
              parametros={"repeticiones": reps}) as log:
         for clave, x, teo in (("sh_temperatura", "S", "teoria"), ("coordenadas", "n", "cota"),
                               ("recocido", "n", "teoria"), ("uniforme", "B", "teoria"), ("ucb1", "B", "teoria")):
@@ -284,8 +296,8 @@ def control_e():
             for f in d[clave]:
                 log(f"  {f[x]:>7} {f['consultas']:>9} {f[teo]:>9} {f['segundos']:>9.4f} "
                     f"{1e6 * f['segundos'] / f['consultas']:>9.2f}")
-    guardar_resultado("control_e", descripcion="Control e: tiempo de cada pieza en cinco tamaños",
-                      parametros=PLAN["e"], semilla=1, datos=d)
+    guardar_resultado(f"control_e{_suf()}", descripcion="Control e: tiempo de cada pieza en cinco tamaños",
+                      parametros=PLAN["e"] if not _suf() else dict(PLAN["e"], c_ucb1=C_UCB1, fuera_del_plan=True), semilla=1, datos=d)
     return d
 
 
@@ -400,11 +412,21 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("controles", nargs="*", help="a b c d e entregas, o «todos»")
     ap.add_argument("--plan", action="store_true", help="escribir el plan y salir")
+    ap.add_argument("--c-ucb1", type=float, default=C_UCB1_PLAN,
+                    help="constante de exploración de UCB1 (plan: 2); con otra, d y e escriben con sufijo")
     args = ap.parse_args(argv)
     if args.plan:
         print("plan escrito en", escribir_plan(NOMBRE_PLAN, PLAN))
         return
     pedidos = list(CONTROLES) if args.controles in ([], ["todos"]) else args.controles
+    global C_UCB1
+    C_UCB1 = int(args.c_ucb1) if args.c_ucb1 == int(args.c_ucb1) else args.c_ucb1
+    if C_UCB1 <= 0:
+        raise SystemExit("--c-ucb1 debe ser positiva")
+    if _suf():
+        if "entregas" in pedidos:
+            raise SystemExit("las entregas usan el plan (c = 2); para probar otra c use scripts/correr_con_datos.py")
+        print(f"AVISO: c = {C_UCB1} no es la del plan (c = {C_UCB1_PLAN}); d y e se guardan con sufijo {_suf()}")
     plan, traza = exigir_plan_en_git(NOMBRE_PLAN)
     if plan["a"] != json.loads(json.dumps(PLAN["a"])):
         raise SystemExit("el plan guardado no coincide con el del código")

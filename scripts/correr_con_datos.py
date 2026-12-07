@@ -63,12 +63,12 @@ def _guardar(carpeta, resumen):
 
 # ---------------------------------------------------------------- modos 2 y 3: las tres piezas sin GPU
 
-def correr_piezas(fabricar, carpeta, *, B, semilla, n0=1, regla="piso", descripcion=""):
+def correr_piezas(fabricar, carpeta, *, B, semilla, n0=1, regla="piso", c_ucb1=2, descripcion=""):
     """Corre las tres piezas y el backtracking sobre oráculos nuevos de ``fabricar()`` (caché vacío en cada uno)."""
     base = fabricar()
     ranuras, n = base.ranuras, base.n
     comun = {"semilla": semilla, "directorio": carpeta}
-    resumen = {"descripcion": descripcion, "semilla": semilla, "B": B, "n": n, "ranuras": ranuras,
+    resumen = {"descripcion": descripcion, "semilla": semilla, "B": B, "c_ucb1": c_ucb1, "n": n, "ranuras": ranuras,
                "temperaturas": list(base.temperaturas), "piezas": {}}
     exacto = None
     tam = base.tamano_espacio(con_temperatura=True)
@@ -127,9 +127,10 @@ def correr_piezas(fabricar, carpeta, *, B, semilla, n0=1, regla="piso", descripc
     for nombre, f in (("uniforme", reparto_uniforme), ("ucb1", reparto_ucb1)):
         o = fabricar()
         t0 = time.perf_counter()
-        r = f(o, cands, B, semilla_instancias=semilla)
+        r = f(o, cands, B, semilla_instancias=semilla, **({"c": c_ucb1} if nombre == "ucb1" else {}))
         seg = time.perf_counter() - t0
-        with Log(nombre, titulo=f"Pieza 3: reparto {nombre}", parametros={"B": B, "configuraciones": len(cands)},
+        with Log(nombre, titulo=f"Pieza 3: reparto {nombre}",
+                 parametros={"B": B, "configuraciones": len(cands)} | ({"c": c_ucb1} if nombre == "ucb1" else {}),
                  **comun) as log:
             if not r.factible:
                 log(f"no factible: B = {B} no alcanza para una consulta por configuración")
@@ -146,7 +147,7 @@ def correr_piezas(fabricar, carpeta, *, B, semilla, n0=1, regla="piso", descripc
 
 def modo_tabla(ruta, args, carpeta):
     fabricar = lambda: OraculoTabla.desde_archivo(ruta)       # noqa: E731
-    return correr_piezas(fabricar, carpeta, B=args.B, semilla=args.semilla, n0=args.n0, regla=args.regla,
+    return correr_piezas(fabricar, carpeta, B=args.B, semilla=args.semilla, n0=args.n0, regla=args.regla, c_ucb1=args.c_ucb1,
                          descripcion=f"tabla de veredictos {ruta}")
 
 
@@ -155,7 +156,7 @@ def modo_sintetico(args, carpeta):
         if args.modelo == "disyuntivo":
             return generar_disyuntivo(args.m, args.k, args.n, args.semilla, interacciones=10, temperaturas=TEMPERATURAS)
         return generar_conjuntivo(args.m, args.k, args.n, args.semilla, interacciones=10, temperaturas=TEMPERATURAS)
-    return correr_piezas(fabricar, carpeta, B=args.B, semilla=args.semilla, n0=args.n0, regla=args.regla,
+    return correr_piezas(fabricar, carpeta, B=args.B, semilla=args.semilla, n0=args.n0, regla=args.regla, c_ucb1=args.c_ucb1,
                          descripcion=f"sintético {args.modelo}, m = {args.m}, k = {args.k}, n = {args.n}")
 
 
@@ -226,6 +227,7 @@ def main(argv=None, fabricar_oraculo=oraculo_del_curso):
     ap.add_argument("--semilla", type=int, default=1)
     ap.add_argument("--B", type=int, default=1600, help="presupuesto de consultas (piezas 2 y 3)")
     ap.add_argument("--n0", type=int, default=1, help="muestra inicial de Successive Halving")
+    ap.add_argument("--c-ucb1", type=float, default=2, help="constante de exploración de UCB1 (por defecto 2)")
     ap.add_argument("--regla", choices=["piso", "techo"], default="piso", help="sobrevivientes de SH (guía: piso)")
     ap.add_argument("--modelo", choices=["conjuntivo", "disyuntivo"], default="conjuntivo")
     ap.add_argument("--m", type=int, default=5)

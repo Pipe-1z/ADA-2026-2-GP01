@@ -91,7 +91,13 @@ def reparto_sh(oraculo, candidatos, B, *, semilla_instancias, n=None, semilla=1,
                             sh.presupuesto_agotado)
 
 
-def reparto_ucb1(oraculo, candidatos, B, *, semilla_instancias, n=None, semilla=1, modo_presupuesto="nuevas"):
+def reparto_ucb1(oraculo, candidatos, B, *, semilla_instancias, n=None, semilla=1, modo_presupuesto="nuevas", c=2):
+    """UCB1 (Auer et al., 2002): juega el brazo que maximiza x̄_j + √(c·ln t / n_j).
+
+    ``c`` es la constante de exploración; c = 2 es la de Auer et al. y la de todos los resultados guardados.
+    """
+    if not c > 0:
+        raise ValueError("la constante de exploración c debe ser positiva")
     orden = _orden(oraculo, semilla_instancias, n)
     K = len(candidatos)
     if B < K:
@@ -113,7 +119,7 @@ def reparto_ucb1(oraculo, candidatos, B, *, semilla_instancias, n=None, semilla=
                 jugar(j)
                 t += 1
             while t < B:
-                indice = sumas / jugadas + np.sqrt(2 * math.log(t) / jugadas)
+                indice = sumas / jugadas + np.sqrt(c * math.log(t) / jugadas)
                 indice[jugadas >= len(orden)] = -np.inf          # brazo agotado: ya se conoce con exactitud
                 j = int(np.argmax(indice))                       # en empate, el primero en S
                 if indice[j] == -np.inf:
@@ -131,7 +137,7 @@ def reparto_ucb1(oraculo, candidatos, B, *, semilla_instancias, n=None, semilla=
     elegido = max(jugados, key=lambda i: (jugadas[i], sumas[i] / jugadas[i], -i))
     por_brazo = [{"jugadas": jugadas[i], "aciertos": sumas[i]} for i in range(K)]
     return ResultadoReparto("ucb1", candidatos[elegido], True, oraculo.consultas - antes,
-                            {"jugadas_max": max(jugadas), "jugadas_min": min(jugadas), "jugadas_totales": t},
+                            {"jugadas_max": max(jugadas), "jugadas_min": min(jugadas), "jugadas_totales": t, "c": c},
                             agotado, por_brazo)
 
 

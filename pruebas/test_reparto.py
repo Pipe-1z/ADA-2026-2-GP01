@@ -68,3 +68,23 @@ def test_sh_con_presupuesto_usa_el_n0_calculado():
     r = reparto_sh(o, S, 2000, semilla_instancias=1)
     assert r.parametro["n0"] == n0_para_presupuesto(128, 2000, 100)
     assert r.consultas_cobradas == costo_sh(128, r.parametro["n0"], 100)["con_reutilizar"]
+
+
+def test_ucb1_constante_de_exploracion():
+    # c = 2 (por defecto) es la de Auer et al. y la de todos los resultados guardados: explícita da lo mismo
+    o, S = conjunto()
+    r = reparto_ucb1(o, S, 300, semilla_instancias=2)
+    o2, _ = conjunto()
+    r2 = reparto_ucb1(o2, S, 300, semilla_instancias=2, c=2)
+    assert (r.elegido, r.por_brazo, r.consultas_cobradas) == (r2.elegido, r2.por_brazo, r2.consultas_cobradas)
+    assert r.parametro["c"] == 2
+    # con otra c sigue gastando exactamente B, y explorar menos concentra más las jugadas
+    jugadas_max = {}
+    for c in (0.1, 2, 8):
+        o3, _ = conjunto()
+        r3 = reparto_ucb1(o3, S, 300, semilla_instancias=2, c=c)
+        assert r3.consultas_cobradas == 300 and r3.parametro["c"] == c
+        jugadas_max[c] = r3.parametro["jugadas_max"]
+    assert jugadas_max[0.1] >= jugadas_max[2] >= jugadas_max[8]
+    with pytest.raises(ValueError):
+        reparto_ucb1(o3, S, 300, semilla_instancias=2, c=0)
