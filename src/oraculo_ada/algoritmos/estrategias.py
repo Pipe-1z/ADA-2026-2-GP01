@@ -83,7 +83,9 @@ def dos_ranuras_sh(oraculo, *, n0, rondas, semilla_instancias, inicial=None, pre
                 mejora = sh.precision_ganador > p
                 historia.append({"etapa": f"filtro SH {ronda}", "vecinos": len(vecinos), "ganador": sh.ganador,
                                  "precision_ganador": sh.precision_ganador, "adoptado": mejora,
-                                 "rondas_sh": len(sh.rondas), "consultas_acumuladas": oraculo.consultas - consultas_antes})
+                                 "rondas_sh": len(sh.rondas), "consultas_acumuladas": oraculo.consultas - consultas_antes,
+                                 "regla1": [{"vecino": x["vecino"], "precision": x["precision_vecino"],
+                                             "aceptado": x["aceptado"]} for x in sh.regla1]})
                 if not mejora:
                     break
                 siguiente = ascenso_coordenadas(oraculo, sh.ganador, **opciones_coordenadas)

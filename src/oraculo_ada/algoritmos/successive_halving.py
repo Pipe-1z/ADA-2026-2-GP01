@@ -31,6 +31,14 @@ proyecto) conserva ⌈|S_r|/2⌉; ``"piso"`` (la de la guía de la segunda entre
 Con |S| potencia de 2 coinciden; con |S| = 3·2^15 = 98.304 (temperatura) la de techo hace una ronda más,
 de 2 sobrevivientes, y cuesta 2·n consultas más (841.628 frente a 841.428 con n₀ = 1 y n = 100).
 
+Regla 1 (rama ``sustentacion-regla1``, activada por defecto con ``regla1=True``): al salir de la última
+ronda, con el ganador ya evaluado sobre las n instancias, se prueba cambiar el índice de una sola ranura
+(ranuras en el orden del catálogo, opciones de menor a mayor, temperatura fija). Si la precisión sobre las n
+instancias sube estrictamente, el cambio se acepta y se sigue desde la configuración nueva; se termina cuando
+una pasada completa por los vecinos de una ranura no sube. Cada evaluación pasa por el control del
+presupuesto B: si no alcanza, se detiene sin consultar y el ganador es el mejor aceptado hasta ese momento.
+Solo se aplica cuando ``evaluar_ganador`` es verdadero (necesita la precisión del ganador sobre las n).
+
 Empates en una ronda: se ordena por precisión descendente y, en empate, por la
 posición en la lista de la ronda anterior (orden estable), así que el resultado
 es determinista dadas la lista inicial y la semilla de las instancias.
@@ -147,10 +155,12 @@ class ResultadoSH:
     orden_instancias: list = field(default_factory=list)
     presupuesto: int = None
     presupuesto_agotado: bool = False
+    regla1: list = field(default_factory=list)  # cambios de una ranura probados al final (Regla 1)
 
 
 def successive_halving(oraculo, candidatos, *, n0, n=None, semilla_instancias, semilla=1,
-                       instancias=None, evaluar_ganador=True, presupuesto=None, modo_presupuesto="nuevas", regla="techo"):
+                       instancias=None, evaluar_ganador=True, presupuesto=None, modo_presupuesto="nuevas", regla="techo",
+                       regla1=True):
     """Algoritmo 2 sobre la lista ``candidatos``. Devuelve un ``ResultadoSH``.
 
     ``semilla_instancias`` fija la permutación de las instancias (muestras anidadas).
@@ -171,6 +181,7 @@ def successive_halving(oraculo, candidatos, *, n0, n=None, semilla_instancias, s
     consultas_antes, solicitadas_antes = oraculo.consultas, oraculo.consultas_solicitadas
     vivos, rondas, r = candidatos, [], 0
     lider, mejor_parcial, agotado, p = None, -1.0, False, None
+    pasos_regla1 = []
     with Cronometro() as reloj, oraculo.presupuesto(presupuesto, modo_presupuesto) as tope:
         try:
             while len(vivos) > 1:
@@ -193,16 +204,48 @@ def successive_halving(oraculo, candidatos, *, n0, n=None, semilla_instancias, s
             lider = vivos[0]
             if evaluar_ganador:
                 p = oraculo.evaluar(lider, orden, semilla=semilla).precision
+                if regla1:
+                    lider, p = mejorar_una_ranura(oraculo, lider, p, orden, semilla, pasos_regla1)
         except PresupuestoAgotado as e:
             if tope is None or e.tope_id != tope:
                 raise
             agotado = True
+            if pasos_regla1:                     # cortado dentro de la Regla 1: el mejor aceptado
+                lider, p = pasos_regla1[-1]["config_actual"], pasos_regla1[-1]["precision_actual"]
     ganador = lider
     return ResultadoSH(ganador=ganador, precision_ganador=p, rondas=rondas,
                        presupuesto=presupuesto, presupuesto_agotado=agotado,
                        consultas_cobradas=oraculo.consultas - consultas_antes,
                        consultas_solicitadas=oraculo.consultas_solicitadas - solicitadas_antes,
-                       segundos_cpu=reloj.segundos, orden_instancias=[x["id"] for x in orden])
+                       segundos_cpu=reloj.segundos, orden_instancias=[x["id"] for x in orden],
+                       regla1=pasos_regla1)
+
+
+def mejorar_una_ranura(oraculo, config, precision, instancias, semilla, pasos):
+    """Regla 1: ascenso por cambios de una sola ranura sobre todas las ``instancias``.
+
+    Acepta un cambio solo si la precisión sube estrictamente y sigue hasta que ningún cambio de una ranura
+    sube. Anota cada evaluación en ``pasos`` (antes de evaluar se anota el estado actual, así que si el
+    presupuesto corta, ``pasos[-1]`` tiene el mejor aceptado). ``oraculo.evaluar`` comprueba el presupuesto
+    B antes de consultar y lanza ``PresupuestoAgotado`` si no alcanza.
+    """
+    actual, p = dict(config), precision
+    mejoro = True
+    while mejoro:
+        mejoro = False
+        for ranura in oraculo.ranuras:
+            for opcion in oraculo.opciones[ranura]:
+                if opcion == actual[ranura]:
+                    continue
+                vecino = dict(actual, **{ranura: opcion})
+                pasos.append({"config_actual": dict(actual), "precision_actual": p, "vecino": vecino,
+                              "precision_vecino": None, "aceptado": False})
+                q = oraculo.evaluar(vecino, instancias, semilla=semilla).precision
+                pasos[-1]["precision_vecino"] = q
+                if q > p:
+                    pasos[-1]["aceptado"] = True
+                    actual, p, mejoro = vecino, q, True
+    return actual, p
 
 
 # ---------------------------------------------------------------- probabilidad de eliminar a la mejor

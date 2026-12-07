@@ -39,7 +39,7 @@ def verificar_codigo():
     casos, diferencias = 0, []
     for R, n0 in itertools.product(range(3, 11), [1, 2, 3, 5, 8]):
         o = generar_3sat(R, 4.0, R)
-        sh = successive_halving(o, list(o.espacio()), n0=n0, semilla_instancias=R * 100 + n0)
+        sh = successive_halving(o, list(o.espacio()), n0=n0, semilla_instancias=R * 100 + n0, regla1=False)
         esperado = costo_sh(2 ** R, n0, o.n)
         cerrada = costo_sh_cerrado(R, n0, o.n) if n0 <= o.n else None
         casos += 1

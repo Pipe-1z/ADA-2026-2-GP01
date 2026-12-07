@@ -62,7 +62,7 @@ def test_el_codigo_cobra_lo_que_dice_la_formula(R):
     candidatos = list(o.espacio())
     for n0 in (1, 3, 5):
         o2 = generar_3sat(R, 4.0, R)
-        sh = successive_halving(o2, candidatos, n0=n0, semilla_instancias=7)
+        sh = successive_halving(o2, candidatos, n0=n0, semilla_instancias=7, regla1=False)
         esperado = costo_sh(len(candidatos), n0, o2.n)
         assert sh.consultas_solicitadas == esperado["sin_reutilizar"] + o2.n
         assert sh.consultas_cobradas == esperado["con_reutilizar"] + esperado["completar_ganador"]
@@ -71,7 +71,7 @@ def test_el_codigo_cobra_lo_que_dice_la_formula(R):
 
 def test_conteo_con_candidatos_que_no_son_potencia_de_dos():
     o = generar_conjuntivo(3, 3, 60, 2)          # |C| = 27
-    sh = successive_halving(o, list(o.espacio()), n0=2, semilla_instancias=1)
+    sh = successive_halving(o, list(o.espacio()), n0=2, semilla_instancias=1, regla1=False)
     esperado = costo_sh(27, 2, 60)
     assert [x["candidatos"] for x in sh.rondas] == [27, 14, 7, 4, 2]
     assert sh.consultas_solicitadas == esperado["sin_reutilizar"] + 60
@@ -143,3 +143,36 @@ def test_frecuencia_observada_no_supera_la_cota():
                                                         evaluar_ganador=False).ganador) < max(verdad)
                  for s in range(200))
     assert fallos / 200 <= min(1.0, cota) + 0.05
+
+
+# ---------------------------------------------------------------- Regla 1 (rama sustentacion-regla1)
+
+def _caso_regla1():
+    o = generar_conjuntivo(4, 4, 60, 3, limpias_por_ranura=0, interacciones=6)
+    return o, muestra_configuraciones(o, 32, 2)
+
+
+def test_regla1_termina_en_un_optimo_local_de_una_ranura_y_no_empeora():
+    o, candidatos = _caso_regla1()
+    sin = successive_halving(o, candidatos, n0=2, semilla_instancias=3, regla1=False)
+    con = successive_halving(o, candidatos, n0=2, semilla_instancias=3)          # activada por defecto
+    assert con.precision_ganador >= sin.precision_ganador
+    assert con.regla1 and con.regla1[0]["config_actual"] == sin.ganador
+    for r in o.ranuras:                                  # ningún cambio de una ranura sube sobre las n
+        for a in o.opciones[r]:
+            assert o.evaluar(dict(con.ganador, **{r: a})).precision <= con.precision_ganador
+    aceptados = [p for p in con.regla1 if p["aceptado"]]
+    assert all(p["precision_vecino"] > p["precision_actual"] for p in aceptados)
+    assert con.ganador == (aceptados[-1]["vecino"] if aceptados else sin.ganador)
+
+
+def test_regla1_respeta_el_presupuesto():
+    o, candidatos = _caso_regla1()
+    completo = successive_halving(o, candidatos, n0=2, semilla_instancias=3)
+    sin = successive_halving(generar_conjuntivo(4, 4, 60, 3, limpias_por_ranura=0, interacciones=6), candidatos,
+                             n0=2, semilla_instancias=3, regla1=False)
+    for B in (sin.consultas_cobradas, sin.consultas_cobradas + 61, completo.consultas_cobradas - 1):
+        o2 = generar_conjuntivo(4, 4, 60, 3, limpias_por_ranura=0, interacciones=6)
+        r = successive_halving(o2, candidatos, n0=2, semilla_instancias=3, presupuesto=B)
+        assert r.consultas_cobradas <= B and r.presupuesto_agotado
+        assert r.ganador is not None and r.precision_ganador == pytest.approx(o2.evaluar(r.ganador).precision)

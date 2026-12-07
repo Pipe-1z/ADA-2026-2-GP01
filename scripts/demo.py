@@ -141,7 +141,7 @@ def sh():
     print(f"|C| = {len(candidatos)} candidatos (k^m), n = {o.n} instancias")
     for n0 in sorted({1, 2, min(5, o.n)}):
         o2 = caso()
-        r = successive_halving(o2, candidatos, n0=n0, semilla_instancias=7)
+        r = successive_halving(o2, candidatos, n0=n0, semilla_instancias=7, regla1=False)
         esperado = costo_sh(len(candidatos), n0, o2.n)
         rondas = " ".join(f"{s}×{nr}" for s, nr in esperado["por_ronda"])
         print(f"n₀ = {n0}: rondas (candidatos × instancias) = {rondas}")
@@ -201,7 +201,7 @@ def tn():
         else:
             fb = "—"
         osh = caso(n=nn)
-        r = successive_halving(osh, list(osh.espacio()), n0=2, semilla_instancias=7)
+        r = successive_halving(osh, list(osh.espacio()), n0=2, semilla_instancias=7, regla1=False)
         f_sh = costo_sh(k ** m, 2, nn)["sin_reutilizar"] + nn
         assert r.consultas_solicitadas == f_sh
         oa = caso(n=nn)

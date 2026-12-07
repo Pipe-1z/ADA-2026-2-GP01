@@ -419,29 +419,44 @@ def paso_pendiente(args):
 
 
 def paso_estrategia(args):
-    if ya_completo("estrategia"):
-        return
-    tope = PLAN["pasos"]["estrategia"]["tope"]
-    mostrar_estimacion("estrategia", tope)
+    """Rama ``sustentacion-regla1``: la misma estrategia de la grupal (dos ranuras + SH, n0 = 2, 2 rondas, mismas
+    semillas, 100 instancias de búsqueda) con la Regla 1 activada en ``successive_halving``.
+
+    Corre solo desde el caché de la T4 (``cache_oraculo.json`` y el libro de consultas en Drive, sin cargar el
+    modelo) con presupuesto B = 0 consultas nuevas: si alguna evaluación no estuviera en el caché, se detiene
+    antes de consultarla (``PresupuestoAgotado``) y lo informa. El resultado va a
+    ``resultados/fase7_estrategia_regla1.json``; el de la grupal (``fase7_estrategia.json``) no se toca.
+    """
+    print("[estrategia + Regla 1] consultas nuevas: 0 (solo caché de la T4; B = 0)")
     if not args.confirmar:
         return
-    o, _, _ = oraculo_t4(None)
-    restante, gastadas = limite_restante("estrategia", o, tope)
-    o.limite_consultas_nuevas = restante                       # protección adicional del oráculo
-    print(f"consultas nuevas del paso en sesiones anteriores: {gastadas} de {tope}; quedan {restante}", flush=True)
-    sesion = Sesion("estrategia", o, gastadas, restante)
+    busqueda, validacion = datos()
+    o = oraculo_solo_cache(busqueda, validacion)
+    o.limite_consultas_nuevas = 0                              # protección adicional del oráculo
     t0 = time.perf_counter()
     r = dos_ranuras_sh(o, n0=2, rondas=2, semilla_instancias=SEMILLA_SH, hipotesis=HIPOTESIS_PRIMERA_ENTREGA,
-                       presupuesto=restante)
+                       presupuesto=0)
     completo, historia = not r["presupuesto_agotado"], r["historia"]
-    sesion.terminar(o, "completo" if completo else "tope")
     config, p = mejor_evaluada(o)
-    guardar_resultado("fase7_estrategia", descripcion="Fase 7 (c): dos ranuras + SH (n0 = 2, 2 rondas) con el modelo "
-                      "real", parametros=PLAN["pasos"]["estrategia"], semilla={"instancias": SEMILLA_SH},
+    for h in historia:
+        if "regla1" in h:
+            print(f"{h['etapa']}: {len(h['vecinos']) if isinstance(h['vecinos'], list) else h['vecinos']} vecinos; "
+                  f"ganador tras la Regla 1 {h['ganador']} con {h['precision_ganador']}; adoptado: {h['adoptado']}")
+            for x in h["regla1"]:
+                print(f"   Regla 1: {x['vecino']} → {x['precision']}" + ("  ACEPTADO" if x["aceptado"] else ""))
+        else:
+            print(f"{h['etapa']}: {h['config']} con {h['precision']}")
+    guardar_resultado("fase7_estrategia_regla1",
+                      descripcion="Sustentación, Regla 1: dos ranuras + SH (n0 = 2, 2 rondas) con mejora de una "
+                                  "ranura al final de SH, desde el caché de la T4 (B = 0 consultas nuevas)",
+                      parametros={**PLAN["pasos"]["estrategia"], "regla1": True, "presupuesto": 0,
+                                  "cache": "cache_oraculo.json (T4)"},
+                      semilla={"instancias": SEMILLA_SH},
                       datos={"completo": completo, "mejor_config": config, "mejor_precision": p, "historia": historia,
-                             "consultas_nuevas_sesion": o.consultas, "consultas_nuevas_sesiones_previas": gastadas,
+                             "consultas_nuevas_sesion": o.consultas, "consultas_solicitadas": r["consultas_solicitadas"],
                              "segundos_sesion": time.perf_counter() - t0})
-    print(("completa" if completo else "truncada en el tope"), "· mejor:", config, p)
+    print(("completa" if completo else "DETENIDA: falta algo en el caché (B = 0)"), "· consultas nuevas:",
+          o.consultas, "· mejor:", config, p)
 
 
 def faltan_en_subespacio(oraculo, opciones):
