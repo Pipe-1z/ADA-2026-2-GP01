@@ -131,6 +131,8 @@ ayudas.py                          del curso, sin modificar
 datos_visibles.json                benchmark del curso, sin modificar
 proyecto_oraculo.ipynb             plantilla del curso, sin modificar
 entrega.json                       configuración entregada
+entregas/                          una entrega por pieza de la segunda entrega, con su README
+datos_ejemplo/                     instancias de ejemplo para scripts/correr_con_datos.py
 pyproject.toml                     paquete oraculo_ada y dependencias opcionales
 .gitignore                         excluye .venv/, cache/ y archivos locales
 src/oraculo_ada/                   paquete de la solución
@@ -142,11 +144,13 @@ src/oraculo_ada/                   paquete de la solución
   rutas.py                         carpetas de caché y resultados (o variables de entorno)
   hardware.py                      hardware y versiones de los paquetes
   medicion.py                      cronómetro
+  logs.py                          logs de ejecución legibles (encabezado con fecha, semilla y versiones)
 scripts/                           un script por experimento: plan y resultados
   informe/                         valores, armado y PDF del informe y del manual
 pruebas/                           pruebas con pytest, sin GPU
-resultados/                        74 archivos JSON, CSV y MD: la fuente de todos los números
+resultados/                        81 archivos JSON, CSV y MD: la fuente de todos los números
 figuras/                           14 figuras generadas por scripts
+logs/                              25 logs de ejecución generados por el código
 notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico
   ejecuciones/                     12 copias de notebooks con las salidas reales de Colab
 docs/                              informe, manual, derivaciones y material de referencia
@@ -206,7 +210,7 @@ docs/                              informe, manual, derivaciones y material de r
 </tr>
 <tr>
 <td><code>algoritmos/successive_halving.py</code></td>
-<td>Algoritmo 2: Successive Halving, con su costo exacto (<code>costo_sh</code>, <code>costo_sh_cerrado</code>)</td>
+<td>Algoritmo 2: Successive Halving, con la regla de sobrevivientes como parámetro (<code>regla="techo"</code>, ⌈s/2⌉, por defecto; <code>regla="piso"</code>, max(1, ⌊s/2⌋), la de la guía de la segunda entrega) y su costo exacto (<code>costo_sh</code>, <code>costo_sh_cerrado</code>, <code>costo_sh_impar</code>)</td>
 </tr>
 <tr>
 <td><code>algoritmos/coordenadas.py</code></td>
@@ -247,6 +251,10 @@ docs/                              informe, manual, derivaciones y material de r
 <tr>
 <td><code>medicion.py</code></td>
 <td>Cronómetro</td>
+</tr>
+<tr>
+<td><code>logs.py</code></td>
+<td>Logs de ejecución legibles en <code>logs/</code>: encabezado con fecha, semilla, comando, hash de git y versiones, y la traza de cada algoritmo (rondas de SH, camino y podas de la búsqueda local, propuestas del recocido, jugadas de UCB1 y del uniforme, nodos del backtracking)</td>
 </tr>
 </tbody>
 </table>
@@ -289,7 +297,7 @@ docs/                              informe, manual, derivaciones y material de r
 <tr>
 <td>Algoritmo 2: Successive Halving</td>
 <td><code>successive_halving.py</code>, <code>successive_halving</code></td>
-<td>Costo exacto con el tope de n instancias, <code>costo_sh</code> (Teorema 5.2 del informe)</td>
+<td>Costo exacto con el tope de n instancias, <code>costo_sh</code> (Teorema 5.2 del informe y Teorema 5.15 del informe), con cualquiera de las dos reglas de sobrevivientes</td>
 <td>El ganador del torneo, sin garantía de que sea el mejor</td>
 </tr>
 <tr>
@@ -319,6 +327,7 @@ docs/                              informe, manual, derivaciones y material de r
 </tbody>
 </table>
 <p class="nota"><em>Nota.</em> «Óptima» se refiere al oráculo con que se corre el algoritmo. Con el oráculo real no hay una cota admisible conocida, así que el Algoritmo 1 solo se usa allí sobre el subespacio cuyas respuestas ya están medidas (Sección 4.2 del informe).</p>
+<p>Para la segunda entrega, que en el trabajo individual pide tres algoritmos con una variante cada uno, las piezas son Successive Halving con temperatura (la lista de candidatos es C × T), el Algoritmo 3 con recocido simulado y el reparto uniforme con UCB1; el backtracking queda como referencia exacta (Secciones 5.9, 5.10 y 5.11 del informe). No hay módulos aparte para las piezas: cada una combina las funciones de la tabla, y <code>scripts/controles_g1.py</code> y <code>scripts/correr_con_datos.py</code> las corren juntas.</p>
 <p>El Algoritmo 3 es el de la primera entrega: <code>ascenso_coordenadas</code> reproduce exactamente las decisiones del notebook de búsqueda a partir del caché (<code>scripts/fase2_reproducir_coordenadas.py</code>). Sus parámetros por defecto son los del notebook (<code>max_pasadas</code>, <code>umbral_traza</code>, la hipótesis ranura → familias, poda permanente y empate a favor de la opción actual), y las variantes se eligen con <code>poda</code>, <code>criterio_poda</code>, <code>desempate</code>, <code>orden</code> y <code>movimientos_dobles</code>.</p>
 <h2>4.2 Control del Presupuesto B</h2>
 <p>Todos los algoritmos de búsqueda reciben el presupuesto B en el parámetro <code>presupuesto</code> (o <code>B</code> en los esquemas de reparto) y su modo de conteo en <code>modo_presupuesto</code>. El mecanismo es común y está en <code>OraculoBase</code>:</p>
@@ -438,6 +447,14 @@ PRECISIÓN:     14.9%
 </thead>
 <tbody>
 <tr>
+<td><code>controles_g1.py</code></td>
+<td>Casos de control de la guía de la segunda entrega (G1) y entregas por pieza, sin GPU.</td>
+</tr>
+<tr>
+<td><code>correr_con_datos.py</code></td>
+<td>Correr el proyecto con datos nuevos (sustentación, etapa grupal): resultados y logs en <code>logs/datos_</code><fecha><code>/</code>.</td>
+</tr>
+<tr>
 <td><code>demo.py</code></td>
 <td>Demostración para la sustentación: los resultados centrales del proyecto en vivo, sin GPU.</td>
 </tr>
@@ -546,6 +563,10 @@ PRECISIÓN:     14.9%
 <td>Valores del informe final: cada número que aparece en el texto sale de aquí (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
 <tr>
+<td><code>logs_ejecucion.py</code></td>
+<td>Logs de ejecución legibles (P7): backtracking, búsqueda local, SH, recocido y reparto, y las corridas reales.</td>
+</tr>
+<tr>
 <td><code>registrar_datos_externos.py</code></td>
 <td>Registra en <code>resultados/</code> datos externos que no produce el repositorio (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
@@ -569,7 +590,23 @@ PRECISIÓN:     14.9%
 </ul>
 <p>El armado falla si una plantilla tiene una cifra fuera de las claves, si una referencia cruzada apunta a algo que no existe, si una cita no tiene entrada en las referencias o si no se cumple alguna de las comprobaciones de <code>valores.py</code>, que respaldan las afirmaciones que dependen de los datos.</p>
 <h2>5.6 Demostración para la Sustentación</h2>
-<p><code>python scripts/demo.py</code> muestra en vivo y sin GPU los resultados centrales del proyecto: la reducción desde 3-SAT, la exactitud y el peor caso del backtracking, el costo exacto de Successive Halving, el contraejemplo del Algoritmo 3 y la estrategia que lo resuelve, las consultas medidas frente a T(n) al crecer n y m, el control del presupuesto B, los algoritmos sobre la tabla real del subespacio frente a su óptimo exacto y la verificación de <code>entrega.json</code>. Cada sección comprueba con <code>assert</code> lo que afirma el informe y se puede pedir por separado (por ejemplo, <code>python scripts/demo.py coordenadas</code>). Los tamaños se cambian con <code>--m</code>, <code>--k</code>, <code>--n</code> y <code>--B</code>, y <code>--pytest</code> corre todas las pruebas. El guion de lo que se explica en cada sección está en <code>docs/sustentacion/guion_demostracion.md</code>.</p></section>
+<p><code>python scripts/demo.py</code> muestra en vivo y sin GPU los resultados centrales del proyecto: la reducción desde 3-SAT, la exactitud y el peor caso del backtracking, el costo exacto de Successive Halving, el contraejemplo del Algoritmo 3 y la estrategia que lo resuelve, las consultas medidas frente a T(n) al crecer n y m, el control del presupuesto B, los algoritmos sobre la tabla real del subespacio frente a su óptimo exacto y la verificación de <code>entrega.json</code>. Cada sección comprueba con <code>assert</code> lo que afirma el informe y se puede pedir por separado (por ejemplo, <code>python scripts/demo.py coordenadas</code>). Los tamaños se cambian con <code>--m</code>, <code>--k</code>, <code>--n</code> y <code>--B</code>, y <code>--pytest</code> corre todas las pruebas. El guion de lo que se explica en cada sección está en <code>docs/sustentacion/guion_demostracion.md</code>.</p>
+<h2>5.7 Controles de la Guía, Entregas por Pieza y Logs</h2>
+<p>Todo corre sin GPU, desde la raíz del repositorio y con <code>PYTHONUTF8=1</code>. El plan, con los parámetros y semillas, se escribió antes de correr en <code>resultados/controles_g1_plan.json</code>; <code>scripts/controles_g1.py</code> se niega a correr si el plan no está en git.</p>
+<ul>
+<li><code>python scripts/controles_g1.py a</code> (y <code>b</code>, <code>c</code>, <code>d</code>, <code>e</code>): cada caso de control de la guía. Escribe <code>resultados/control_&lt;x&gt;.json</code> y <code>logs/control_&lt;x&gt;.log</code> e imprime las consultas, el resultado y el tiempo; los valores esperados están en el README y en las Secciones 5.9, 5.10 y 5.11 del informe.</li>
+<li><code>python scripts/controles_g1.py entregas</code>: escribe los tres archivos de <code>entregas/</code>, con el formato de <code>entrega.json</code> y sin campos extra, <code>entregas/README.md</code> y <code>resultados/entregas_piezas.json</code>. <code>pruebas/test_entregas_piezas.py</code> comprueba que coinciden.</li>
+<li><code>python scripts/logs_ejecucion.py</code>: regenera los logs de los algoritmos sobre el sintético calibrado y sobre la tabla real del subespacio, y los de las corridas reales de la Fase 7 a partir de <code>resultados/</code>.</li>
+</ul>
+<p>Cada log empieza con un encabezado (<code># fecha</code>, <code># semilla</code>, <code># comando</code>, <code># git</code>, <code># versiones</code> y los parámetros) y sigue con una línea por evento: por ronda en Successive Halving (candidatos, n<sub>r</sub>, consultas y corte), por evaluación en la búsqueda local (camino, movimientos aceptados y opciones podadas con su motivo), por propuesta en el recocido (Δ, τ, probabilidad de aceptar y decisión), por brazo en el reparto (jugadas, aciertos y media) y por nivel en el backtracking (nodos visitados y podados frente al peor caso).</p>
+<h2>5.8 Correr con Datos Nuevos</h2>
+<p><code>scripts/correr_con_datos.py</code> tiene tres modos y escribe en <code>logs/datos_&lt;fecha&gt;/</code> un log por algoritmo y <code>resumen.json</code>:</p>
+<ul>
+<li><code>instancias ARCHIVO</code>: con la GPU (Colab T4). ARCHIVO tiene el formato de <code>datos_visibles.json</code> (se omiten las instancias marcadas como descartadas). Evalúa <code>entrega.json</code> y las tres entregas por pieza con el oráculo del curso, construido como en el notebook de evaluación, con un caché aparte (<code>cache_datos_nuevos.json</code>), y guarda la precisión, los fallos por familia y la restricción violada de cada instancia.</li>
+<li><code>tabla ARCHIVO</code>: sin GPU. ARCHIVO es una tabla de veredictos con el formato de <code>resultados/fase7_tabla_subespacio.json</code> (<code>opciones</code>, <code>temperaturas</code>, <code>ids</code> y <code>fallos</code>). Corre las tres piezas y el backtracking como referencia exacta.</li>
+<li><code>sintetico</code>: sin GPU. Genera un caso con <code>--modelo</code>, <code>--m</code>, <code>--k</code>, <code>--n</code> y <code>--semilla</code>, con las tres temperaturas, y corre lo mismo.</li>
+</ul>
+<p>Opciones comunes: <code>--B</code> (presupuesto de la búsqueda local, el recocido y el reparto), <code>--semilla</code>, <code>--n0</code> y <code>--regla</code> (Successive Halving) y <code>--salida</code> (carpeta base). En Colab se ejecutan las secciones 1 y 2 de <code>notebooks/lanzador_fase7.ipynb</code> (instalación, reinicio, Drive y variables) y después <code>!python scripts/correr_con_datos.py instancias /content/ARCHIVO.json</code>. <code>datos_ejemplo/instancias_ejemplo.json</code> es un archivo de ejemplo y <code>pruebas/test_correr_con_datos.py</code> prueba los tres modos; el de instancias, con un oráculo falso con la misma interfaz.</p></section>
 <section><h1>6. Pruebas</h1>
 <p>Las pruebas corren con pytest desde la raíz del repositorio (<code>python -m pytest</code>, con <code>PYTHONUTF8=1</code>) y ninguna necesita GPU ni el modelo: usan el oráculo sintético, el oráculo de tabla, un oráculo falso que imita la interfaz del curso o los archivos de <code>resultados/</code>. <code>pyproject.toml</code> declara las carpetas de pruebas y activa además las pruebas de la documentación de los módulos (<code>--doctest-modules</code>). La Tabla 6 describe cada archivo.</p>
 <p class="rotulo">Tabla 6</p>
@@ -599,6 +636,10 @@ PRECISIÓN:     14.9%
 <td>Pruebas del Algoritmo 1: backtracking con poda por cota superior (Fase 3).</td>
 </tr>
 <tr>
+<td><code>test_correr_con_datos.py</code></td>
+<td>Pruebas de <code>scripts/correr_con_datos.py</code> con los archivos de ejemplo (sin GPU).</td>
+</tr>
+<tr>
 <td><code>test_costo_fijo.py</code></td>
 <td>Pruebas de <code>scripts/fase8_costo_fijo.py</code> (informe §6.4).</td>
 </tr>
@@ -617,6 +658,10 @@ PRECISIÓN:     14.9%
 <tr>
 <td><code>test_entrega.py</code></td>
 <td><code>entrega.json</code> coherente con <code>resultados/</code> (ejecuta <code>pruebas/verificar_entrega.py</code>).</td>
+</tr>
+<tr>
+<td><code>test_entregas_piezas.py</code></td>
+<td>Cada entrega por pieza (<code>entregas/</code>*<code>.json</code>) tiene el formato de <code>entrega.json</code> y coincide con su resultado.</td>
 </tr>
 <tr>
 <td><code>test_informe.py</code></td>
@@ -777,9 +822,9 @@ PRECISIÓN:     14.9%
 <ul>
 <li><strong>Fuerza bruta.</strong> Devuelve una configuración óptima del espacio que recorre, con Θ(k<sup>m</sup>·n) consultas. Con el modelo real y el espacio completo son 3.276.800 consultas, inviables en la T4.</li>
 <li><strong>Algoritmo 1 (backtracking).</strong> Es exacto y su cota es admisible solo en los oráculos sintéticos y de tabla, donde se sabe qué instancias rompe cada opción. Con el modelo real no hay una cota admisible conocida. Su peor caso es el de la fuerza bruta; cuánto poda depende del caso, y se midió en los casos sintéticos.</li>
-<li><strong>Algoritmo 2 (Successive Halving).</strong> Su costo exacto, con el tope de n instancias, está demostrado y coincide con el conteo del código en todos los casos probados. No garantiza elegir la mejor configuración: la cota demostrada de la probabilidad de eliminarla supera 1 en los tamaños medidos, así que no informa nada, y lo que se reporta es la frecuencia observada.</li>
+<li><strong>Algoritmo 2 (Successive Halving).</strong> Su costo exacto, con el tope de n instancias, está demostrado para |S| potencia de 2 (las dos reglas de sobrevivientes coinciden) y para |S| = 3·2<sup>K</sup>, el caso con temperatura, con cada regla; coincide con el conteo del código en todos los casos probados. No garantiza elegir la mejor configuración: la cota demostrada de la probabilidad de eliminarla supera 1 en los tamaños medidos, así que no informa nada, y lo que se reporta es la frecuencia observada.</li>
 <li><strong>Algoritmo 3 (coordenadas).</strong> Su costo O(I·m·k·n) está demostrado. Sin poda termina en un óptimo local respecto a cambiar una ranura; con ranuras independientes, una pasada basta para el óptimo global. Con ranuras que interactúan puede quedar arbitrariamente lejos del óptimo (contraejemplo del informe), y con poda permanente puede terminar en una configuración que ni siquiera es un óptimo local.</li>
-<li><strong>Recocido simulado.</strong> Su costo está acotado por el número de propuestas; su calidad frente al Algoritmo 3 depende del caso.</li>
+<li><strong>Recocido simulado.</strong> Solicita exactamente n·(1 + P) consultas y cobra solo las configuraciones nuevas. No tiene garantía de optimalidad con P finito; en el contraejemplo 2×2 de la guía sale del óptimo local en todas las semillas probadas, y en los demás casos su calidad frente al Algoritmo 3 depende del caso.</li>
 <li><strong>Algoritmo 4 y UCB1.</strong> Los tres esquemas respetan B por construcción. La garantía publicada de UCB1 (Auer et al., 2002) es de regret acumulado con recompensas independientes; aquí las instancias se recorren sin reemplazo y se mide el simple regret, así que se usa como referencia y su comportamiento se midió.</li>
 <li><strong>Estrategia de dos ranuras con filtro por Successive Halving.</strong> No tiene garantía de optimalidad. Se eligió por su mejora media en el sintético calibrado, y con el modelo real dio una corrida, de 13 % a 17 % en búsqueda.</li>
 <li><strong>Presupuesto B.</strong> Que ningún algoritmo lo supere está comprobado por pruebas en todos los valores de B probados, no demostrado.</li>
