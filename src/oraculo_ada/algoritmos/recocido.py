@@ -36,6 +36,7 @@ class ResultadoRecocido:
     presupuesto: int = None
     presupuesto_agotado: bool = False
     trayectoria: list = field(default_factory=list)   # precisión de la actual tras cada propuesta
+    traza: list = field(default_factory=list)         # una fila por propuesta (para los logs); no cambia nada
 
 
 def recocido_simulado(oraculo, inicial=None, *, semilla_busqueda, tau0, alfa, max_propuestas, instancias=None,
@@ -69,7 +70,11 @@ def recocido_simulado(oraculo, inicial=None, *, semilla_busqueda, tau0, alfa, ma
                 p = evaluar(vecino)
                 r.propuestas += 1
                 delta = p - p_actual
-                if delta >= 0 or u < math.exp(delta / tau):
+                acepta = delta >= 0 or u < math.exp(delta / tau)
+                r.traza.append({"propuesta": r.propuestas, "ranura": ranura, "de": actual[ranura], "a": otra,
+                                "precision_actual": p_actual, "precision_vecino": p, "delta": delta, "tau": tau,
+                                "prob_aceptar": 1.0 if delta >= 0 else math.exp(delta / tau), "aceptada": acepta})
+                if acepta:
                     r.aceptadas += 1
                     r.aceptadas_peores += delta < 0
                     actual, p_actual = vecino, p

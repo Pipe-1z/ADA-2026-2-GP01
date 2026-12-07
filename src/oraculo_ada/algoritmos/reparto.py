@@ -36,6 +36,7 @@ class ResultadoReparto:
     consultas_cobradas: int = 0
     parametro: dict = field(default_factory=dict)   # m (uniforme), n0 (SH) o jugadas por brazo (UCB1)
     presupuesto_agotado: bool = False
+    por_brazo: list = None                           # [{jugadas, aciertos}] por configuración (para los logs)
 
 
 def _orden(oraculo, semilla_instancias, n):
@@ -62,7 +63,9 @@ def reparto_uniforme(oraculo, candidatos, B, *, semilla_instancias, n=None, semi
     if not puntajes:
         return ResultadoReparto("uniforme", None, True, oraculo.consultas - antes, {"m": m}, True)
     j = max(range(len(puntajes)), key=lambda i: (puntajes[i], -i))
-    return ResultadoReparto("uniforme", candidatos[j], True, oraculo.consultas - antes, {"m": m}, agotado)
+    por_brazo = [{"jugadas": m, "aciertos": round(p * m)} for p in puntajes]
+    return ResultadoReparto("uniforme", candidatos[j], True, oraculo.consultas - antes, {"m": m}, agotado,
+                            por_brazo)
 
 
 def n0_para_presupuesto(num_candidatos, B, n):
@@ -126,9 +129,10 @@ def reparto_ucb1(oraculo, candidatos, B, *, semilla_instancias, n=None, semilla=
     if not jugados:
         return ResultadoReparto("ucb1", None, True, oraculo.consultas - antes, {}, True)
     elegido = max(jugados, key=lambda i: (jugadas[i], sumas[i] / jugadas[i], -i))
+    por_brazo = [{"jugadas": jugadas[i], "aciertos": sumas[i]} for i in range(K)]
     return ResultadoReparto("ucb1", candidatos[elegido], True, oraculo.consultas - antes,
                             {"jugadas_max": max(jugadas), "jugadas_min": min(jugadas), "jugadas_totales": t},
-                            agotado)
+                            agotado, por_brazo)
 
 
 ESQUEMAS = {"uniforme": reparto_uniforme, "successive_halving": reparto_sh, "ucb1": reparto_ucb1}

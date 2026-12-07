@@ -1,0 +1,164 @@
+{
+ "descripcion": "Casos de control de la guía de la segunda entrega (G1, una persona) y entregas por pieza; plan escrito antes de correr (regla 16)",
+ "emparejamiento": {
+  "successive_halving": "temperatura",
+  "coordenadas": "recocido simulado",
+  "reparto_uniforme": "UCB1",
+  "backtracking": "referencia exacta, sin variante"
+ },
+ "a": {
+  "oraculo": "generar_calibrado(24, candidato = primer candidato válido de calibracion_sintetico)",
+  "espacio": 32768,
+  "n0": 1,
+  "n": 100,
+  "semilla_instancias": 1,
+  "reglas": [
+   "techo",
+   "piso"
+  ],
+  "esperado": 280376
+ },
+ "b": {
+  "oraculo": "el mismo, con temperaturas (0.0, 0.3, 0.7); en el sintético la temperatura no cambia los veredictos, así que el control es el conteo",
+  "espacio": 98304,
+  "n0": 1,
+  "n": 100,
+  "semilla_instancias": 1,
+  "reglas": {
+   "piso": "max(1, ⌊s/2⌋), la de la guía; esperado 841.428",
+   "techo": "⌈s/2⌉, la de todos los resultados guardados del proyecto; esperado 841.628"
+  },
+  "formula": "costo_sh_impar: |S| = q·2^K con q impar"
+ },
+ "c": {
+  "oraculo": "generar_contraejemplo_coordenadas(m = 2, k = 2, n = 100) (Teorema 5.10)",
+  "inicio": "(A1, B1) = (0, 0), la primera opción de cada ranura",
+  "coordenadas": "Algoritmo 3 con sus valores por defecto (poda permanente, 3 pasadas), orden de ranuras del catálogo",
+  "recocido": {
+   "tau0": 0.05,
+   "alfa": 0.95,
+   "max_propuestas": 500,
+   "inicio": "(A1, B1)",
+   "presupuesto": null,
+   "por_que": "los mismos de la Sección 5.4 y de la tabla real, sin ajuste al caso"
+  },
+  "semillas_recocido": "1 a 100",
+  "log": "semilla 1"
+ },
+ "d": {
+  "oraculo": "OraculoTabla(resultados/fase7_tabla_subespacio.json): 32 configuraciones, 100 instancias de búsqueda, veredictos de la T4",
+  "presupuestos_B": [
+   100,
+   200,
+   400,
+   800,
+   1600,
+   3200
+  ],
+  "semillas_instancias": "1 a 200",
+  "metricas": "probabilidad de elegir una configuración óptima y regret medio en puntos",
+  "log": "B = 1600, semilla 1",
+  "nota": "complementa la Tabla 12 (sintético, 100 permutaciones por caso)"
+ },
+ "e": {
+  "repeticiones_tiempo": 3,
+  "estadistico": "mediana del tiempo de CPU",
+  "sh_temperatura": {
+   "tamanos_S": [
+    6144,
+    12288,
+    24576,
+    49152,
+    98304
+   ],
+   "muestra": "random.Random(1).sample del espacio con temperatura del caso de a/b",
+   "n0": 1,
+   "n": 100,
+   "regla": "piso",
+   "teoria": "Q exacta = costo_sh_impar"
+  },
+  "coordenadas_recocido": {
+   "oraculo": "generar_conjuntivo(5, 8, n, 1, familias=14, limpias_por_ranura=0, interacciones=10)",
+   "tamanos_n": [
+    25,
+    50,
+    100,
+    200,
+    400
+   ],
+   "recocido": {
+    "tau0": 0.05,
+    "alfa": 0.95,
+    "max_propuestas": 500,
+    "semilla": 1
+   },
+   "teoria": "Algoritmo 3: Q ≤ n·[1 + I·m(k − 1)] con I = 3; recocido: Q = n·(1 + P)"
+  },
+  "uniforme_ucb1": {
+   "oraculo": "el caso de a, K = 128 configuraciones con random.Random(1)",
+   "n": 100,
+   "presupuestos_B": [
+    256,
+    512,
+    1024,
+    2048,
+    4096
+   ],
+   "semilla_instancias": 1,
+   "teoria": "Q = K·⌊B/K⌋ (uniforme) y Q = B (UCB1); CPU de UCB1 Θ(B·K)"
+  }
+ },
+ "entregas": {
+  "entrega_sh_temperatura": "la configuración de entrega.json: la estrategia de la Fase 7 (filtro por SH, con el paso de temperatura 0,3 y 0,7 medido con el modelo real); sin correr nada",
+  "entrega_coordenadas_recocido": {
+   "tau0": 0.05,
+   "alfa": 0.95,
+   "max_propuestas": 500,
+   "oraculo": "OraculoTabla(resultados/fase7_tabla_subespacio.json)",
+   "inicio": "por defecto",
+   "semilla_busqueda": 1,
+   "presupuesto_B": 1600,
+   "modo": "nuevas",
+   "eleccion": "la mejor configuración evaluada que devuelve el recocido"
+  },
+  "entrega_uniforme_ucb1": {
+   "oraculo": "OraculoTabla(resultados/fase7_tabla_subespacio.json)",
+   "B": 1600,
+   "semilla_instancias": 1,
+   "eleccion": "el brazo que recomienda UCB1 (el más jugado)"
+  },
+  "formato": "el de entrega.json: grupo G01, config y semana 16; sin campos extra",
+  "advertencia": "se escribe conociendo los resultados agregados de resultados/fase7_variantes.json (recocido y UCB1 sobre la misma tabla con B = 700, 1600 y 3200 y semillas 1 a 200); B = 1600 y la semilla 1 se fijan aquí sin mirar qué configuración elige cada semilla"
+ },
+ "fecha": "2026-12-06 22:27:24",
+ "metadatos": {
+  "fecha": "2026-12-06 22:27:24",
+  "git_hash": "f16e9bae8828a9d01f0afa17fb284420cb37f944",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ }
+}

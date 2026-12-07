@@ -26,6 +26,11 @@ Fórmulas cerradas para |S| = 2^R y 1 ≤ n₀ ≤ n, con ρ = número de rondas
 Sin tope (ρ = R): Q_sin = |S| · n₀ · log₂|S|, la fórmula del enunciado.
 Ver la deducción en docs/derivaciones/algoritmo2_successive_halving.md.
 
+Regla de sobrevivientes (``regla``): ``"techo"`` (por defecto, la de todos los resultados guardados del
+proyecto) conserva ⌈|S_r|/2⌉; ``"piso"`` (la de la guía de la segunda entrega) conserva max(1, ⌊|S_r|/2⌋).
+Con |S| potencia de 2 coinciden; con |S| = 3·2^15 = 98.304 (temperatura) la de techo hace una ronda más,
+de 2 sobrevivientes, y cuesta 2·n consultas más (841.628 frente a 841.428 con n₀ = 1 y n = 100).
+
 Empates en una ronda: se ordena por precisión descendente y, en empate, por la
 posición en la lista de la ronda anterior (orden estable), así que el resultado
 es determinista dadas la lista inicial y la semilla de las instancias.
@@ -41,26 +46,60 @@ from ..oraculos.base import PresupuestoAgotado
 
 # ---------------------------------------------------------------- conteo
 
-def rondas_sh(num_candidatos, n0, n):
+REGLAS = ("techo", "piso")
+
+
+def sobrevivientes(s, regla="techo"):
+    """Cuántos de s candidatos pasan a la ronda siguiente: ⌈s/2⌉ (techo) o max(1, ⌊s/2⌋) (piso)."""
+    if regla == "techo":
+        return math.ceil(s / 2)
+    if regla == "piso":
+        return max(1, s // 2)
+    raise ValueError(f"regla debe ser una de {REGLAS}")
+
+
+def rondas_sh(num_candidatos, n0, n, regla="techo"):
     """[(sobrevivientes al empezar la ronda, n_r), ...] hasta que queda uno."""
     if num_candidatos < 1 or n0 < 1 or n < 1:
         raise ValueError("num_candidatos, n0 y n deben ser positivos")
     rondas, s, r = [], num_candidatos, 0
     while s > 1:
         rondas.append((s, min(n0 * 2 ** r, n)))
-        s = math.ceil(s / 2)
+        s = sobrevivientes(s, regla)
         r += 1
     return rondas
 
 
-def costo_sh(num_candidatos, n0, n):
+def costo_sh_impar(num_candidatos, n0, n, regla="piso"):
+    """Fórmula cerrada para |S| = q·2^K con q impar y cualquier regla (deducción en el informe, Sección 5.9).
+
+    Con ρ = #{r : n₀·2^r < n} rondas sin tope, si ρ ≤ K (las rondas con tamaño impar ya topan en n):
+      piso:  Q = |S|·n₀·ρ + n·Σ_{r=ρ}^{R−1} ⌊|S|/2^r⌋,  con R = ⌊log₂|S|⌋ rondas;
+      techo: Q = |S|·n₀·ρ + n·Σ_{r=ρ}^{R−1} ⌈|S|/2^r⌉,  con R = ⌈log₂|S|⌉ rondas.
+    Para q = 3: piso da |S|·n₀·ρ + 3·n·(2^{K−ρ+1} − 1) y techo suma 2·n (la ronda de 2 sobrevivientes).
+    """
+    q, K = num_candidatos, 0
+    while q % 2 == 0:
+        q, K = q // 2, K + 1
+    rho = rondas_sin_tope(10 ** 9, n0, n)
+    if rho > K:
+        raise ValueError("la fórmula supone que las rondas sin tope no pasan de K")
+    tam = [s for s, _ in rondas_sh(num_candidatos, n0, n, regla)]
+    Q = num_candidatos * n0 * rho + n * sum(tam[rho:])
+    if q == 3:
+        Q3 = num_candidatos * n0 * rho + 3 * n * (2 ** (K - rho + 1) - 1) + (2 * n if regla == "techo" else 0)
+        assert Q == Q3, (Q, Q3)
+    return {"q": q, "K": K, "rho": rho, "rondas": len(tam), "consultas": Q}
+
+
+def costo_sh(num_candidatos, n0, n, regla="techo"):
     """Consultas de Successive Halving contadas ronda por ronda (válido para todo |S|).
 
     Devuelve ``sin_reutilizar`` (Σ |S_r| · n_r), ``con_reutilizar`` (cada candidato
     paga el n_r de la última ronda en que se evaluó) y ``completar_ganador`` (las
     que faltan para evaluar al ganador sobre las n instancias).
     """
-    rondas = rondas_sh(num_candidatos, n0, n)
+    rondas = rondas_sh(num_candidatos, n0, n, regla)
     sin = sum(s * nr for s, nr in rondas)
     con = 0
     for j, (s, nr) in enumerate(rondas):
@@ -111,7 +150,7 @@ class ResultadoSH:
 
 
 def successive_halving(oraculo, candidatos, *, n0, n=None, semilla_instancias, semilla=1,
-                       instancias=None, evaluar_ganador=True, presupuesto=None, modo_presupuesto="nuevas"):
+                       instancias=None, evaluar_ganador=True, presupuesto=None, modo_presupuesto="nuevas", regla="techo"):
     """Algoritmo 2 sobre la lista ``candidatos``. Devuelve un ``ResultadoSH``.
 
     ``semilla_instancias`` fija la permutación de las instancias (muestras anidadas).
@@ -144,7 +183,7 @@ def successive_halving(oraculo, candidatos, *, n0, n=None, semilla_instancias, s
                     if not rondas and puntajes[-1] > mejor_parcial:        # líder provisional de la ronda 0
                         lider, mejor_parcial = c, puntajes[-1]
                 orden_ronda = sorted(range(len(vivos)), key=lambda j: (-puntajes[j], j))
-                quedan = math.ceil(len(vivos) / 2)
+                quedan = sobrevivientes(len(vivos), regla)
                 rondas.append({"ronda": r, "candidatos": len(vivos), "n_r": n_r,
                                "consultas_nuevas": oraculo.consultas - antes,
                                "mejor_puntaje": puntajes[orden_ronda[0]], "corte": puntajes[orden_ronda[quedan - 1]]})

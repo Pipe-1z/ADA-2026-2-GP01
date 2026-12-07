@@ -7,6 +7,7 @@ cuando los experimentos corren en Colab (CLAUDE.md, regla 15):
 - ``ORACULO_DIR_CACHE``: cachés del oráculo y libros de consultas (por defecto ``cache/``).
 - ``ORACULO_DIR_RESULTADOS``: archivos de resultados (por defecto ``resultados/``).
 - ``ORACULO_DIR_FIGURAS``: figuras generadas (por defecto ``figuras/``).
+- ``ORACULO_DIR_LOGS``: logs de ejecución legibles (por defecto ``logs/``).
 - ``ORACULO_OPEN_INSTRUCT``: clon de ``allenai/open-instruct``.
 """
 
@@ -33,6 +34,10 @@ def dir_resultados():
 
 def dir_figuras():
     return _carpeta("ORACULO_DIR_FIGURAS", RAIZ / "figuras")
+
+
+def dir_logs():
+    return _carpeta("ORACULO_DIR_LOGS", RAIZ / "logs")
 
 
 def preparar_modulos_del_curso():
