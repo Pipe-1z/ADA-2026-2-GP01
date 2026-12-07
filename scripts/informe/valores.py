@@ -11,6 +11,7 @@ import math
 import re
 
 from oraculo_ada.experimentos.casos import ESTRATEGIAS_FASE5
+from oraculo_ada.algoritmos.successive_halving import costo_sh
 from oraculo_ada.registro import cargar_resultado
 
 # Parámetros de análisis (no son resultados): nivel de confianza de las cotas de Hoeffding.
@@ -257,8 +258,15 @@ def valores_capitulo_5():
         filas.append(f"| {c['caso'].split(':')[0].capitalize()} | {num(c['C'])} | {num(c['n0'])} | {num(c['rondas'])} | "
                      f"{num(c['formula_enunciado'], 2)} | {num(c['sin_tope']['sin_reutilizar'])} | "
                      f"{num(c['tope_150']['sin_reutilizar'])} / {num(c['tope_150']['con_reutilizar'])} | "
-                     f"{num(c['tope_100']['sin_reutilizar'])} / {num(c['tope_100']['con_reutilizar'])} |")
+                     f"{num(c['tope_100']['sin_reutilizar'])} / {num(c['tope_100']['con_reutilizar'])} | "
+                     f"{num(costo_sh(c['C'], c['n0'], 100, 'piso')['sin_reutilizar'])} |")
     v["tabla.sh_cifras"] = "\n".join(filas)
+    # Regla de sobrevivientes de la guía (piso): coincide con la del proyecto (techo) cuando |S| es potencia de 2
+    for c in f["cifras"]:
+        if c["C"] & (c["C"] - 1) == 0:
+            assert costo_sh(c["C"], c["n0"], 100, "piso")["sin_reutilizar"] == c["tope_100"]["sin_reutilizar"]
+    assert (costo_sh(98304, 1, 100, "piso")["sin_reutilizar"]
+            == cargar_resultado("control_b")["datos"]["reglas"]["piso"]["consultas"])
     pb = cargar_resultado("fase4_probabilidad_sh")["datos"]["filas"]
     assert all(x["cota"] > 1 for x in pb), "el texto dice que la cota no informa en ningún caso"
     v["sh.prob.reps"] = num(pb[0]["repeticiones"])
@@ -1113,12 +1121,28 @@ def valores_g1():
                       f"{num(max(1e6 * r['segundos'] / r['consultas'] for r in e[clave]), 1)} |")
     v["tabla.g1_e"] = "\n".join(lineas)
     v["g1.e.reps"] = num(cargar_resultado("control_e")["parametros"]["repeticiones_tiempo"])
+    ks = {r["K"] for r in e["uniforme"] + e["ucb1"]}
+    assert len(ks) == 1
+    v["g1.e.K"] = num(ks.pop())
+    m = re.fullmatch(r"B = (\d+), semilla 1", d["parametros"]["log"])
+    assert m
+    v["g1.d.B_log"] = num(int(m.group(1)))
     ent = cargar_resultado("entregas_piezas")["datos"]
     for nombre, x in ent.items():
         corto = nombre.removeprefix("entrega_")
         v[f"g1.ent.{corto}.config"] = _cfg(x["config"])
         v[f"g1.ent.{corto}.temp"] = num(x["config"]["temperatura"], 1)
         v[f"g1.ent.{corto}.p"] = pct(x["precision_busqueda"])
+    # El texto dice que las dos entregas del subespacio son óptimas del subespacio (fuerza bruta de la Fase 7)
+    sub = cargar_resultado("fase7_subespacio")["datos"]
+    for corto in ("coordenadas_recocido", "uniforme_ucb1"):
+        assert ent[f"entrega_{corto}"]["config"] in sub["optimas"]
+        assert ent[f"entrega_{corto}"]["precision_busqueda"] == sub["optimo"]
+    assert ent["entrega_sh_temperatura"]["config"] not in [dict(c) for c in sub["optimas"]]
+    plan_ent = plan["entregas"]
+    assert plan_ent["entrega_coordenadas_recocido"]["presupuesto_B"] == plan_ent["entrega_uniforme_ucb1"]["B"]
+    v["g1.ent.B"] = num(plan_ent["entrega_uniforme_ucb1"]["B"])
+    v["g1.ent.semilla"] = num(plan_ent["entrega_uniforme_ucb1"]["semilla_instancias"])
     return v
 
 

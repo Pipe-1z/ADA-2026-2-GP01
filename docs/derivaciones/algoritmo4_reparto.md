@@ -66,7 +66,7 @@ Sea K = |S| (número de brazos), n el número de instancias y B el presupuesto. 
 
 **Lectura.** En consultas, UCB1 gasta todo lo que recibe, igual que el reparto uniforme: Q = min(B, K·n) frente a K·min(⌊B/K⌋, n). Su diferencia no está en cuánto gasta sino en **dónde**: concentra las jugadas en los brazos con mayor índice. Con B ≥ K·n se degenera en evaluar todo C sobre todas las instancias. Su costo extra en CPU es Θ(K) por consulta y no usa GPU.
 
-**Por qué es la variante del reparto y de SH.** Las tres variantes del proyecto cubren los cuatro algoritmos; UCB1 cubre los Algoritmos 2 y 4. UCB1 es la variante adaptativa natural del Algoritmo 4 y la que propone el enunciado (§4.5): como Successive Halving, reparte B según lo observado, pero de forma secuencial (consulta por consulta) en lugar de por rondas, y con una garantía publicada (Auer, Cesa-Bianchi y Fischer, 2002), aunque para el regret acumulado (punto 1).
+**Por qué es la variante del reparto uniforme.** Según la guía de la segunda entrega, cada uno de los tres algoritmos recibe una variante: la temperatura va a Successive Halving, el recocido a la búsqueda por coordenadas y UCB1 al reparto uniforme. UCB1 es la variante adaptativa natural del Algoritmo 4 y la que propone el enunciado (§4.5): como Successive Halving, reparte B según lo observado, pero de forma secuencial (consulta por consulta) en lugar de por rondas, y con una garantía publicada (Auer, Cesa-Bianchi y Fischer, 2002), aunque para el regret acumulado (punto 1).
 
 ## 5. Medición
 

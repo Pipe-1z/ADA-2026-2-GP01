@@ -77,6 +77,8 @@ El enunciado del proyecto (`docs/referencia/Proyecto_ADAG1.docx`) tiene cifras q
 | Costo del Algoritmo 3, «O(I · k_max · n₀)» | Falta el factor m, que no es constante cuando m es parte de la entrada | O(I·m·k·n) (Lema 5.6) |
 | Reducción desde «Cobertura Máxima» | La guía de la primera entrega fija 3-SAT, y la construcción del enunciado está incompleta | La reducción principal es desde 3-SAT (Capítulo 3); la de Cobertura Máxima se repara y se demuestra en la Sección 3.5 |
 
+La cifra de control de la guía de la segunda entrega para Successive Halving con temperatura, 841.428 consultas, no es un error: cuenta max(1, ⌊s/2⌋) sobrevivientes por ronda, mientras que el proyecto usa ⌈s/2⌉ y obtiene 841.628. Las dos cifras son exactas para su regla, el código reproduce ambas, y con 32.768 configuraciones coinciden (Sección 5.9 y Tabla 9).
+
 # Apéndice E. Trazabilidad de la Retroalimentación de la Primera Entrega
 
 La tabla indica, para cada uno de los 19 ítems de la retroalimentación, dónde lo atiende la entrega final. Los ítems marcados «Cambio» pedían modificar la entrega; los demás confirmaban lo que estaba bien y piden mantenerlo con el material nuevo. El tema de cada ítem se toma de `docs/correcciones_primera_entrega.md`, §4, que resume qué implica cada uno; el texto de la retroalimentación no se reproduce.

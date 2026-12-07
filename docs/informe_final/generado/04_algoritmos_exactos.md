@@ -169,7 +169,7 @@ En las fórmulas de 3-SAT con razón cláusulas/variables 4,26, la fracción de 
 
 ## 4.3 La Temperatura como Sexta Ranura
 
-La variante del proyecto agrega la temperatura de generación, con |T| = 3 niveles {0,0; 0,3; 0,7}. El espacio pasa a ser C′ = C × T, con |C′| = |T|·k^m = 98.304 configuraciones (Sección 2.5). Para los algoritmos exactos, la temperatura se trata como una ranura más, con |T| opciones.
+Esta sección es una referencia adicional, separada de las tres piezas de la Sección 5.1: en ellas la temperatura es la variante de Successive Halving (Sección 5.9). Aquí se analiza qué le pasa al algoritmo exacto con la temperatura de generación, con |T| = 3 niveles {0,0; 0,3; 0,7}. El espacio pasa a ser C′ = C × T, con |C′| = |T|·k^m = 98.304 configuraciones (Sección 2.5). Para los algoritmos exactos, la temperatura se trata como una ranura más, con |T| opciones.
 
 **Supuesto.** La temperatura ocupa el **último** nivel del árbol del backtracking: se decide después de las m ranuras del catálogo. Así está implementada la variante y así se midió. El número de hojas no depende de esa posición, pero el de cotas sí, como se muestra al final de esta sección.
 

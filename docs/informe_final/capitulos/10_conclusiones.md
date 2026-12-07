@@ -2,7 +2,7 @@
 
 **El problema es difícil en general, y lo es por una razón concreta.** Encontrar la configuración de máxima precisión es NP-difícil, por reducción desde 3-SAT, y no admite una aproximación polinomial mejor que 7/8 salvo P = NP (Capítulo 3). La entrada es el catálogo y las instancias, de tamaño Θ(m·k + n); el espacio de búsqueda, {{datos.C}} configuraciones en el proyecto, es exponencial en m (Sección 2.2). Lo que hace difícil el caso real no es solo el tamaño, sino que las ranuras interactúan: con ranuras independientes, una pasada del ascenso por coordenadas bastaría (Teorema 5.8), y en los datos reales se midieron interacciones que cambian el signo del efecto de una ranura (Sección 7.4).
 
-**Los cuatro algoritmos quedaron implementados, analizados y medidos con el presupuesto B.**
+**Los tres algoritmos de la guía, cada uno con su variante, y el backtracking de referencia quedaron implementados, analizados y medidos con el presupuesto B.** Las tres piezas, Successive Halving con temperatura, coordenadas con recocido simulado y reparto uniforme con UCB1, reproducen los casos de control de la guía (Secciones 5.9, 5.10 y 5.11).
 
 - El backtracking con poda por cota superior es exacto y, en el peor caso, cuesta lo mismo que la fuerza bruta, Θ(n·k^m) consultas (Teorema 4.4). Su cota solo existe cuando se conoce la estructura del problema, es decir, en el sintético.
 - El costo de Successive Halving se dedujo de forma exacta, incluido el tope de n instancias, y coincide con el conteo del código en todos los tamaños medidos (Capítulo 6). Las cifras del enunciado se corrigieron (Sección 5.2).

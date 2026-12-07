@@ -24,9 +24,9 @@ El Teorema 5.12 pone un límite a cualquier expectativa: ningún algoritmo que e
 
 ## 8.3 Qué Está Demostrado y Qué Solo Observado
 
-La Tabla 23 separa los resultados del informe según su respaldo. Un resultado **demostrado** vale para todos los casos que cumplen sus hipótesis; uno **citado** se toma de la literatura, con sus supuestos; uno **observado** vale para los casos medidos, y se reporta como tal.
+La Tabla 26 separa los resultados del informe según su respaldo. Un resultado **demostrado** vale para todos los casos que cumplen sus hipótesis; uno **citado** se toma de la literatura, con sus supuestos; uno **observado** vale para los casos medidos, y se reporta como tal.
 
-**Tabla 23**
+**Tabla 26**
 *Respaldo de los Resultados Principales*
 
 | Resultado | Respaldo | Alcance y dónde está |

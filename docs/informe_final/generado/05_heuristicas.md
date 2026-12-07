@@ -12,18 +12,18 @@ En todos, la precisión es la exacta del sintético y las consultas se cuentan c
 
 ## 5.1 Algoritmos y Variantes Elegidos
 
-El enunciado propone cuatro algoritmos, de los que exige al menos tres, y una variante. Se implementaron los cuatro, con tres variantes: temperatura (Algoritmo 1), UCB1 (Algoritmos 2 y 4) y recocido simulado (Algoritmo 3). El monitor aclaró que los grupos de tres integrantes hacen una variante más sobre el primer algoritmo (J. Manoel, comunicación personal, noviembre de 2026); este trabajo es individual. La Tabla 8 resume la elección.
+La guía de la segunda entrega fija para este proyecto tres algoritmos, eliminación sucesiva (Successive Halving), búsqueda local por coordenadas y reparto uniforme, y tres variantes, temperatura, una metaheurística y UCB1; cada algoritmo recibe exactamente una y el emparejamiento lo elige el equipo (Universidad de Caldas, 2026). El backtracking de la primera entrega queda como referencia exacta. Los grupos de tres integrantes aplican además una variante sobre el backtracking (J. Manoel, comunicación personal, noviembre de 2026); este trabajo es individual, así que esa pieza no le corresponde. La Tabla 8 declara el emparejamiento, y las Secciones 5.9, 5.10 y 5.11 reúnen las tres piezas con sus casos de control.
 
 **Tabla 8**
 *Algoritmos, Variantes y Justificación*
 
 | Algoritmo | Variante | Justificación |
 |---|---|---|
-| Algoritmo 1. Backtracking | Temperatura como sexta ranura | Es la variante del enunciado que cambia el espacio: obliga a recalcular la función de eficiencia del exacto (Sección 4.3). |
-| Algoritmos 2 y 4. Successive Halving y reparto | UCB1 | Es el reparto adaptativo secuencial que propone el enunciado, con una garantía publicada (Auer et al., 2002). Compite con Successive Halving con el mismo B. |
-| Algoritmo 3. Coordenadas | Recocido simulado | Usa el mismo vecindario de una ranura y ataca la debilidad demostrada del Algoritmo 3: acepta movimientos que empeoran para cruzar valles (Kirkpatrick et al., 1983). |
+| Algoritmo 2. Successive Halving (eliminación sucesiva) | Temperatura | Cambia el espacio de entrada del torneo, de C a C′ = C × T, y obliga a recalcular su costo exacto con el tope de n instancias; la guía fija el control de esta combinación (Sección 5.9). |
+| Algoritmo 3. Búsqueda local por coordenadas | Recocido simulado | Usa el mismo vecindario de una ranura y ataca la debilidad demostrada del Algoritmo 3: acepta movimientos que empeoran para cruzar valles (Kirkpatrick et al., 1983). |
+| Algoritmo 4. Reparto uniforme | UCB1 | Es el reparto adaptativo secuencial que propone el enunciado, con una garantía publicada (Auer et al., 2002), y la guía pide compararlo con el uniforme con varios B. |
 
-*Nota.* Successive Halving es a la vez el Algoritmo 2 y uno de los esquemas adaptativos del Algoritmo 4, por eso comparten la variante.
+*Nota.* Referencia exacta, fuera de las tres piezas: el backtracking (Algoritmo 1), también con la temperatura como sexta ranura (Sección 4.3), que se conserva como análisis adicional. Successive Halving aparece además como esquema adaptativo en la comparación del Algoritmo 4 (Sección 5.5), pero la variante del reparto es UCB1.
 
 ## 5.2 Algoritmo 2: Successive Halving
 
@@ -83,17 +83,17 @@ La Tabla 9 da las mismas cuentas para los otros tamaños del enunciado y para lo
 **Tabla 9**
 *Consultas de Successive Halving: Fórmula del Enunciado y Conteo Exacto*
 
-| Origen | \|S\| | n₀ | Rondas | Fórmula del enunciado | Exacto sin tope | Tope de 150: sin / con reutilizar | Tope de 100: sin / con reutilizar |
-|---|---|---|---|---|---|---|---|
-| Enunciado | 3.840 | 2 | 12 | 91.444,92 | 93.696 | 62.610 / 31.380 | 57.980 / 29.040 |
-| Enunciado | 144 | 2 | 8 | 2.064,94 | 2.656 | 2.444 / 1.260 | 2.260 / 1.132 |
-| Enunciado | 432 | 2 | 9 | 7.564,22 | 8.160 | 7.012 / 3.576 | 6.516 / 3.292 |
-| Proyecto | 32.768 | 1 | 15 | 491.520,00 | 491.520 | 300.244 / 150.272 | 280.376 / 140.288 |
-| Proyecto | 32.768 | 2 | 15 | 983.040,00 | 983.040 | 535.252 / 267.776 | 495.416 / 247.808 |
-| Proyecto con temperatura | 98.304 | 1 | 17 | 1.630.368,15 | 1.703.936 | 901.482 / 450.816 | 841.628 / 420.864 |
-| Proyecto con temperatura | 98.304 | 2 | 17 | 3.260.736,31 | 3.407.872 | 1.606.506 / 803.328 | 1.486.748 / 743.424 |
+| Origen | \|S\| | n₀ | Rondas | Fórmula del enunciado | Exacto sin tope | Tope de 150: sin / con reutilizar | Tope de 100: sin / con reutilizar | Tope de 100, regla de la guía: sin reutilizar |
+|---|---|---|---|---|---|---|---|---|
+| Enunciado | 3.840 | 2 | 12 | 91.444,92 | 93.696 | 62.610 / 31.380 | 57.980 / 29.040 | 57.580 |
+| Enunciado | 144 | 2 | 8 | 2.064,94 | 2.656 | 2.444 / 1.260 | 2.260 / 1.132 | 1.896 |
+| Enunciado | 432 | 2 | 9 | 7.564,22 | 8.160 | 7.012 / 3.576 | 6.516 / 3.292 | 6.052 |
+| Proyecto | 32.768 | 1 | 15 | 491.520,00 | 491.520 | 300.244 / 150.272 | 280.376 / 140.288 | 280.376 |
+| Proyecto | 32.768 | 2 | 15 | 983.040,00 | 983.040 | 535.252 / 267.776 | 495.416 / 247.808 | 495.416 |
+| Proyecto con temperatura | 98.304 | 1 | 17 | 1.630.368,15 | 1.703.936 | 901.482 / 450.816 | 841.628 / 420.864 | 841.428 |
+| Proyecto con temperatura | 98.304 | 2 | 17 | 3.260.736,31 | 3.407.872 | 1.606.506 / 803.328 | 1.486.748 / 743.424 | 1.486.548 |
 
-*Nota.* «Fórmula del enunciado» es |S|·n₀·log₂|S| sin redondear. «Exacto» cuenta ⌈|S_r|/2⌉ sobrevivientes por ronda. El tope de 150 instancias es el del enunciado. Fuente: `resultados/fase4_formula_sh.json`.
+*Nota.* «Fórmula del enunciado» es |S|·n₀·log₂|S| sin redondear. «Exacto» cuenta ⌈|S_r|/2⌉ sobrevivientes por ronda, la regla del proyecto. La última columna cuenta max(1, ⌊|S_r|/2⌋), la regla de la guía de la segunda entrega (Sección 5.9); las dos coinciden cuando |S| es potencia de 2. El tope de 150 instancias es el del enunciado. Fuente: `resultados/fase4_formula_sh.json` y, para la última columna, `costo_sh(…, regla="piso")`, verificado contra `resultados/control_b.json`.
 
 ### Probabilidad de Eliminar a la Mejor
 
@@ -396,3 +396,96 @@ La Fase 5 corrió cada estrategia completa, registró su trayectoria (consultas 
 Ganó **Dos ranuras con filtro SH, n₀ = 2, 2 rondas**, con una mejora media de 4,63 puntos, seguida de «Dos ranuras con filtro SH, n₀ = 4, 1 ronda» con 4,24. Cada ronda de filtro cuesta exactamente 3.754 consultas; el resto es el Algoritmo 3 desde el ganador cuando se adopta. Es la estrategia que se aplicó con el modelo real (Sección 7.3).
 
 Dos advertencias para leer estos resultados. Primero, los sintéticos calibrados reproducen las estadísticas públicas del problema, no su estructura, que no se conoce; la mejora esperada es una guía para elegir, no una predicción. Segundo, por el Teorema 5.12, ninguna de estas estrategias garantiza encontrar el óptimo: el resultado con el modelo real se reporta como la **mejor configuración encontrada**.
+
+## 5.9 Pieza 1: Successive Halving con Temperatura
+
+**Entrada.** El catálogo (m ranuras con k opciones), el conjunto T de temperaturas, las n instancias, n₀ y el oráculo. El tamaño de la entrada es Θ(m·k + |T| + n); la lista de candidatos es el espacio derivado C′ = C × T, con |C′| = k^m·|T| = 98.304 configuraciones. A diferencia de |C| = 32.768, 98.304 = 3·2^15 no es potencia de 2, así que las mitades no siempre son exactas y la regla de sobrevivientes cambia el costo.
+
+**Dos reglas de sobrevivientes.** El proyecto deja pasar ⌈s/2⌉ de s candidatos (regla del techo, la de la Sección 5.2 y la usada con el modelo real en el Capítulo 7). La guía de la segunda entrega cuenta max(1, ⌊s/2⌋) (regla del piso) y fija con ella la cifra de control de este caso (Universidad de Caldas, 2026). Las dos están implementadas como parámetro explícito, `successive_halving(…, regla="techo" | "piso")`, con el techo por defecto; no se cambió ningún desempate.
+
+**Proposición 5.14 (las dos reglas coinciden con |S| = 2^R).** Si |S| = 2^R, las dos reglas producen la misma sucesión de tamaños, 2^R, 2^{R−1}, …, 2, 1, y por tanto el mismo costo.
+
+*Demostración.* Por inducción sobre la ronda: si |S_r| = 2^{R−r} con r < R, el tamaño es par, así que ⌈|S_r|/2⌉ = ⌊|S_r|/2⌋ = 2^{R−r−1} ≥ 1. ∎
+
+Por eso el control (a), con 32.768 configuraciones, n₀ = 1 y n = 100, da 280.376 consultas con las dos reglas, la cifra Q_sin de la Ecuación 18.
+
+**Teorema 5.15 (costo exacto con |S| = 3·2^K y la regla del piso).** Sea |S| = 3·2^K, n₀ ≤ n y ρ = #{r ≤ K : n₀·2^r < n} ≤ K. Con la regla del piso hay K + 1 rondas, la ronda r tiene 3·2^{K−r} candidatos, y
+
+Q_piso = |S|·n₀·ρ + 3·n·(2^{K−ρ+1} − 1).  (24)
+
+Con la regla del techo hay una ronda más, de 2 candidatos con n instancias: Q_techo = Q_piso + 2·n.
+
+*Demostración.* Los tamaños 3·2^{K−r} son pares para r < K, así que las dos reglas los dividen exactamente; en la ronda K quedan 3 candidatos. El piso deja ⌊3/2⌋ = 1 y termina; el techo deja ⌈3/2⌉ = 2 y necesita otra ronda. Con ρ ≤ K, esa ronda extra ya usa el tope, y cuesta 2·n. Para el piso, se parte la suma Σ_{r=0}^{K} 3·2^{K−r}·min(n₀·2^r, n) en ρ: cada ronda r < ρ cuesta 3·2^{K−r}·n₀·2^r = |S|·n₀, en total |S|·n₀·ρ; cada ronda r ≥ ρ cuesta 3·2^{K−r}·n, y con j = K − r suman 3·n·Σ_{j=0}^{K−ρ} 2^j = 3·n·(2^{K−ρ+1} − 1) por la serie geométrica. ∎
+
+**Cifras del control (b).** Con K = 15, n₀ = 1 y n = 100, ρ = 7, y la Ecuación 24 da Q_piso = 688.128 + 153.300 = 841.428 consultas en 16 rondas, la cifra de la guía. Con la regla del techo, Q_techo = 841.628 en 17 rondas, 200 consultas más: la ronda final de 3 candidatos deja 1 con el piso, y 2 con el techo, que necesitan una ronda más con las 100 instancias (tamaños finales 3, 2). El código cobra exactamente esas cifras sobre el sintético calibrado, en 1,7 s de CPU (`resultados/control_b.json`, `logs/control_b.log`); la Tabla 9 da la misma comparación para los demás tamaños. Para cualquier |S| = q·2^K con q impar, `costo_sh_impar` cuenta las rondas de la misma forma y coincide con el conteo del código en todos los tamaños probados.
+
+**Orden y garantía.** El orden es el del Corolario 5.3, Θ(|S|·n₀·ρ), con |S| = k^m·|T|: la temperatura multiplica el costo por |T|, no lo cambia de clase. La Proposición 5.1 vale con las dos reglas, porque max(1, ⌊s/2⌋) < s para s ≥ 2 y la mitad superior siempre contiene a la primera del orden. Con muestras, la probabilidad de eliminar a la mejor se analiza en la Sección 5.2 (Karnin et al., 2013).
+
+**Medición y resultado.** En el control (e), sobre muestras del espacio con temperatura de 6.144, 12.288, 24.576, 49.152, 98.304 configuraciones, las consultas medidas fueron iguales a la Ecuación 24 en los cinco tamaños, y el tiempo de CPU creció con pendiente log-log 1,19 frente a |S| (Tabla 16). Con el modelo real, Successive Halving filtró el vecindario doble en la estrategia de la Fase 7, y la temperatura se probó al final con las respuestas ya guardadas (Sección 7.5); la mejor configuración encontrada fue (5, 7, 0, 5, 1) con temperatura 0,0, 17 % en búsqueda (`entregas/entrega_sh_temperatura.json`, igual a `entrega.json`).
+
+**Tabla 16**
+*Consultas y Tiempo de Cada Pieza en Cinco Tamaños (Control e)*
+
+| Pieza | Tamaños | Consultas medidas frente a T | Pendiente log-log del tiempo | µs de CPU por consulta |
+|---|---|---|---|---|
+| SH + temperatura | \|S\| = 6.144, 12.288, 24.576, 49.152, 98.304 | igual | 1,19 | 1,8–3,0 |
+| Coordenadas (cota) | n = 25, 50, 100, 200, 400 | menor o igual | 0,74 | 0,7–1,4 |
+| Recocido | n = 25, 50, 100, 200, 400 | igual | 0,87 | 0,4–0,7 |
+| Uniforme | B = 256, 512, 1.024, 2.048, 4.096 | igual | 0,29 | 0,9–6,7 |
+| UCB1 | B = 256, 512, 1.024, 2.048, 4.096 | igual | 0,98 | 12,0–13,0 |
+
+*Nota.* Mediana de 3 repeticiones por tamaño, en CPU y sin GPU. «Igual»: las consultas medidas coinciden con la T exacta en los cinco tamaños; «menor o igual»: con la cota. Fuente: `resultados/control_e.json` y `logs/control_e.log`.
+
+## 5.10 Pieza 2: Búsqueda Local por Coordenadas con Recocido Simulado
+
+**Entrada y T(n).** La misma del problema, Θ(m·k + n). El Algoritmo 3 solicita a lo sumo n·[1 + I·m·(k − 1) + (|T| − 1)] consultas, O(I·m·k·n) (Ecuación 22); el recocido, exactamente n·(1 + P) (Proposición 5.11). Los dos cobran solo las configuraciones nuevas y respetan B (Sección 5.7).
+
+**Garantía y contraejemplo.** El Algoritmo 3 garantiza solo un óptimo local de una ranura, y únicamente sin poda (Lema 5.7); con ranuras independientes basta una pasada (Teorema 5.8), y sin independencia su razón de aproximación no está acotada (Teorema 5.10). El recocido no tiene garantía con un número finito de propuestas (Teorema 5.12). Lo que sí cambia es su comportamiento en el contraejemplo, y eso mide el control (c).
+
+**Control (c).** En el caso 2×2 del Teorema 5.10 (dos ranuras, A y B, con dos opciones cada una y n = 100), desde (A1, B1) = (0, 0) la búsqueda local se queda con 1 acierto: cada cambio de una ranura baja a 0, así que no se mueve (3 evaluaciones, 300 consultas). El recocido, con τ₀ = 0,05, α = 0,95 y P = 500, los mismos parámetros de la Sección 5.4 y sin ajustarlos al caso, acepta el paso a un vecino peor con probabilidad exp(Δ/τ) > 0 y desde ahí llega a (A2, B2) = (1, 1). Llegó al óptimo en 100 de 100 semillas, con una mediana de 3 propuestas y 400 consultas nuevas, porque el espacio solo tiene cuatro configuraciones (`resultados/control_c.json`, `logs/control_c.log`). El control ilustra el mecanismo y no es una garantía: en espacios grandes, con P finito, el Teorema 5.12 sigue valiendo.
+
+**Medición y resultado.** En el control (e), con n de 25, 50, 100, 200, 400 en el conjuntivo exigente, el Algoritmo 3 quedó siempre bajo su cota y el recocido cobró exactamente n·(1 + P); los tiempos crecieron con pendientes log-log 0,74 y 0,87 frente a n (Tabla 16). Sobre la tabla real del subespacio de la Sección 7.4, con B = 1.600 y semilla 1 fijados antes de correr (`resultados/controles_g1_plan.json`), el recocido eligió (7, 3, 3, 6, 3), 14 %, una de las óptimas exactas del subespacio, donde el Algoritmo 3 de la primera entrega terminó en (2, 3, 1, 7, 3) con 9 %, que ni siquiera es un óptimo local (Sección 7.4; `entregas/entrega_coordenadas_recocido.json`).
+
+## 5.11 Pieza 3: Reparto Uniforme con UCB1
+
+**Entrada y T(n).** Una lista S de K configuraciones, las n instancias y B. El uniforme hace K·min(⌊B/K⌋, n) consultas; UCB1, min(B, K·n) (Proposición 5.13), y en CPU Θ(K) operaciones por consulta.
+
+**Garantía.** Para el uniforme, la desigualdad de Hoeffding (1963) da cuántas instancias por configuración bastan para que, con probabilidad 1 − δ, ninguna de las K estimaciones se aleje más de ε (Sección 2.4). Para UCB1, el regret acumulado esperado es O(Σ_i ln N/Δ_i) (Auer et al., 2002, Teorema 1), con los límites de alcance de la Sección 5.6.
+
+**Control (d).** Sobre la tabla real del subespacio (32 configuraciones, óptimo 14 %), con 6 presupuestos de 100 a 3.200 y 200 permutaciones de las instancias por presupuesto (Tabla 17). En todos los presupuestos probados, UCB1 tuvo un regret medio menor o igual que el uniforme. Con B = 3.200, los dos evalúan todo el subespacio y eligen una óptima. El control complementa la Tabla 12, que usa los casos sintéticos con 100 permutaciones por caso.
+
+**Tabla 17**
+*Uniforme Frente a UCB1 en la Tabla Real del Subespacio*
+
+| B | P(óptima), uniforme | P(óptima), UCB1 | Regret medio (puntos), uniforme | Regret medio (puntos), UCB1 |
+|---|---|---|---|---|
+| 100 | 9,5 % | 10,5 % | 6,77 | 6,51 |
+| 200 | 13,0 % | 14,0 % | 4,85 | 4,52 |
+| 400 | 16,0 % | 23,5 % | 3,44 | 2,83 |
+| 800 | 29,5 % | 33,0 % | 1,76 | 1,58 |
+| 1.600 | 40,5 % | 56,5 % | 1,19 | 0,85 |
+| 3.200 | 100,0 % | 100,0 % | 0,00 | 0,00 |
+
+*Nota.* 200 permutaciones de las instancias por presupuesto (semillas 1 a 200). Fuente: `resultados/control_d.json`; traza de B = 1.600 con semilla 1 en `logs/control_d.log`.
+
+**Medición y resultado.** En el control (e), con K = 128 configuraciones del calibrado y B de 256, 512, 1.024, 2.048, 4.096, los dos esquemas gastaron exactamente su T; el tiempo de UCB1 creció con pendiente 0,98 frente a B, lineal como predice Θ(K·B), y el del uniforme con 0,29, porque a esos tamaños domina su costo fijo (Tabla 16). Sobre la misma tabla real, con B = 1.600 y semilla 1 fijados en el plan, UCB1 recomendó (7, 7, 3, 6, 3), 14 %, la otra óptima exacta del subespacio (`entregas/entrega_uniforme_ucb1.json`).
+
+## 5.12 Correspondencia con la Guía de la Segunda Entrega
+
+La Tabla 18 relaciona cada requisito de la guía para el trabajo individual con la sección y el archivo que lo cumplen (Universidad de Caldas, 2026). El plan de los controles y de las entregas por pieza se escribió y se subió al repositorio antes de correrlos (`resultados/controles_g1_plan.json`).
+
+**Tabla 18**
+*Requisitos de la Guía y Evidencia*
+
+| Requisito de la guía | Dónde | Evidencia |
+|---|---|---|
+| Tres algoritmos, una variante cada uno | Sección 5.1, Tabla 8 | `resultados/controles_g1_plan.json` (emparejamiento) |
+| Control (a): SH sobre 32.768 configuraciones | Sección 5.9 | `resultados/control_a.json`, `logs/control_a.log` |
+| Control (b): SH con temperatura, 841.428 consultas | Sección 5.9, Tabla 9 | `resultados/control_b.json`, `logs/control_b.log` |
+| Control (c): contraejemplo 2×2, búsqueda local frente a recocido | Sección 5.10 | `resultados/control_c.json`, `logs/control_c.log` |
+| Control (d): UCB1 frente a uniforme con varios B | Sección 5.11, Tablas 12 y 17 | `resultados/control_d.json`, `logs/control_d.log` |
+| Control (e): tiempo de cada pieza en cinco tamaños frente a T(n) | Secciones 5.9, 5.10 y 5.11, Tabla 16 | `resultados/control_e.json`, `logs/control_e.log` |
+| Un `entrega.json` por algoritmo con su variante | Secciones 5.9, 5.10 y 5.11 | `entregas/`, `pruebas/test_entregas_piezas.py` |
+| Logs de ejecución (podas, caminos) | Manual técnico | `logs/`, `scripts/logs_ejecucion.py` |
+| Código ejecutable con datos nuevos | Manual técnico, README | `scripts/correr_con_datos.py` |
+| Retroalimentación de la primera entrega corregida | Apéndice E | `docs/correcciones_primera_entrega.md` |

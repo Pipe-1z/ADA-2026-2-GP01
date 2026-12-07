@@ -11,13 +11,15 @@ La Tabla 3 resume los algoritmos: dónde está cada uno, cuántas consultas hace
 |---|---|---|---|
 | Fuerza bruta | `fuerza_bruta.py`, `fuerza_bruta` | Θ(k^m·n) | Una configuración óptima del espacio recorrido |
 | Algoritmo 1: backtracking con poda por cota superior | `backtracking.py`, `backtracking` | Θ(k^m·n); en los casos medidos, mucho menos | Una configuración óptima, solo con un oráculo con cota conocida (sintético o tabla); además, nodos explorados y podados por nivel |
-| Algoritmo 2: Successive Halving | `successive_halving.py`, `successive_halving` | Costo exacto con el tope de n instancias, `costo_sh` (Teorema 5.2 del informe) | El ganador del torneo, sin garantía de que sea el mejor |
+| Algoritmo 2: Successive Halving | `successive_halving.py`, `successive_halving` | Costo exacto con el tope de n instancias, `costo_sh` (Teorema 5.2 del informe y Teorema 5.15 del informe), con cualquiera de las dos reglas de sobrevivientes | El ganador del torneo, sin garantía de que sea el mejor |
 | Algoritmo 3: ascenso por coordenadas guiado por trazas | `coordenadas.py`, `ascenso_coordenadas` | O(I·m·k·n) (Lema 5.6 del informe) | La mejor configuración encontrada y el registro de cada evaluación |
 | Variante del Algoritmo 3: recocido simulado | `recocido.py`, `recocido_simulado` | Una evaluación de n instancias por propuesta | La mejor configuración evaluada |
 | Algoritmo 4: reparto uniforme, Successive Halving y UCB1 | `reparto.py`, `reparto_uniforme`, `reparto_sh`, `reparto_ucb1` | A lo sumo B | La configuración elegida de un conjunto dado de candidatas |
 | Estrategia de mejora: dos ranuras con filtro por Successive Halving | `estrategias.py`, `dos_ranuras_sh` | Acotado por B | La mejor configuración encontrada tras los movimientos de una y de dos ranuras |
 
 *Nota.* «Óptima» se refiere al oráculo con que se corre el algoritmo. Con el oráculo real no hay una cota admisible conocida, así que el Algoritmo 1 solo se usa allí sobre el subespacio cuyas respuestas ya están medidas (Sección 4.2 del informe).
+
+Para la segunda entrega, que en el trabajo individual pide tres algoritmos con una variante cada uno, las piezas son Successive Halving con temperatura (la lista de candidatos es C × T), el Algoritmo 3 con recocido simulado y el reparto uniforme con UCB1; el backtracking queda como referencia exacta (Secciones 5.9, 5.10 y 5.11 del informe). No hay módulos aparte para las piezas: cada una combina las funciones de la tabla, y `scripts/controles_g1.py` y `scripts/correr_con_datos.py` las corren juntas.
 
 El Algoritmo 3 es el de la primera entrega: `ascenso_coordenadas` reproduce exactamente las decisiones del notebook de búsqueda a partir del caché (`scripts/fase2_reproducir_coordenadas.py`). Sus parámetros por defecto son los del notebook (`max_pasadas`, `umbral_traza`, la hipótesis ranura → familias, poda permanente y empate a favor de la opción actual), y las variantes se eligen con `poda`, `criterio_poda`, `desempate`, `orden` y `movimientos_dobles`.
 

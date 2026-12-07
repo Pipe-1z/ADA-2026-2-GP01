@@ -11,11 +11,13 @@ Las pruebas corren con pytest desde la raíz del repositorio (`python -m pytest`
 | `test_ajuste.py` | Pruebas de las utilidades de ajuste de la Fase 6. |
 | `test_algoritmos.py` | Pruebas de la fuerza bruta y del Algoritmo 3 (Fase 2). |
 | `test_backtracking.py` | Pruebas del Algoritmo 1: backtracking con poda por cota superior (Fase 3). |
+| `test_correr_con_datos.py` | Pruebas de `scripts/correr_con_datos.py` con los archivos de ejemplo (sin GPU). |
 | `test_costo_fijo.py` | Pruebas de `scripts/fase8_costo_fijo.py` (informe §6.4). |
 | `test_demo.py` | La demostración de la sustentación (`scripts/demo.py`) corre completa y sus comprobaciones pasan, sin GPU. |
 | `test_derivaciones.py` | Pruebas de las afirmaciones de `docs/derivaciones/algoritmo3_coordenadas.md`, `recocido_simulado.md` y la sección de UCB1 de `algoritmo4_reparto.md`. Cada prueba cita el resultado que comprueba. |
 | `test_diagnostico_validacion.py` | Diagnóstico de la validación (`scripts/diagnostico_validacion.py`) y versiones fijadas en los notebooks. |
 | `test_entrega.py` | `entrega.json` coherente con `resultados/` (ejecuta `pruebas/verificar_entrega.py`). |
+| `test_entregas_piezas.py` | Cada entrega por pieza (`entregas/`*`.json`) tiene el formato de `entrega.json` y coincide con su resultado. |
 | `test_informe.py` | El informe se arma desde `resultados/` sin claves desconocidas ni cifras escritas a mano (`CLAUDE.md`, regla 4). |
 | `test_integridad.py` | Integridad de la Fase 7: OOM, caché dañado, libro y presupuesto entre sesiones (sin GPU ni modelo real). |
 | `test_lanzador.py` | El lanzador de la Fase 7 en un entorno de CPU, sin nvidia-smi: ejecuta de verdad la celda 2 y los comandos sin GPU del notebook, con las rutas de Colab cambiadas por carpetas temporales. |

@@ -70,3 +70,23 @@ El armado falla si una plantilla tiene una cifra fuera de las claves, si una ref
 ## 5.6 Demostración para la Sustentación
 
 `python scripts/demo.py` muestra en vivo y sin GPU los resultados centrales del proyecto: la reducción desde 3-SAT, la exactitud y el peor caso del backtracking, el costo exacto de Successive Halving, el contraejemplo del Algoritmo 3 y la estrategia que lo resuelve, las consultas medidas frente a T(n) al crecer n y m, el control del presupuesto B, los algoritmos sobre la tabla real del subespacio frente a su óptimo exacto y la verificación de `entrega.json`. Cada sección comprueba con `assert` lo que afirma el informe y se puede pedir por separado (por ejemplo, `python scripts/demo.py coordenadas`). Los tamaños se cambian con `--m`, `--k`, `--n` y `--B`, y `--pytest` corre todas las pruebas. El guion de lo que se explica en cada sección está en `docs/sustentacion/guion_demostracion.md`.
+
+## 5.7 Controles de la Guía, Entregas por Pieza y Logs
+
+Todo corre sin GPU, desde la raíz del repositorio y con `PYTHONUTF8=1`. El plan, con los parámetros y semillas, se escribió antes de correr en `resultados/controles_g1_plan.json`; `scripts/controles_g1.py` se niega a correr si el plan no está en git.
+
+- `python scripts/controles_g1.py a` (y `b`, `c`, `d`, `e`): cada caso de control de la guía. Escribe `resultados/control_<x>.json` y `logs/control_<x>.log` e imprime las consultas, el resultado y el tiempo; los valores esperados están en el README y en las Secciones 5.9, 5.10 y 5.11 del informe.
+- `python scripts/controles_g1.py entregas`: escribe los tres archivos de `entregas/`, con el formato de `entrega.json` y sin campos extra, `entregas/README.md` y `resultados/entregas_piezas.json`. `pruebas/test_entregas_piezas.py` comprueba que coinciden.
+- `python scripts/logs_ejecucion.py`: regenera los logs de los algoritmos sobre el sintético calibrado y sobre la tabla real del subespacio, y los de las corridas reales de la Fase 7 a partir de `resultados/`.
+
+Cada log empieza con un encabezado (`# fecha`, `# semilla`, `# comando`, `# git`, `# versiones` y los parámetros) y sigue con una línea por evento: por ronda en Successive Halving (candidatos, n_r, consultas y corte), por evaluación en la búsqueda local (camino, movimientos aceptados y opciones podadas con su motivo), por propuesta en el recocido (Δ, τ, probabilidad de aceptar y decisión), por brazo en el reparto (jugadas, aciertos y media) y por nivel en el backtracking (nodos visitados y podados frente al peor caso).
+
+## 5.8 Correr con Datos Nuevos
+
+`scripts/correr_con_datos.py` tiene tres modos y escribe en `logs/datos_<fecha>/` un log por algoritmo y `resumen.json`:
+
+- `instancias ARCHIVO`: con la GPU (Colab T4). ARCHIVO tiene el formato de `datos_visibles.json` (se omiten las instancias marcadas como descartadas). Evalúa `entrega.json` y las tres entregas por pieza con el oráculo del curso, construido como en el notebook de evaluación, con un caché aparte (`cache_datos_nuevos.json`), y guarda la precisión, los fallos por familia y la restricción violada de cada instancia.
+- `tabla ARCHIVO`: sin GPU. ARCHIVO es una tabla de veredictos con el formato de `resultados/fase7_tabla_subespacio.json` (`opciones`, `temperaturas`, `ids` y `fallos`). Corre las tres piezas y el backtracking como referencia exacta.
+- `sintetico`: sin GPU. Genera un caso con `--modelo`, `--m`, `--k`, `--n` y `--semilla`, con las tres temperaturas, y corre lo mismo.
+
+Opciones comunes: `--B` (presupuesto de la búsqueda local, el recocido y el reparto), `--semilla`, `--n0` y `--regla` (Successive Halving) y `--salida` (carpeta base). En Colab se ejecutan las secciones 1 y 2 de `notebooks/lanzador_fase7.ipynb` (instalación, reinicio, Drive y variables) y después `!python scripts/correr_con_datos.py instancias /content/ARCHIVO.json`. `datos_ejemplo/instancias_ejemplo.json` es un archivo de ejemplo y `pruebas/test_correr_con_datos.py` prueba los tres modos; el de instancias, con un oráculo falso con la misma interfaz.

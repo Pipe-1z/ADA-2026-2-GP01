@@ -22,9 +22,9 @@ Este capítulo comprueba con mediciones las funciones de eficiencia deducidas en
 
 ## 6.2 Resultados por Algoritmo
 
-La Tabla 16 resume los 31 pares de experimento y medida. Las tablas completas de cocientes, tamaño por tamaño, están en `resultados/fase6_cocientes.md`.
+La Tabla 19 resume los 31 pares de experimento y medida. Las tablas completas de cocientes, tamaño por tamaño, están en `resultados/fase6_cocientes.md`.
 
-**Tabla 16**
+**Tabla 19**
 *Mediciones Frente a las Funciones de Eficiencia Teóricas*
 
 | Algoritmo | Tamaño variado (cantidad de tamaños) | Medida | Función teórica | Pendiente log-log observada | Pendiente log-log teórica | Cociente observado/teórico, c₁ a c₂ |
@@ -84,9 +84,9 @@ La Figura 4 muestra un caso típico: el peor caso construido del Algoritmo 1, fr
 
 El tiempo real de GPU se midió una sola vez, porque cuesta horas de la T4, y con un diseño fijado antes de correr (`resultados/fase7_tiempo.json`): 4 configuraciones al azar, cada una evaluada sin caché sobre las primeras n instancias de una permutación al azar de las de búsqueda, con n ∈ {10, 25, 50, 100}. Cada medición usó un caché vacío propio, para que ninguna reutilizara respuestas de otra, y se descartó una evaluación de calentamiento. En total fueron 16 mediciones y 742 consultas en una Tesla T4 de Google Colab, con el código del commit `a6fa1c9`.
 
-El modelo es lineal con un costo fijo por evaluación, T(n) = a + b·n, ajustado por mínimos cuadrados: a = 22,26 s y b = 1,33 s por consulta (Tabla 17 y Figura 5).
+El modelo es lineal con un costo fijo por evaluación, T(n) = a + b·n, ajustado por mínimos cuadrados: a = 22,26 s y b = 1,33 s por consulta (Tabla 20 y Figura 5).
 
-**Tabla 17**
+**Tabla 20**
 *Tiempo Real por Evaluación en la Tesla T4*
 
 | n | Mediciones | Segundos por evaluación, media [mín.; máx.] | Modelo a + b·n | Observado/modelo | Segundos por consulta |
@@ -113,9 +113,9 @@ Esta medición tiene dos límites que conviene decir. Usa 4 tamaños de n, uno m
 
 Por el término fijo, una evaluación de n₀ instancias cuesta a + b·n₀ segundos, y el tiempo por consulta es a/n₀ + b: mucho mayor con n₀ pequeño que con n = 100. Las estrategias que hacen muchas evaluaciones pequeñas, como Successive Halving con n₀ pequeño, ahorran consultas, pero no tiempo de GPU en la misma proporción.
 
-La Tabla 18 lo cuantifica para Successive Halving con reutilización sobre el vecindario doble de 490 configuraciones con n = 100, frente a evaluar todo el vecindario sobre las n instancias (49.000 consultas, unas 21,1 horas según el modelo).
+La Tabla 21 lo cuantifica para Successive Halving con reutilización sobre el vecindario doble de 490 configuraciones con n = 100, frente a evaluar todo el vecindario sobre las n instancias (49.000 consultas, unas 21,1 horas según el modelo).
 
-**Tabla 18**
+**Tabla 21**
 *Successive Halving sobre el Vecindario Doble: Consultas Frente a Tiempo Predicho en la Tesla T4*
 
 | n₀ | Evaluaciones | Consultas | Horas predichas | Segundos por consulta | Consultas frente a evaluar todo | Tiempo frente a evaluar todo | Parte del tiempo en costo fijo |
@@ -131,9 +131,9 @@ La Tabla 18 lo cuantifica para Successive Halving con reutilización sobre el ve
 
 Con el n₀ = 2 de la estrategia elegida, Successive Halving usa el 7,7 % de las consultas de evaluar todo el vecindario, pero el 35,1 % del tiempo, y el 81 % de ese tiempo es costo fijo de sus 975 evaluaciones. Cada consulta cuesta en promedio 7,11 s, frente a 1,58 s con n = 100. La métrica de consultas, que usan los Capítulos 4 y 5 y la elección de la Sección 5.8, subestima el costo real de estas estrategias.
 
-Las sesiones reales de la Fase 7 en Colab lo confirman (Tabla 19). Sus tiempos incluyen además la carga del modelo y del caché, que el modelo no cuenta. En la sesión 6, el código midió 3.213 s para 1.432 consultas nuevas de la estrategia, 2,24 s por consulta; en las 4 sesiones de la estrategia, el tiempo por consulta fue de 2,24 a 10,21 s, por encima de los 1,58 s de una evaluación completa en todas ellas. En la sesión 7, que evaluó el subespacio con evaluaciones completas, el tiempo observado fue 1,29 veces el predicho por el modelo.
+Las sesiones reales de la Fase 7 en Colab lo confirman (Tabla 22). Sus tiempos incluyen además la carga del modelo y del caché, que el modelo no cuenta. En la sesión 6, el código midió 3.213 s para 1.432 consultas nuevas de la estrategia, 2,24 s por consulta; en las 4 sesiones de la estrategia, el tiempo por consulta fue de 2,24 a 10,21 s, por encima de los 1,58 s de una evaluación completa en todas ellas. En la sesión 7, que evaluó el subespacio con evaluaciones completas, el tiempo observado fue 1,29 veces el predicho por el modelo.
 
-**Tabla 19**
+**Tabla 22**
 *Sesiones de la Fase 7 en Colab*
 
 | Sesión | Paso | Consultas nuevas | Horas | Segundos por consulta | Predicho por el modelo |
@@ -146,4 +146,4 @@ Las sesiones reales de la Fase 7 en Colab lo confirman (Tabla 19). Sus tiempos i
 
 *Nota.* Tiempos de la bitácora de cada sesión, que incluyen la carga del modelo y del caché. La numeración de las sesiones se explica en el Apéndice C. Las consultas nuevas son las que anota la bitácora, porque son las que corresponden a esos tiempos, y no coinciden con las del libro de consultas del Apéndice C: en las sesiones 3, 4 y 5, cortadas sin registrar su fin, la bitácora anota menos consultas que el libro, y en la sesión 6 solo cuenta las de la estrategia, mientras que el libro suma 1.519, con las 87 de la validación del paso de entrega. Fuente: `resultados/fase8_costo_fijo.json`, a partir de `resultados/fase7_sesiones.json` y `resultados/fase7_estrategia.json`.
 
-La conclusión no cambia la elección de la Sección 5.8, que se hizo con el criterio fijado antes de correr, pero sí su lectura: comparar estrategias por consultas favorece a las que hacen muchas evaluaciones pequeñas. Una comparación por tiempo de GPU usaría el costo a + b·n₀ por evaluación. Con un n₀ mayor, la fracción de consultas y la de tiempo se acercan, aunque el tiempo total aumenta (Tabla 18).
+La conclusión no cambia la elección de la Sección 5.8, que se hizo con el criterio fijado antes de correr, pero sí su lectura: comparar estrategias por consultas favorece a las que hacen muchas evaluaciones pequeñas. Una comparación por tiempo de GPU usaría el costo a + b·n₀ por evaluación. Con un n₀ mayor, la fracción de consultas y la de tiempo se acercan, aunque el tiempo total aumenta (Tabla 21).

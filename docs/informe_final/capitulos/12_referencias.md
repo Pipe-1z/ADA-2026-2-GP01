@@ -34,4 +34,6 @@ Kirkpatrick, S., Gelatt, C. D., Jr., y Vecchi, M. P. (1983). Optimization by sim
 
 Qwen Team. (2025). *Qwen3 technical report* (arXiv:2505.09388). arXiv. https://arxiv.org/abs/2505.09388
 
+Universidad de Caldas. (2026). *Segunda entrega, ADAG 2026-B: Guía de requisitos, grupos 1, 2 y 3* [Guía del curso Análisis y Diseño de Algoritmos]. Universidad de Caldas.
+
 Wright, S. J. (2015). Coordinate descent algorithms. *Mathematical Programming, 151*(1), 3–34. https://doi.org/10.1007/s10107-015-0892-3

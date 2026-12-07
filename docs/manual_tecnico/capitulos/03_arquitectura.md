@@ -31,7 +31,7 @@ La Tabla {{tabla:componentes}} describe la responsabilidad de cada módulo del p
 | `oraculos/integridad.py` y `oraculos/verificacion.py` | Comprobación del caché antes de usarlo (archivo truncado por un corte o subido a medias a Drive) y recalificación de salidas guardadas con `a4cd966` |
 | `algoritmos/fuerza_bruta.py` | Evalúa todas las configuraciones |
 | `algoritmos/backtracking.py` | Algoritmo 1: backtracking con poda por cota superior |
-| `algoritmos/successive_halving.py` | Algoritmo 2: Successive Halving, con su costo exacto (`costo_sh`, `costo_sh_cerrado`) |
+| `algoritmos/successive_halving.py` | Algoritmo 2: Successive Halving, con la regla de sobrevivientes como parámetro (`regla="techo"`, ⌈s/2⌉, por defecto; `regla="piso"`, max(1, ⌊s/2⌋), la de la guía de la segunda entrega) y su costo exacto (`costo_sh`, `costo_sh_cerrado`, `costo_sh_impar`) |
 | `algoritmos/coordenadas.py` | Algoritmo 3: ascenso por coordenadas guiado por trazas, extraído del notebook de búsqueda sin cambiar su comportamiento, con sus variantes y los reinicios |
 | `algoritmos/recocido.py` | Variante del Algoritmo 3: recocido simulado |
 | `algoritmos/reparto.py` | Algoritmo 4: reparto uniforme, Successive Halving con presupuesto y UCB1 |
@@ -42,6 +42,7 @@ La Tabla {{tabla:componentes}} describe la responsabilidad de cada módulo del p
 | `rutas.py` | Carpetas de caché, resultados y figuras: la raíz del repositorio o variables de entorno |
 | `hardware.py` | Nombre de la GPU, etiqueta del caché y versiones de los paquetes que pueden cambiar respuestas o veredictos |
 | `medicion.py` | Cronómetro |
+| `logs.py` | Logs de ejecución legibles en `logs/`: encabezado con fecha, semilla, comando, hash de git y versiones, y la traza de cada algoritmo (rondas de SH, camino y podas de la búsqueda local, propuestas del recocido, jugadas de UCB1 y del uniforme, nodos del backtracking) |
 
 ## 3.3 Interfaz Común de los Oráculos
 

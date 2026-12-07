@@ -8,9 +8,9 @@ Este capítulo reúne los experimentos con el modelo real (`Qwen/Qwen3-1.7B` en 
 
 **Por qué los verificadores quedan fijados en `a4cd966`.** Las restricciones se califican con los verificadores de open-instruct (Allen Institute for AI, 2026). Los notebooks de la primera entrega clonaban la versión más reciente de ese repositorio, y sus verificadores cambiaron después. Al recalificar con el commit `a4cd966` las 6.087 respuestas guardadas en el caché de la primera entrega, sin generar ninguna, cambian 31 veredictos (28 de `keywords:exclude_word_harder` y 3 de `change_case:english_capital`), en 3 instancias; 29 de las 68 filas del registro de búsqueda bajan un punto (`resultados/fase0_verificacion_cache.json`). La configuración de la primera entrega sigue siendo la mejor de su registro, pero su precisión en búsqueda pasa de 14 % a 13 %; la validación no cambia (9 de 87). Desde entonces el proyecto usa `a4cd966` en todos los entornos, aunque la docente no lo exige: sin esa versión fija, volver a correr el mismo código daría otros números. Todas las comparaciones de este capítulo usan esos verificadores.
 
-**Caché y libro de consultas.** El caché de la T4 de la primera entrega se recalificó en una carpeta nueva de Drive; el original no se modificó. El paso `preparar` comprobó que la recalificación cambia los mismos 31 veredictos y abrió un **libro** con las 6.087 consultas ya pagadas (`resultados/fase7_preparar.json`). Cada paso con GPU anota en el libro las consultas nuevas y comprueba su tope antes de cada evaluación (Sección 5.7). La Tabla 20 resume los pasos.
+**Caché y libro de consultas.** El caché de la T4 de la primera entrega se recalificó en una carpeta nueva de Drive; el original no se modificó. El paso `preparar` comprobó que la recalificación cambia los mismos 31 veredictos y abrió un **libro** con las 6.087 consultas ya pagadas (`resultados/fase7_preparar.json`). Cada paso con GPU anota en el libro las consultas nuevas y comprueba su tope antes de cada evaluación (Sección 5.7). La Tabla 23 resume los pasos.
 
-**Tabla 20**
+**Tabla 23**
 *Pasos de la Fase 7, con su Tope y las Consultas Nuevas que Usaron*
 
 | Paso | Objetivo | Tope del plan | Consultas nuevas | Caché |
@@ -59,9 +59,9 @@ Las trazas del registro muestran esa poda (`resultados/fase7_variantes.json`, `c
 
 **Las ranuras están acopladas.** El cierre es la ranura con mayor efecto principal (5,5 puntos en promedio). Las dos mayores interacciones son rol × cierre (2,75 puntos) y formato × cierre (2,50 puntos), y esta segunda es la que explica el estancamiento: en promedio, pasar el formato a su segunda opción suma 1,375 puntos con la primera opción del cierre y 3,875 con la segunda, y en el contexto concreto de la poda restaba. Es la versión real del contraejemplo de la Sección 5.3. Son diferencias exactas sobre estas 100 instancias, donde un punto es una instancia, así que no se presentan como efectos generales del modelo.
 
-**Comparación con las heurísticas.** La Tabla 21 compara la corrida del Algoritmo 3 con lo que habrían logrado los otros métodos sobre las mismas respuestas. Para el azar se da la esperanza exacta; Successive Halving, el reparto uniforme y UCB1 se repitieron con 100 permutaciones de las instancias.
+**Comparación con las heurísticas.** La Tabla 24 compara la corrida del Algoritmo 3 con lo que habrían logrado los otros métodos sobre las mismas respuestas. Para el azar se da la esperanza exacta; Successive Halving, el reparto uniforme y UCB1 se repitieron con 100 permutaciones de las instancias.
 
-**Tabla 21**
+**Tabla 24**
 *Algoritmos en el Subespacio Real de 32 Configuraciones*
 
 | Método | Consultas | Precisión esperada | Regret medio (puntos) | Probabilidad de elegir una óptima |
@@ -93,11 +93,11 @@ Con las mismas 700 consultas que usó el Algoritmo 3, elegir 7 configuraciones a
 
 ## 7.5 Variantes con Datos Reales y Temperatura
 
-La Sección 5.1 presenta las tres variantes y las Secciones 4.3 y 5.4 las analizan en el sintético. Aquí se prueban con datos reales en dos niveles más: sobre la tabla de respuestas del subespacio, sin GPU, y con un experimento pequeño con el modelo.
+La Sección 5.1 presenta las tres variantes y las Secciones 5.9, 5.10 y 5.11 las analizan en el sintético. Aquí se prueban con datos reales en dos niveles más: sobre la tabla de respuestas del subespacio, sin GPU, y con un experimento pequeño con el modelo.
 
-**Sobre la tabla del subespacio.** `OraculoTabla` responde con los veredictos ya medidos en la Sección 7.4, así que cada método puede repetirse muchas veces sin consultas nuevas. El plan se subió antes de correr (`resultados/fase7_variantes_plan.json`) y declara que se escribió conociendo las precisiones agregadas del subespacio. La Tabla 22 da el regret medio y la probabilidad de elegir una configuración óptima con tres presupuestos.
+**Sobre la tabla del subespacio.** `OraculoTabla` responde con los veredictos ya medidos en la Sección 7.4, así que cada método puede repetirse muchas veces sin consultas nuevas. El plan se subió antes de correr (`resultados/fase7_variantes_plan.json`) y declara que se escribió conociendo las precisiones agregadas del subespacio. La Tabla 25 da el regret medio y la probabilidad de elegir una configuración óptima con tres presupuestos.
 
-**Tabla 22**
+**Tabla 25**
 *Variantes con el Mismo Presupuesto sobre la Tabla Real del Subespacio*
 
 | Método | Repeticiones | B = 700 | B = 1.600 | B = 3.200 |
@@ -122,7 +122,7 @@ La Sección 5.1 presenta las tres variantes y las Secciones 4.3 y 5.4 las analiz
 - **El azar es un control difícil de superar en un espacio tan pequeño:** con B = 700, solo Successive Halving tiene menor regret medio que él. No se extrapola a las 32.768 configuraciones del espacio completo.
 - **Backtracking sobre la tabla.** Con la cota calculada desde la tabla completa, el Algoritmo 1 encuentra el óptimo evaluando 10 de las 32 hojas (31,25 %) si recorre los hijos por índice, y 4 (12,50 %) si los ordena por cota. No es un método aplicable con el modelo real, porque esa cota exige haber medido antes todo el subespacio (Sección 4.2); sirve para comprobar el algoritmo con datos reales.
 
-**Temperatura con el modelo real.** La variante del Algoritmo 1 agrega la temperatura como una ranura más (Sección 4.3). Con el modelo real se midió la mejor configuración encontrada con las otras dos temperaturas. No costó consultas nuevas: esas respuestas ya estaban en el caché, porque el último paso del Algoritmo 3 de la estrategia prueba las temperaturas (`resultados/fase7_temperatura.json`, plan en `resultados/fase7_temperatura_plan.json`). La precisión fue 17 % con temperatura 0,0, 13 % con 0,3 y 14 % con 0,7. Frente a la temperatura 0,0, con 0,3 pasan 0 instancias que antes fallaban y fallan 4 que antes pasaban (McNemar exacta, p = 0,125); con 0,7, 1 y 4 (p = 0,375). Ninguna temperatura llega al umbral de entrega (20 %), así que la configuración entregada conserva la temperatura 0,0. Con temperatura mayor que cero la respuesta es una muestra aleatoria, y estas precisiones son de una sola muestra con la semilla fija.
+**Temperatura con el modelo real.** La temperatura es la variante de Successive Halving (Sección 5.9): el espacio pasa a C′ = C × T. Con el modelo real se midió la mejor configuración encontrada con las otras dos temperaturas. No costó consultas nuevas: esas respuestas ya estaban en el caché, porque el último paso del Algoritmo 3 de la estrategia prueba las temperaturas (`resultados/fase7_temperatura.json`, plan en `resultados/fase7_temperatura_plan.json`). La precisión fue 17 % con temperatura 0,0, 13 % con 0,3 y 14 % con 0,7. Frente a la temperatura 0,0, con 0,3 pasan 0 instancias que antes fallaban y fallan 4 que antes pasaban (McNemar exacta, p = 0,125); con 0,7, 1 y 4 (p = 0,375). Ninguna temperatura llega al umbral de entrega (20 %), así que la configuración entregada conserva la temperatura 0,0. Con temperatura mayor que cero la respuesta es una muestra aleatoria, y estas precisiones son de una sola muestra con la semilla fija.
 
 ## 7.6 Regla de Entrega y Validación
 
