@@ -6,7 +6,7 @@
 
 > Este repositorio es un fork de [JuManoel/ADA-2026-2-GP01](https://github.com/JuManoel/ADA-2026-2-GP01). Los archivos del curso (`oraculo.py`, `ayudas.py`, `datos_visibles.json` y `proyecto_oraculo.ipynb`) se conservan sin cambios, y el README original está en [`README_curso.md`](README_curso.md).
 
-El proyecto busca una configuración de prompt (un índice por cada ranura: {{datos.ranuras}}, más la temperatura) que maximice la precisión del modelo {{f7.modelo}} sobre instancias con restricciones verificables, gastando pocas consultas al modelo. Se demuestra que la versión exacta del problema es NP-completa (reducción desde 3-SAT), y se implementan, analizan y comparan cuatro algoritmos con presupuesto de consultas: backtracking con poda por cota superior, Successive Halving, ascenso por coordenadas guiado por trazas y reparto uniforme frente a adaptativo (con UCB1).
+El proyecto busca una configuración de prompt (un índice por cada ranura: {{datos.ranuras}}, más la temperatura) que maximice la precisión del modelo {{f7.modelo}} sobre instancias con restricciones verificables, gastando pocas consultas al modelo. Se demuestra que la versión exacta del problema es NP-completa (reducción desde 3-SAT), y, con un presupuesto de consultas, se implementan, analizan y comparan tres algoritmos con una variante cada uno, como fija la guía de la segunda entrega: **Successive Halving con temperatura**, **ascenso por coordenadas con recocido simulado** y **reparto uniforme con UCB1**. El backtracking con poda por cota superior queda como referencia exacta.
 
 ## Resultado
 
@@ -62,6 +62,50 @@ python scripts/demo.py                   # demostración de la sustentación (do
 ```
 
 Los experimentos con el modelo necesitan además PyTorch, transformers y los demás paquetes del oráculo (manual técnico, Sección 2.2). Los scripts de `scripts/` regeneran los resultados sintéticos con sus semillas fijas, y `scripts/informe/` arma el informe, el manual y este README.
+
+## Segunda entrega: tres piezas, controles, entregas y logs
+
+Trabajo individual: tres algoritmos con una variante cada uno (informe, Sección 5.9 y siguientes).
+
+| Pieza | Algoritmo | Variante | Entrega | Precisión en búsqueda |
+|---|---|---|---|---|
+| 1 | Successive Halving | temperatura (espacio de {{g1.b.C}} configuraciones) | [`entregas/entrega_sh_temperatura.json`](entregas/entrega_sh_temperatura.json): {{g1.ent.sh_temperatura.config}}, temperatura {{g1.ent.sh_temperatura.temp}} | {{g1.ent.sh_temperatura.p}} (espacio completo, modelo real) |
+| 2 | Ascenso por coordenadas | recocido simulado | [`entregas/entrega_coordenadas_recocido.json`](entregas/entrega_coordenadas_recocido.json): {{g1.ent.coordenadas_recocido.config}} | {{g1.ent.coordenadas_recocido.p}} (subespacio real de {{sub.C}}) |
+| 3 | Reparto uniforme | UCB1 | [`entregas/entrega_uniforme_ucb1.json`](entregas/entrega_uniforme_ucb1.json): {{g1.ent.uniforme_ucb1.config}} | {{g1.ent.uniforme_ucb1.p}} (subespacio real de {{sub.C}}) |
+
+La solución base de la primera entrega (ascenso por coordenadas del notebook de búsqueda) sigue funcionando: `python scripts/fase2_reproducir_coordenadas.py` la repite paso a paso desde el caché de la T4 (si el caché no está, se detiene sin usar la GPU), `pruebas/test_algoritmos.py` la corre en el sintético y `logs/coordenadas_subespacio.log` muestra su camino sobre la tabla real del subespacio.
+
+El backtracking con poda por cota es la referencia exacta. `entrega.json` (la configuración principal) no cambia; [`entregas/README.md`](entregas/README.md) explica de dónde sale cada archivo y `pruebas/test_entregas_piezas.py` comprueba que cada uno coincide con su resultado.
+
+Casos de control de la guía, sin GPU, con semillas fijas (cada uno escribe `resultados/control_<x>.json` y `logs/control_<x>.log`; el plan está en `resultados/controles_g1_plan.json`):
+
+| Comando | Qué hace | Qué debe imprimir |
+|---|---|---|
+| `python scripts/controles_g1.py a` | SH sobre {{g1.a.C}} configuraciones, n₀ = 1, n = {{datos.n_busqueda}} | {{g1.a.Q}} consultas con las dos reglas de sobrevivientes |
+| `python scripts/controles_g1.py b` | SH con temperatura ({{g1.b.C}} configuraciones) | {{g1.b.Q_piso}} con la regla de la guía (piso) y {{g1.b.Q_techo}} con la del proyecto (techo) |
+| `python scripts/controles_g1.py c` | contraejemplo 2×2 desde (A1, B1) | coordenadas se queda en {{g1.c.aciertos}} acierto; el recocido llega al óptimo en {{g1.c.llegan}} de {{g1.c.semillas}} semillas |
+| `python scripts/controles_g1.py d` | UCB1 frente a uniforme, B de {{g1.d.B_min}} a {{g1.d.B_max}}, {{g1.d.reps}} repeticiones | probabilidad de elegir la óptima y regret por B |
+| `python scripts/controles_g1.py e` | tiempo de cada pieza en cinco tamaños | consultas medidas iguales a T (o bajo la cota) y segundos |
+| `python scripts/controles_g1.py entregas` | regenera `entregas/` y su README | las tres configuraciones de la tabla anterior |
+
+`python scripts/logs_ejecucion.py` regenera los logs legibles de [`logs/`](logs/): nodos visitados y podados por nivel del backtracking, camino y opciones podadas de la búsqueda local, sobrevivientes y consultas por ronda de SH, propuestas aceptadas y rechazadas del recocido con τ, jugadas por brazo de uniforme y UCB1, y las corridas reales de la Fase 7. Cada log empieza con fecha, semilla, comando, hash de git y versiones.
+
+## Correr con datos nuevos
+
+`scripts/correr_con_datos.py` corre el proyecto con datos que no son los del curso y guarda logs y `resumen.json` en `logs/datos_<fecha>/`:
+
+```bash
+# Sin GPU: las tres piezas y el backtracking sobre una tabla de veredictos (formato de resultados/fase7_tabla_subespacio.json)
+python scripts/correr_con_datos.py tabla resultados/fase7_tabla_subespacio.json --B 1600 --semilla 1
+# Sin GPU: lo mismo sobre un caso sintético (conjuntivo o disyuntivo)
+python scripts/correr_con_datos.py sintetico --modelo disyuntivo --m 5 --k 4 --n 60 --semilla 3
+# Con GPU (Colab T4): entrega.json y las tres entregas sobre un archivo con el formato de datos_visibles.json
+python scripts/correr_con_datos.py instancias datos_ejemplo/instancias_ejemplo.json
+```
+
+Los modos sin GPU imprimen la configuración y la precisión de cada pieza y de la referencia exacta. El modo con GPU imprime la precisión de cada entrega y guarda los fallos por familia y la traza de cada instancia. Opciones: `--B` (presupuesto), `--semilla`, `--n0` y `--regla piso|techo` (SH). [`logs/ejemplos_correr_con_datos/`](logs/ejemplos_correr_con_datos/) tiene una corrida de ejemplo de cada modo sin GPU.
+
+En Colab, con un archivo de instancias nuevo: abrir [`notebooks/lanzador_fase7.ipynb`](notebooks/lanzador_fase7.ipynb) con GPU T4 y ejecutar solo sus secciones 1 (instalación; después, reiniciar la sesión) y 2 (Drive, variables y comprobación de la GPU), que clonan el fork, instalan las versiones fijadas y open-instruct en `a4cd966`, y dejan el directorio de trabajo en el repositorio. Después, subir el archivo a `/content` y ejecutar en una celda nueva `!python scripts/correr_con_datos.py instancias /content/ARCHIVO.json`. Las salidas del modelo van a un caché aparte (`cache_datos_nuevos.json`) y los logs a `logs/datos_<fecha>/` dentro del clon, que hay que descargar antes de cerrar la sesión. Para evaluar solo `entrega.json`, basta el notebook de evaluación (sección anterior).
 
 ## Reproducir con el modelo real
 

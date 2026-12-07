@@ -116,6 +116,7 @@ def valores():
     v.update(valores_capitulos_8_a_10())
     v.update(valores_apendices())
     v.update(valores_manual())
+    v.update(valores_g1())
 
     mc = cargar_resultado("fase8_mcnemar")["datos"]
     for parte in ("busqueda", "validacion"):
@@ -1038,6 +1039,89 @@ def valores_apendices():
     return v
 
 
+# ---------------------------------------------------------------- segunda entrega: piezas y controles (G1)
+
+def _pendiente_loglog(xs, ys):
+    lx, ly = [math.log(x) for x in xs], [math.log(y) for y in ys]
+    mx, my = sum(lx) / len(lx), sum(ly) / len(ly)
+    return sum((a - mx) * (b - my) for a, b in zip(lx, ly)) / sum((a - mx) ** 2 for a in lx)
+
+
+def valores_g1():
+    """Casos de control a–e de la guía de la segunda entrega y entregas por pieza (scripts/controles_g1.py)."""
+    from oraculo_ada.algoritmos.successive_halving import costo_sh_impar
+    v = {}
+    plan = cargar_resultado("controles_g1_plan")
+    a = cargar_resultado("control_a")["datos"]["reglas"]
+    assert a["techo"]["consultas"] == a["piso"]["consultas"] == a["techo"]["formula"] == a["techo"]["esperado"]
+    v.update({"g1.a.C": num(a["techo"]["espacio"]), "g1.a.Q": num(a["techo"]["consultas"]),
+              "g1.a.rondas": num(a["techo"]["rondas"]), "g1.a.s": num(a["techo"]["segundos"], 1)})
+    b = cargar_resultado("control_b")["datos"]["reglas"]
+    for regla in ("piso", "techo"):
+        assert b[regla]["consultas"] == b[regla]["formula"] == b[regla]["esperado"]
+    f = costo_sh_impar(b["piso"]["espacio"], 1, 100, "piso")
+    assert f["consultas"] == b["piso"]["consultas"]
+    q, K, rho = f["q"], f["K"], f["rho"]
+    v.update({"g1.b.C": num(b["piso"]["espacio"]), "g1.b.Q_piso": num(b["piso"]["consultas"]),
+              "g1.b.Q_techo": num(b["techo"]["consultas"]),
+              "g1.b.dif": num(b["techo"]["consultas"] - b["piso"]["consultas"]),
+              "g1.b.rondas_piso": num(b["piso"]["rondas"]), "g1.b.rondas_techo": num(b["techo"]["rondas"]),
+              "g1.b.s": num(b["piso"]["segundos"], 1), "g1.b.q": num(q), "g1.b.K": num(K), "g1.b.rho": num(rho),
+              "g1.b.parte1": num(b["piso"]["espacio"] * rho), "g1.b.parte2": num(q * 100 * (2 ** (K - rho + 1) - 1)),
+              "g1.b.ultimos_piso": num(b["piso"]["por_ronda"][-1][0]),
+              "g1.b.ultimos_techo": ", ".join(num(s) for s, _ in b["techo"]["por_ronda"][-2:])})
+    assert b["piso"]["espacio"] * rho + q * 100 * (2 ** (K - rho + 1) - 1) == b["piso"]["consultas"]
+    c = cargar_resultado("control_c")["datos"]
+    rc = plan["c"]["recocido"] if "c" in plan else cargar_resultado("control_c")["parametros"]["recocido"]
+    v.update({"g1.c.aciertos": num(c["coordenadas"]["aciertos"]), "g1.c.evaluaciones": num(c["coordenadas"]["evaluaciones"]),
+              "g1.c.consultas": num(c["coordenadas"]["consultas"]), "g1.c.semillas": num(c["recocido"]["semillas"]),
+              "g1.c.llegan": num(c["recocido"]["llegan_al_optimo"]),
+              "g1.c.consultas_rc": num(c["recocido"]["consultas_nuevas_medias"]),
+              "g1.c.mediana_prop": num(c["recocido"]["propuestas_hasta_el_optimo_mediana"]),
+              "g1.tau0": num(rc["tau0"], 2), "g1.alfa": num(rc["alfa"], 2), "g1.P": num(rc["max_propuestas"])})
+    d = cargar_resultado("control_d")
+    filas = {}
+    for x in d["datos"]["filas"]:
+        filas.setdefault(x["B"], {})[x["esquema"]] = x
+    v["tabla.g1_d"] = "\n".join(
+        f"| {num(B)} | {pct(e['uniforme']['prob_optima'], 1)} | {pct(e['ucb1']['prob_optima'], 1)} | "
+        f"{num(e['uniforme']['regret_medio_puntos'], 2)} | {num(e['ucb1']['regret_medio_puntos'], 2)} |"
+        for B, e in sorted(filas.items()))
+    reps = {x["repeticiones"] for x in d["datos"]["filas"]}
+    assert len(reps) == 1
+    v.update({"g1.d.reps": num(reps.pop()), "g1.d.optimo": pct(d["datos"]["optimo"]),
+              "g1.d.B_min": num(min(filas)), "g1.d.B_max": num(max(filas)), "g1.d.num_B": num(len(filas)),
+              "g1.d.ucb1_no_peor": str(all(e["ucb1"]["regret_medio_puntos"] <= e["uniforme"]["regret_medio_puntos"]
+                                           for e in filas.values()))})
+    assert v["g1.d.ucb1_no_peor"] == "True", "el texto dice que UCB1 tiene regret menor o igual en todos los B"
+    e = cargar_resultado("control_e")["datos"]
+    piezas = (("sh_temperatura", "S", "teoria", "SH + temperatura", "\\|S\\|"), ("coordenadas", "n", "cota", "Coordenadas (cota)", "n"),
+              ("recocido", "n", "teoria", "Recocido", "n"), ("uniforme", "B", "teoria", "Uniforme", "B"),
+              ("ucb1", "B", "teoria", "UCB1", "B"))
+    lineas = []
+    for clave, x, teo, rotulo, var in piezas:
+        xs = [r[x] for r in e[clave]]
+        pend = _pendiente_loglog(xs, [r["segundos"] for r in e[clave]])
+        v[f"g1.e.pend.{clave}"] = num(pend, 2)
+        v[f"g1.e.tam.{clave}"] = ", ".join(num(t) for t in xs)
+        exacta = all(r["consultas"] == r[teo] for r in e[clave])
+        cumple = all(r["consultas"] <= r[teo] for r in e[clave])
+        assert cumple
+        lineas.append(f"| {rotulo} | {var} = {v[f'g1.e.tam.{clave}']} | "
+                      f"{'igual' if exacta else 'menor o igual'} | {num(pend, 2)} | "
+                      f"{num(min(1e6 * r['segundos'] / r['consultas'] for r in e[clave]), 1)}–"
+                      f"{num(max(1e6 * r['segundos'] / r['consultas'] for r in e[clave]), 1)} |")
+    v["tabla.g1_e"] = "\n".join(lineas)
+    v["g1.e.reps"] = num(cargar_resultado("control_e")["parametros"]["repeticiones_tiempo"])
+    ent = cargar_resultado("entregas_piezas")["datos"]
+    for nombre, x in ent.items():
+        corto = nombre.removeprefix("entrega_")
+        v[f"g1.ent.{corto}.config"] = _cfg(x["config"])
+        v[f"g1.ent.{corto}.temp"] = num(x["config"]["temperatura"], 1)
+        v[f"g1.ent.{corto}.p"] = pct(x["precision_busqueda"])
+    return v
+
+
 # ---------------------------------------------------------------- manual técnico (Fase 9)
 
 # Descripción de cada elemento del árbol del repositorio (Figura del manual). El árbol se arma con los archivos
@@ -1051,6 +1135,8 @@ ARBOL = [
     ("datos_visibles.json", "benchmark del curso, sin modificar"),
     ("proyecto_oraculo.ipynb", "plantilla del curso, sin modificar"),
     ("entrega.json", "configuración entregada"),
+    ("entregas/", "una entrega por pieza de la segunda entrega, con su README"),
+    ("datos_ejemplo/", "instancias de ejemplo para scripts/correr_con_datos.py"),
     ("pyproject.toml", "paquete oraculo_ada y dependencias opcionales"),
     (".gitignore", "excluye .venv/, cache/ y archivos locales"),
     ("src/oraculo_ada/", "paquete de la solución"),
@@ -1062,11 +1148,13 @@ ARBOL = [
     ("src/oraculo_ada/rutas.py", "carpetas de caché y resultados (o variables de entorno)"),
     ("src/oraculo_ada/hardware.py", "hardware y versiones de los paquetes"),
     ("src/oraculo_ada/medicion.py", "cronómetro"),
+    ("src/oraculo_ada/logs.py", "logs de ejecución legibles (encabezado con fecha, semilla y versiones)"),
     ("scripts/", "un script por experimento: plan y resultados"),
     ("scripts/informe/", "valores, armado y PDF del informe y del manual"),
     ("pruebas/", "pruebas con pytest, sin GPU"),
     ("resultados/", "{n} archivos JSON, CSV y MD: la fuente de todos los números"),
     ("figuras/", "{n} figuras generadas por scripts"),
+    ("logs/", "{n} logs de ejecución generados por el código"),
     ("notebooks/", "búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico"),
     ("notebooks/ejecuciones/", "{n} copias de notebooks con las salidas reales de Colab"),
     ("docs/", "informe, manual, derivaciones y material de referencia"),
