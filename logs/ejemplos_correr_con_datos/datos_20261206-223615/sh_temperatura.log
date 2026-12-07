@@ -1,0 +1,22 @@
+# Pieza 1: Successive Halving + temperatura
+# fecha: 2026-12-06 22:36:15
+# semilla: 1
+# comando: python scripts/correr_con_datos.py tabla resultados/fase7_tabla_subespacio.json --B 1600 --salida logs/ejemplos_correr_con_datos
+# git: ed4298d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# espacio: 32
+# temperaturas: [0.0]
+# n0: 1
+# regla: piso
+#
+Successive Halving, n0 = 1, n = 100, regla de sobrevivientes = piso
+ronda  candidatos   n_r   consultas    nuevas     mejor     corte
+    0          32     1          32        32  100.00 %    0.00 %
+    1          16     2          32        16   50.00 %   50.00 %
+    2           8     4          32        16   25.00 %   25.00 %
+    3           4     8          32        16   25.00 %   25.00 %
+    4           2    16          32        16   12.50 %   12.50 %
+total de consultas solicitadas en las rondas (sin reutilizar): 160
+consultas nuevas (con caché): 180
+ganador: (7, 3, 1, 7, 3; temperatura 0.0); precisión con las n instancias: 7.00 %
+fórmula exacta (sin reutilizar): 160; tiempo 0.001 s

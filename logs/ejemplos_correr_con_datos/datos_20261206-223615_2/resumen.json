@@ -1,0 +1,101 @@
+{
+ "descripcion": "sintético disyuntivo, m = 5, k = 4, n = 60",
+ "semilla": 3,
+ "B": 1600,
+ "n": 60,
+ "ranuras": [
+  "r0",
+  "r1",
+  "r2",
+  "r3",
+  "r4"
+ ],
+ "temperaturas": [
+  0.0,
+  0.3,
+  0.7
+ ],
+ "piezas": {
+  "sh_temperatura": {
+   "config": {
+    "r0": 0,
+    "r1": 2,
+    "r2": 0,
+    "r3": 0,
+    "r4": 1,
+    "temperatura": 0.0
+   },
+   "precision": 0.8,
+   "consultas_rondas": 24012,
+   "formula": 24012,
+   "segundos": 0.04671950000192737
+  },
+  "coordenadas": {
+   "config": {
+    "r0": 0,
+    "r1": 2,
+    "r2": 0,
+    "r3": 1,
+    "r4": 0,
+    "temperatura": 0.0
+   },
+   "precision": 0.7666666666666667,
+   "consultas_nuevas": 1380,
+   "segundos": 0.0019281999993836507
+  },
+  "recocido": {
+   "config": {
+    "r0": 0,
+    "r1": 2,
+    "r2": 0,
+    "r3": 3,
+    "r4": 0,
+    "temperatura": 0.0
+   },
+   "precision": 0.7666666666666667,
+   "consultas_nuevas": 1560,
+   "segundos": 0.002184199998737313
+  },
+  "uniforme": {
+   "config": {
+    "r0": 2,
+    "r1": 0,
+    "r2": 2,
+    "r3": 3,
+    "r4": 1,
+    "temperatura": 0.0
+   },
+   "factible": true,
+   "precision": 0.5333333333333333,
+   "consultas_nuevas": 1536,
+   "segundos": 0.0027662999964377377
+  },
+  "ucb1": {
+   "config": {
+    "r0": 0,
+    "r1": 2,
+    "r2": 0,
+    "r3": 2,
+    "r4": 1,
+    "temperatura": 0.0
+   },
+   "factible": true,
+   "precision": 0.7333333333333333,
+   "consultas_nuevas": 1600,
+   "segundos": 0.07686869999815826
+  }
+ },
+ "referencia_exacta": {
+  "config": {
+   "r0": 0,
+   "r1": 2,
+   "r2": 0,
+   "r3": 0,
+   "r4": 1,
+   "temperatura": 0.0
+  },
+  "precision": 0.8,
+  "nodos_explorados": 925,
+  "nodos_peor_caso": 1365
+ }
+}

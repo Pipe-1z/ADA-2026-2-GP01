@@ -1,0 +1,99 @@
+{
+ "descripcion": "tabla de veredictos resultados/fase7_tabla_subespacio.json",
+ "semilla": 1,
+ "B": 1600,
+ "n": 100,
+ "ranuras": [
+  "rol",
+  "estrategia",
+  "formato",
+  "estilo",
+  "cierre"
+ ],
+ "temperaturas": [
+  0.0
+ ],
+ "piezas": {
+  "sh_temperatura": {
+   "config": {
+    "rol": 7,
+    "estrategia": 3,
+    "formato": 1,
+    "estilo": 7,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "precision": 0.07,
+   "consultas_rondas": 160,
+   "formula": 160,
+   "segundos": 0.0005236999968474265
+  },
+  "coordenadas": {
+   "config": {
+    "rol": 2,
+    "estrategia": 3,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "precision": 0.12,
+   "consultas_nuevas": 700,
+   "segundos": 0.0007941999974718783
+  },
+  "recocido": {
+   "config": {
+    "rol": 7,
+    "estrategia": 3,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "precision": 0.14,
+   "consultas_nuevas": 1600,
+   "segundos": 0.0018514000003051478
+  },
+  "uniforme": {
+   "config": {
+    "rol": 7,
+    "estrategia": 7,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "factible": true,
+   "precision": 0.14,
+   "consultas_nuevas": 1600,
+   "segundos": 0.0008076000012806617
+  },
+  "ucb1": {
+   "config": {
+    "rol": 7,
+    "estrategia": 7,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "factible": true,
+   "precision": 0.14,
+   "consultas_nuevas": 1600,
+   "segundos": 0.07498280000072555
+  }
+ },
+ "referencia_exacta": {
+  "config": {
+   "rol": 7,
+   "estrategia": 3,
+   "formato": 3,
+   "estilo": 6,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "precision": 0.14,
+  "nodos_explorados": 29,
+  "nodos_peor_caso": 63
+ }
+}

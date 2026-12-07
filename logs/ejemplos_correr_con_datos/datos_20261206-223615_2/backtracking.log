@@ -1,0 +1,17 @@
+# Referencia exacta: backtracking (temperatura 0,0)
+# fecha: 2026-12-06 22:36:15
+# semilla: 3
+# comando: python scripts/correr_con_datos.py sintetico --modelo disyuntivo --m 5 --k 4 --n 60 --semilla 3 --salida logs/ejemplos_correr_con_datos
+# git: ed4298d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# n: 60
+#
+nivel  visitados  podados  peor caso
+    0          1        0          1
+    1          4        0          4
+    2         16        0         16
+    3         64        1         64
+    4        252      105        256
+    5        588        0       1024
+hojas evaluadas = 588; cotas calculadas = 673; consultas = 35280
+óptimo: (0, 2, 0, 0, 1; temperatura 0.0), precisión 80.00 %

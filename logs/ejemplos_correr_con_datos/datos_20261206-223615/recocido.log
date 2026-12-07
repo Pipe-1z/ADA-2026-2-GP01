@@ -1,0 +1,52 @@
+# Pieza 2b: recocido simulado
+# fecha: 2026-12-06 22:36:15
+# semilla: 1
+# comando: python scripts/correr_con_datos.py tabla resultados/fase7_tabla_subespacio.json --B 1600 --salida logs/ejemplos_correr_con_datos
+# git: ed4298d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# B: 1600
+# tau0: 0.05
+# alfa: 0.95
+# max_propuestas: 500
+#
+Recocido simulado, tau0 = 0.05, alfa = 0.95, propuestas máximas = 500
+ prop ranura       de   a    actual    vecino     delta        tau  P(acept.)  decisión
+    1 estrategia    3   7    4.00 %    4.00 %    +0.00p   0.050000     1.0000  aceptada
+    2 estilo        6   7    4.00 %    4.00 %    +0.00p   0.047500     1.0000  aceptada
+    3 estilo        7   6    4.00 %    4.00 %    +0.00p   0.045125     1.0000  aceptada
+    4 rol           2   7    4.00 %    3.00 %    -1.00p   0.042869     0.7919  aceptada
+    5 rol           7   2    3.00 %    4.00 %    +1.00p   0.040725     1.0000  aceptada
+    6 estrategia    7   3    4.00 %    4.00 %    +0.00p   0.038689     1.0000  aceptada
+    7 rol           2   7    4.00 %    1.00 %    -3.00p   0.036755     0.4421  aceptada
+    8 cierre        2   3    1.00 %   12.00 %   +11.00p   0.034917     1.0000  aceptada
+    9 estilo        6   7   12.00 %    7.00 %    -5.00p   0.033171     0.2215  rechazada
+   10 rol           7   2   12.00 %    6.00 %    -6.00p   0.031512     0.1490  rechazada
+   11 estilo        6   7   12.00 %    7.00 %    -5.00p   0.029937     0.1882  rechazada
+   12 estrategia    3   7   12.00 %    9.00 %    -3.00p   0.028440     0.3482  rechazada
+   13 rol           7   2   12.00 %    6.00 %    -6.00p   0.027018     0.1085  rechazada
+   14 cierre        3   2   12.00 %    1.00 %   -11.00p   0.025667     0.0138  rechazada
+   15 formato       1   3   12.00 %   14.00 %    +2.00p   0.024384     1.0000  aceptada
+   16 cierre        3   2   14.00 %    5.00 %    -9.00p   0.023165     0.0205  rechazada
+   17 estrategia    3   7   14.00 %   14.00 %    +0.00p   0.022006     1.0000  aceptada
+   18 estilo        6   7   14.00 %   11.00 %    -3.00p   0.020906     0.2381  rechazada
+   19 rol           7   2   14.00 %    9.00 %    -5.00p   0.019861     0.0807  rechazada
+   20 estilo        6   7   14.00 %   11.00 %    -3.00p   0.018868     0.2039  rechazada
+   21 formato       3   1   14.00 %    9.00 %    -5.00p   0.017924     0.0615  rechazada
+   22 cierre        3   2   14.00 %    5.00 %    -9.00p   0.017028     0.0051  rechazada
+   23 cierre        3   2   14.00 %    5.00 %    -9.00p   0.016177     0.0038  rechazada
+   24 rol           7   2   14.00 %    9.00 %    -5.00p   0.015368     0.0386  rechazada
+   25 cierre        3   2   14.00 %    5.00 %    -9.00p   0.014599     0.0021  rechazada
+   26 estrategia    7   3   14.00 %   14.00 %    +0.00p   0.013869     1.0000  aceptada
+   27 estrategia    3   7   14.00 %   14.00 %    +0.00p   0.013176     1.0000  aceptada
+   28 formato       3   1   14.00 %    9.00 %    -5.00p   0.012517     0.0184  rechazada
+   29 formato       3   1   14.00 %    9.00 %    -5.00p   0.011891     0.0149  rechazada
+   30 cierre        3   2   14.00 %    5.00 %    -9.00p   0.011297     0.0003  rechazada
+   31 cierre        3   2   14.00 %    5.00 %    -9.00p   0.010732     0.0002  rechazada
+   32 rol           7   2   14.00 %    9.00 %    -5.00p   0.010195     0.0074  rechazada
+   33 cierre        3   2   14.00 %    5.00 %    -9.00p   0.009686     0.0001  rechazada
+   34 estilo        6   7   14.00 %   11.00 %    -3.00p   0.009201     0.0384  rechazada
+   35 estilo        6   7   14.00 %   11.00 %    -3.00p   0.008741     0.0323  aceptada
+   36 cierre        3   2   11.00 %    6.00 %    -5.00p   0.008304     0.0024  rechazada
+propuestas = 36; aceptadas = 13 (peores = 3); rechazadas = 23; consultas nuevas = 1600
+mejor configuración evaluada: (7, 3, 3, 6, 3; temperatura 0.0), precisión 14.00 %
+tiempo 0.002 s

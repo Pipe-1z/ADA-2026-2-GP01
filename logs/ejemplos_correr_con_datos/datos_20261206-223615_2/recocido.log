@@ -1,0 +1,53 @@
+# Pieza 2b: recocido simulado
+# fecha: 2026-12-06 22:36:16
+# semilla: 3
+# comando: python scripts/correr_con_datos.py sintetico --modelo disyuntivo --m 5 --k 4 --n 60 --semilla 3 --salida logs/ejemplos_correr_con_datos
+# git: ed4298d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# B: 1600
+# tau0: 0.05
+# alfa: 0.95
+# max_propuestas: 500
+#
+Recocido simulado, tau0 = 0.05, alfa = 0.95, propuestas máximas = 500
+ prop ranura       de   a    actual    vecino     delta        tau  P(acept.)  decisión
+    1 r1            0   3   61.67 %   63.33 %    +1.67p   0.050000     1.0000  aceptada
+    2 r2            0   3   63.33 %   53.33 %   -10.00p   0.047500     0.1218  rechazada
+    3 r4            0   1   63.33 %   71.67 %    +8.33p   0.045125     1.0000  aceptada
+    4 r3            0   2   71.67 %   70.00 %    -1.67p   0.042869     0.6779  aceptada
+    5 r1            3   2   70.00 %   73.33 %    +3.33p   0.040725     1.0000  aceptada
+    6 r4            1   2   73.33 %   60.00 %   -13.33p   0.038689     0.0319  rechazada
+    7 r1            2   0   73.33 %   61.67 %   -11.67p   0.036755     0.0418  rechazada
+    8 r4            1   2   73.33 %   60.00 %   -13.33p   0.034917     0.0220  rechazada
+    9 r0            0   1   73.33 %   60.00 %   -13.33p   0.033171     0.0180  rechazada
+   10 r4            1   0   73.33 %   73.33 %    +0.00p   0.031512     1.0000  aceptada
+   11 r0            0   2   73.33 %   68.33 %    -5.00p   0.029937     0.1882  rechazada
+   12 r3            2   3   73.33 %   76.67 %    +3.33p   0.028440     1.0000  aceptada
+   13 r3            3   1   76.67 %   76.67 %    +0.00p   0.027018     1.0000  aceptada
+   14 r4            0   2   76.67 %   75.00 %    -1.67p   0.025667     0.5224  rechazada
+   15 r1            2   1   76.67 %   60.00 %   -16.67p   0.024384     0.0011  rechazada
+   16 r1            2   1   76.67 %   60.00 %   -16.67p   0.023165     0.0008  rechazada
+   17 r3            1   3   76.67 %   76.67 %    +0.00p   0.022006     1.0000  aceptada
+   18 r3            3   2   76.67 %   73.33 %    -3.33p   0.020906     0.2030  rechazada
+   19 r4            0   2   76.67 %   71.67 %    -5.00p   0.019861     0.0807  rechazada
+   20 r3            3   2   76.67 %   73.33 %    -3.33p   0.018868     0.1709  rechazada
+   21 r2            0   3   76.67 %   58.33 %   -18.33p   0.017924     0.0000  rechazada
+   22 r0            0   2   76.67 %   68.33 %    -8.33p   0.017028     0.0075  rechazada
+   23 r1            2   3   76.67 %   66.67 %   -10.00p   0.016177     0.0021  rechazada
+   24 r4            0   3   76.67 %   75.00 %    -1.67p   0.015368     0.3381  rechazada
+   25 r1            2   3   76.67 %   66.67 %   -10.00p   0.014599     0.0011  rechazada
+   26 r4            0   2   76.67 %   71.67 %    -5.00p   0.013869     0.0272  rechazada
+   27 r0            0   2   76.67 %   68.33 %    -8.33p   0.013176     0.0018  rechazada
+   28 r3            3   0   76.67 %   71.67 %    -5.00p   0.012517     0.0184  rechazada
+   29 r0            0   2   76.67 %   68.33 %    -8.33p   0.011891     0.0009  rechazada
+   30 r0            0   2   76.67 %   68.33 %    -8.33p   0.011297     0.0006  rechazada
+   31 r3            3   0   76.67 %   71.67 %    -5.00p   0.010732     0.0095  rechazada
+   32 r4            0   1   76.67 %   76.67 %    +0.00p   0.010195     1.0000  aceptada
+   33 r4            1   2   76.67 %   71.67 %    -5.00p   0.009686     0.0057  rechazada
+   34 r2            0   3   76.67 %   61.67 %   -15.00p   0.009201     0.0000  rechazada
+   35 r0            0   2   76.67 %   70.00 %    -6.67p   0.008741     0.0005  rechazada
+   36 r0            0   3   76.67 %   66.67 %   -10.00p   0.008304     0.0000  rechazada
+   37 r1            2   1   76.67 %   61.67 %   -15.00p   0.007889     0.0000  rechazada
+propuestas = 37; aceptadas = 9 (peores = 1); rechazadas = 28; consultas nuevas = 1560
+mejor configuración evaluada: (0, 2, 0, 3, 0; temperatura 0.0), precisión 76.67 %
+tiempo 0.002 s

@@ -1,0 +1,57 @@
+# Pieza 2a: búsqueda local por coordenadas (Algoritmo 3)
+# fecha: 2026-12-06 22:36:16
+# semilla: 3
+# comando: python scripts/correr_con_datos.py sintetico --modelo disyuntivo --m 5 --k 4 --n 60 --semilla 3 --salida logs/ejemplos_correr_con_datos
+# git: ed4298d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# B: 1600
+#
+Evaluaciones (paso, fase, ranura probada, configuración, precisión, nota):
+     1  inicial     -           (0, 0, 0, 0, 0; temperatura 0.0)     61.67 %  configuración inicial
+     2  pasada 1    r0          (1, 0, 0, 0, 0; temperatura 0.0)     56.67 %  descartada por trazas: clausula +3
+     3  pasada 1    r0          (2, 0, 0, 0, 0; temperatura 0.0)     63.33 %  
+     4  pasada 1    r0          (3, 0, 0, 0, 0; temperatura 0.0)     53.33 %  descartada por trazas: clausula +4
+     5  pasada 1    r1          (2, 1, 0, 0, 0; temperatura 0.0)     55.00 %  descartada por trazas: interaccion +5
+     6  pasada 1    r1          (2, 2, 0, 0, 0; temperatura 0.0)     65.00 %  
+     7  pasada 1    r1          (2, 3, 0, 0, 0; temperatura 0.0)     58.33 %  descartada por trazas: clausula +3
+     8  pasada 1    r2          (2, 2, 1, 0, 0; temperatura 0.0)     55.00 %  descartada por trazas: clausula +6
+     9  pasada 1    r2          (2, 2, 2, 0, 0; temperatura 0.0)     56.67 %  descartada por trazas: clausula +5
+    10  pasada 1    r2          (2, 2, 3, 0, 0; temperatura 0.0)     50.00 %  descartada por trazas: interaccion +6, clausula +3
+    11  pasada 1    r3          (2, 2, 0, 1, 0; temperatura 0.0)     68.33 %  
+    12  pasada 1    r3          (2, 2, 0, 2, 0; temperatura 0.0)     68.33 %  
+    13  pasada 1    r3          (2, 2, 0, 3, 0; temperatura 0.0)     68.33 %  
+    14  pasada 1    r4          (2, 2, 0, 1, 1; temperatura 0.0)     56.67 %  descartada por trazas: interaccion +6
+    15  pasada 1    r4          (2, 2, 0, 1, 2; temperatura 0.0)     61.67 %  descartada por trazas: clausula +4
+    16  pasada 1    r4          (2, 2, 0, 1, 3; temperatura 0.0)     60.00 %  descartada por trazas: interaccion +3
+    17  pasada 2    r0          (0, 2, 0, 1, 0; temperatura 0.0)     76.67 %  
+    18  pasada 2    r1          (0, 0, 0, 1, 0; temperatura 0.0)     66.67 %  descartada por trazas: clausula +6
+    19  pasada 2    r3          (0, 2, 0, 0, 0; temperatura 0.0)     71.67 %  descartada por trazas: clausula +3
+    20  pasada 2    r3          (0, 2, 0, 2, 0; temperatura 0.0)     73.33 %  
+    21  pasada 2    r3          (0, 2, 0, 3, 0; temperatura 0.0)     76.67 %  
+    22  pasada 3    r0          (2, 2, 0, 1, 0; temperatura 0.0)     68.33 %  descartada por trazas: clausula +5
+    23  pasada 3    r3          (0, 2, 0, 2, 0; temperatura 0.0)     73.33 %  
+    24  pasada 3    r3          (0, 2, 0, 3, 0; temperatura 0.0)     76.67 %  
+    25  temperatura temperatura (0, 2, 0, 1, 0; temperatura 0.3)     76.67 %  
+    26  temperatura temperatura (0, 2, 0, 1, 0; temperatura 0.7)     76.67 %  
+Camino (movimientos aceptados):
+  pasada 1: r0 0 → 2 (61.67 % → 63.33 %, mejora)
+  pasada 1: r1 0 → 2 (63.33 % → 65.00 %, mejora)
+  pasada 1: r3 0 → 1 (65.00 % → 68.33 %, mejora)
+  pasada 2: r0 2 → 0 (68.33 % → 76.67 %, mejora)
+Opciones podadas al final (ranura: opción → motivo):
+  r0: 1 → clausula +3
+  r0: 2 → clausula +5
+  r0: 3 → clausula +4
+  r1: 0 → clausula +6
+  r1: 1 → interaccion +5
+  r1: 3 → clausula +3
+  r2: 1 → clausula +6
+  r2: 2 → clausula +5
+  r2: 3 → interaccion +6, clausula +3
+  r3: 0 → clausula +3
+  r4: 1 → interaccion +6
+  r4: 2 → clausula +4
+  r4: 3 → interaccion +3
+evaluaciones = 26; consultas solicitadas = 1560; nuevas = 1380
+resultado: (0, 2, 0, 1, 0; temperatura 0.0), precisión 76.67 %
+tiempo 0.002 s

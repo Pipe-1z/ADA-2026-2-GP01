@@ -1,0 +1,17 @@
+# Referencia exacta: backtracking (temperatura 0,0)
+# fecha: 2026-12-06 22:36:15
+# semilla: 1
+# comando: python scripts/correr_con_datos.py tabla resultados/fase7_tabla_subespacio.json --B 1600 --salida logs/ejemplos_correr_con_datos
+# git: ed4298d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# n: 100
+#
+nivel  visitados  podados  peor caso
+    0          1        0          1
+    1          2        0          2
+    2          4        0          4
+    3          8        3          8
+    4         10        8         16
+    5          4        0         32
+hojas evaluadas = 4; cotas calculadas = 49; consultas = 400
+óptimo: (7, 3, 3, 6, 3; temperatura 0.0), precisión 14.00 %

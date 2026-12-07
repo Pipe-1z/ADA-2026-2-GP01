@@ -1,0 +1,28 @@
+# Pieza 1: Successive Halving + temperatura
+# fecha: 2026-12-06 22:36:16
+# semilla: 3
+# comando: python scripts/correr_con_datos.py sintetico --modelo disyuntivo --m 5 --k 4 --n 60 --semilla 3 --salida logs/ejemplos_correr_con_datos
+# git: ed4298d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# espacio: 3072
+# temperaturas: [0.0, 0.3, 0.7]
+# n0: 1
+# regla: piso
+#
+Successive Halving, n0 = 1, n = 60, regla de sobrevivientes = piso
+ronda  candidatos   n_r   consultas    nuevas     mejor     corte
+    0        3072     1        3072      3072  100.00 %  100.00 %
+    1        1536     2        3072      1536  100.00 %   50.00 %
+    2         768     4        3072      1536  100.00 %   75.00 %
+    3         384     8        3072      1536  100.00 %   62.50 %
+    4         192    16        3072      1536  100.00 %   75.00 %
+    5          96    32        3072      1536   81.25 %   71.88 %
+    6          48    60        2880      1344   80.00 %   71.67 %
+    7          24    60        1440         0   80.00 %   76.67 %
+    8          12    60         720         0   80.00 %   76.67 %
+    9           6    60         360         0   80.00 %   80.00 %
+   10           3    60         180         0   80.00 %   80.00 %
+total de consultas solicitadas en las rondas (sin reutilizar): 24012
+consultas nuevas (con caché): 12096
+ganador: (0, 2, 0, 0, 1; temperatura 0.0); precisión con las n instancias: 80.00 %
+fórmula exacta (sin reutilizar): 24012; tiempo 0.047 s
