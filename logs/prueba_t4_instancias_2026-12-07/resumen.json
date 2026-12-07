@@ -1,0 +1,79 @@
+{
+ "archivo": "datos_ejemplo/instancias_ejemplo.json",
+ "instancias": 4,
+ "semilla": 1,
+ "evaluaciones": {
+  "entrega.json": {
+   "config": {
+    "rol": 5,
+    "estrategia": 7,
+    "formato": 0,
+    "estilo": 5,
+    "cierre": 1,
+    "temperatura": 0.0
+   },
+   "precision": 0.0,
+   "segundos": 22.352774847000035,
+   "fallos_por_familia": {
+    "copy": 1,
+    "punctuation": 1,
+    "last_word": 1,
+    "detectable_format": 1
+   }
+  },
+  "entregas/entrega_coordenadas_recocido.json": {
+   "config": {
+    "rol": 7,
+    "estrategia": 3,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "precision": 0.0,
+   "segundos": 21.488223963999985,
+   "fallos_por_familia": {
+    "copy": 1,
+    "keywords": 1,
+    "last_word": 1,
+    "detectable_format": 1
+   }
+  },
+  "entregas/entrega_sh_temperatura.json": {
+   "config": {
+    "rol": 5,
+    "estrategia": 7,
+    "formato": 0,
+    "estilo": 5,
+    "cierre": 1,
+    "temperatura": 0.0
+   },
+   "precision": 0.0,
+   "segundos": 6.329500001811539e-05,
+   "fallos_por_familia": {
+    "copy": 1,
+    "punctuation": 1,
+    "last_word": 1,
+    "detectable_format": 1
+   }
+  },
+  "entregas/entrega_uniforme_ucb1.json": {
+   "config": {
+    "rol": 7,
+    "estrategia": 7,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "precision": 0.0,
+   "segundos": 20.662441460000025,
+   "fallos_por_familia": {
+    "copy": 1,
+    "punctuation": 1,
+    "last_word": 1,
+    "detectable_format": 1
+   }
+  }
+ }
+}

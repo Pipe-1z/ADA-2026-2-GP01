@@ -1,0 +1,16 @@
+# Modelo real: entregas/entrega_coordenadas_recocido.json sobre datos_ejemplo/instancias_ejemplo.json
+# fecha: 2026-12-07 04:21:32
+# semilla: 1
+# comando: python scripts/correr_con_datos.py instancias datos_ejemplo/instancias_ejemplo.json
+# git: f4304a9
+# versiones: python 3.13.16, numpy 2.4.6, matplotlib 3.10.0, transformers 5.24.1, torch 2.14.1+cu130
+# instancias: 4
+# config: (7, 3, 3, 6, 3; temperatura 0.0)
+#
+precisión: 0.00 % (0 de 4); tiempo 21.5 s
+fallos por familia: copy 1, keywords 1, last_word 1, detectable_format 1
+traza (id de instancia → primera restricción violada):
+  315 → copy:copying_multiple
+  321 → keywords:start_end
+  324 → last_word:last_word_sent
+  325 → detectable_format:multiple_sections
