@@ -57,11 +57,11 @@ src/oraculo_ada/                   paquete de la solución
 scripts/                           un script por experimento: plan y resultados
   informe/                         valores, armado y PDF del informe y del manual
 pruebas/                           pruebas con pytest, sin GPU
-resultados/                        81 archivos JSON, CSV y MD: la fuente de todos los números
+resultados/                        82 archivos JSON, CSV y MD: la fuente de todos los números
 figuras/                           14 figuras generadas por scripts
 logs/                              25 logs de ejecución generados por el código
 notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico
-  ejecuciones/                     12 copias de notebooks con las salidas reales de Colab
+  ejecuciones/                     13 copias de notebooks con las salidas reales de Colab
 docs/                              informe, manual, derivaciones y material de referencia
   informe_final/                   plantillas, capítulos generados e índice del informe
   manual_tecnico/                  plantillas y capítulos generados del manual técnico
@@ -143,7 +143,7 @@ python scripts/correr_con_datos.py sintetico --modelo disyuntivo --m 5 --k 4 --n
 python scripts/correr_con_datos.py instancias datos_ejemplo/instancias_ejemplo.json
 ```
 
-Los modos sin GPU imprimen la configuración y la precisión de cada pieza y de la referencia exacta. El modo con GPU imprime la precisión de cada entrega y guarda los fallos por familia y la traza de cada instancia. Opciones: `--B` (presupuesto), `--semilla`, `--n0` y `--regla piso|techo` (SH) y `--c-ucb1` (constante de exploración de UCB1; por defecto 2, la de todos los resultados). Los controles d y e también aceptan `--c-ucb1`; con otra constante se guardan con sufijo y no reemplazan los del plan. El archivo de ejemplo tiene cuatro instancias de validación: sirve para una prueba corta con el modelo real. [`logs/ejemplos_correr_con_datos/`](logs/ejemplos_correr_con_datos/) tiene una corrida de ejemplo de cada modo sin GPU.
+Los modos sin GPU imprimen la configuración y la precisión de cada pieza y de la referencia exacta. El modo con GPU imprime la precisión de cada entrega y guarda los fallos por familia y la traza de cada instancia. Opciones: `--B` (presupuesto), `--semilla`, `--n0` y `--regla piso|techo` (SH) y `--c-ucb1` (constante de exploración de UCB1; por defecto 2, la de todos los resultados). Los controles d y e también aceptan `--c-ucb1`; con otra constante se guardan con sufijo y no reemplazan los del plan. El modo con GPU ya se probó en Colab con la T4: con las instancias de validación 315, 321, 324, 325, las cuatro entregas acertaron 0 de 4, y el caché de la Fase 7 da el mismo veredicto y la misma restricción violada en las 4 instancias (`python scripts/verificar_modo_instancias.py`, sin GPU; logs en `logs/prueba_t4_instancias_2026-12-07/`). Ese archivo se conserva como `datos_ejemplo/instancias_prueba_t4_2026-12-07.json`. El ejemplo actual (`datos_ejemplo/instancias_ejemplo.json`, ids 327, 328, 329, 340) se eligió para que `entrega.json` acierte en algunas: su precisión esperada según el caché es 50 % ([`datos_ejemplo/README.md`](datos_ejemplo/README.md)). Cada log anota, por instancia, si acierta o qué restricción viola y los primeros 150 caracteres del texto generado. [`logs/ejemplos_correr_con_datos/`](logs/ejemplos_correr_con_datos/) tiene una corrida de ejemplo de cada modo sin GPU.
 
 En Colab, con un archivo de instancias nuevo: abrir [`notebooks/lanzador_fase7.ipynb`](notebooks/lanzador_fase7.ipynb) con GPU T4 y ejecutar solo sus secciones 1 (instalación; después, reiniciar la sesión) y 2 (Drive, variables y comprobación de la GPU), que clonan el fork, instalan las versiones fijadas y open-instruct en `a4cd966`, y dejan el directorio de trabajo en el repositorio. Después, subir el archivo a `/content` y ejecutar en una celda nueva `!python scripts/correr_con_datos.py instancias /content/ARCHIVO.json`. Las salidas del modelo van a un caché aparte (`cache_datos_nuevos.json`) y los logs a `logs/datos_<fecha>/` dentro del clon, que hay que descargar antes de cerrar la sesión. Para evaluar solo `entrega.json`, basta el notebook de evaluación (sección anterior).
 

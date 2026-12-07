@@ -1141,6 +1141,16 @@ def valores_g1():
     assert ent["entrega_sh_temperatura"]["config"] not in [dict(c) for c in sub["optimas"]]
     plan_ent = plan["entregas"]
     assert plan_ent["entrega_coordenadas_recocido"]["presupuesto_B"] == plan_ent["entrega_uniforme_ucb1"]["B"]
+    # Prueba del modo instancias con el modelo real (T4, 7-dic) y su verificación contra el caché de la Fase 7
+    vm = cargar_resultado("verificacion_modo_instancias")["datos"]
+    pt, ej = vm["prueba_t4"], vm["ejemplo"]
+    assert pt["coinciden_todas"] and pt["aciertos_t4"] == pt["aciertos_cache"]
+    v.update({"vm.n": num(len(pt["instancias"])), "vm.ids": ", ".join(num(i) for i in pt["instancias"]),
+              "vm.aciertos": num(pt["aciertos_t4"]), "vm.ej.ids": ", ".join(num(i) for i in ej["instancias"]),
+              "vm.ej.n": num(len(ej["instancias"])),
+              "vm.ej.esperada": pct(ej["precision_esperada"]["entrega.json"]["precision"])})
+    fuente = (rutas_raiz() / "scripts" / "correr_con_datos.py").read_text(encoding="utf-8")
+    v["vm.texto"] = num(int(re.search(r"^TEXTO = (\d+)", fuente, re.M).group(1)))
     v["g1.ent.B"] = num(plan_ent["entrega_uniforme_ucb1"]["B"])
     v["g1.ent.semilla"] = num(plan_ent["entrega_uniforme_ucb1"]["semilla_instancias"])
     return v

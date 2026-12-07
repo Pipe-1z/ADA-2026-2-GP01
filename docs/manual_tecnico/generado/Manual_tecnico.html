@@ -148,11 +148,11 @@ src/oraculo_ada/                   paquete de la solución
 scripts/                           un script por experimento: plan y resultados
   informe/                         valores, armado y PDF del informe y del manual
 pruebas/                           pruebas con pytest, sin GPU
-resultados/                        81 archivos JSON, CSV y MD: la fuente de todos los números
+resultados/                        82 archivos JSON, CSV y MD: la fuente de todos los números
 figuras/                           14 figuras generadas por scripts
 logs/                              25 logs de ejecución generados por el código
 notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico
-  ejecuciones/                     12 copias de notebooks con las salidas reales de Colab
+  ejecuciones/                     13 copias de notebooks con las salidas reales de Colab
 docs/                              informe, manual, derivaciones y material de referencia
   informe_final/                   plantillas, capítulos generados e índice del informe
   manual_tecnico/                  plantillas y capítulos generados del manual técnico
@@ -574,6 +574,10 @@ PRECISIÓN:     14.9%
 <td><code>registrar_sesiones_fase7.py</code></td>
 <td>Registra las sesiones de la Fase 7 y su numeración (<code>CLAUDE.md</code>, regla 4).</td>
 </tr>
+<tr>
+<td><code>verificar_modo_instancias.py</code></td>
+<td>Verificación sin GPU del modo <code>instancias</code> de <code>correr_con_datos.py</code> contra el caché de la T4 (Fase 7).</td>
+</tr>
 </tbody>
 </table>
 <p class="nota"><em>Nota.</em> La descripción es la primera línea de la documentación de cada script; ahí mismo están sus opciones.</p>
@@ -606,7 +610,8 @@ PRECISIÓN:     14.9%
 <li><code>tabla ARCHIVO</code>: sin GPU. ARCHIVO es una tabla de veredictos con el formato de <code>resultados/fase7_tabla_subespacio.json</code> (<code>opciones</code>, <code>temperaturas</code>, <code>ids</code> y <code>fallos</code>). Corre las tres piezas y el backtracking como referencia exacta.</li>
 <li><code>sintetico</code>: sin GPU. Genera un caso con <code>--modelo</code>, <code>--m</code>, <code>--k</code>, <code>--n</code> y <code>--semilla</code>, con las tres temperaturas, y corre lo mismo.</li>
 </ul>
-<p>Opciones comunes: <code>--B</code> (presupuesto de la búsqueda local, el recocido y el reparto), <code>--semilla</code>, <code>--n0</code> y <code>--regla</code> (Successive Halving), <code>--c-ucb1</code> (constante de exploración de UCB1, por defecto 2) y <code>--salida</code> (carpeta base). <code>scripts/controles_g1.py</code> acepta también <code>--c-ucb1</code>: con un valor distinto del plan, los controles d y e se guardan con sufijo y las entregas no se regeneran. En Colab se ejecutan las secciones 1 y 2 de <code>notebooks/lanzador_fase7.ipynb</code> (instalación, reinicio, Drive y variables) y después <code>!python scripts/correr_con_datos.py instancias /content/ARCHIVO.json</code>. <code>datos_ejemplo/instancias_ejemplo.json</code> es un archivo de ejemplo y <code>pruebas/test_correr_con_datos.py</code> prueba los tres modos; el de instancias, con un oráculo falso con la misma interfaz.</p></section>
+<p>Opciones comunes: <code>--B</code> (presupuesto de la búsqueda local, el recocido y el reparto), <code>--semilla</code>, <code>--n0</code> y <code>--regla</code> (Successive Halving), <code>--c-ucb1</code> (constante de exploración de UCB1, por defecto 2) y <code>--salida</code> (carpeta base). <code>scripts/controles_g1.py</code> acepta también <code>--c-ucb1</code>: con un valor distinto del plan, los controles d y e se guardan con sufijo y las entregas no se regeneran. En Colab se ejecutan las secciones 1 y 2 de <code>notebooks/lanzador_fase7.ipynb</code> (instalación, reinicio, Drive y variables) y después <code>!python scripts/correr_con_datos.py instancias /content/ARCHIVO.json</code>. <code>datos_ejemplo/instancias_ejemplo.json</code> es un archivo de ejemplo y <code>pruebas/test_correr_con_datos.py</code> prueba los tres modos; el de instancias, con un oráculo falso con la misma interfaz. El log de cada entrega anota, por instancia, si acierta o qué restricción viola y el comienzo del texto generado: el de los fallos viene de las trazas del oráculo, que solo incluyen los fallos, y el de los aciertos se lee del caché como archivo de datos.</p>
+<p><strong>Verificación con el modelo real.</strong> El modo <code>instancias</code> se corrió en Colab con la T4 sobre las instancias de validación 315, 321, 324, 325: las cuatro entregas acertaron 0 de 4. <code>scripts/verificar_modo_instancias.py</code>, sin GPU, lee esas instancias en el caché de la Fase 7 y obtiene el mismo veredicto y la misma restricción violada en las 4 (<code>resultados/verificacion_modo_instancias.json</code>; logs y notebook en <code>logs/prueba_t4_instancias_2026-12-07/</code> y <code>notebooks/ejecuciones/</code>). El ejemplo actual, con las instancias 327, 328, 329, 340, tiene una precisión esperada de 50 % para <code>entrega.json</code> según el caché; no se ha corrido con la GPU, y como el caché se generó en lotes con las 87 instancias de validación, en fp16 alguna respuesta podría cambiar.</p></section>
 <section><h1>6. Pruebas</h1>
 <p>Las pruebas corren con pytest desde la raíz del repositorio (<code>python -m pytest</code>, con <code>PYTHONUTF8=1</code>) y ninguna necesita GPU ni el modelo: usan el oráculo sintético, el oráculo de tabla, un oráculo falso que imita la interfaz del curso o los archivos de <code>resultados/</code>. <code>pyproject.toml</code> declara las carpetas de pruebas y activa además las pruebas de la documentación de los módulos (<code>--doctest-modules</code>). La Tabla 6 describe cada archivo.</p>
 <p class="rotulo">Tabla 6</p>

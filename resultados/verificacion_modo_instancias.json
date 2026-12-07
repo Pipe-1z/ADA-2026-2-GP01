@@ -1,0 +1,155 @@
+{
+ "descripcion": "Modo instancias: prueba en la T4 (7-dic) frente al caché de la Fase 7, y precisión esperada del nuevo archivo de ejemplo",
+ "parametros": {
+  "cache": "cache/cache_oraculo_fase7.json",
+  "prueba_t4": "logs/prueba_t4_instancias_2026-12-07/",
+  "semilla_evaluar": 1
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-06 23:31:52",
+  "git_hash": "ddf3708a484f77f0fa9b35bf202c697d52478f21",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "prueba_t4": {
+   "instancias": [
+    315,
+    321,
+    324,
+    325
+   ],
+   "config": {
+    "rol": 5,
+    "estrategia": 7,
+    "formato": 0,
+    "estilo": 5,
+    "cierre": 1,
+    "temperatura": 0.0
+   },
+   "aciertos_t4": 0.0,
+   "aciertos_cache": 0,
+   "coinciden_todas": true,
+   "filas": [
+    {
+     "id": "315",
+     "violo_t4": "copy:copying_multiple",
+     "aprobada_cache": false,
+     "violo_cache": "copy:copying_multiple",
+     "coincide": true,
+     "salida_cache_150": "input_list = [\"ally\", \"bi\", \"trans\", \"cis\", \"ally\"]\n# Expected output: True\n\ndef has_duplicates(input_list):\n    return len(input_list) != len(set(inp"
+    },
+    {
+     "id": "321",
+     "violo_t4": "punctuation:no_comma",
+     "aprobada_cache": false,
+     "violo_cache": "punctuation:no_comma",
+     "coincide": true,
+     "salida_cache_150": "How many scores did Goodman give to \"samba / young hearts run free\", which was in second place?  \ntable name: table_1014319_1  \nSELECT Goodman FROM ta"
+    },
+    {
+     "id": "324",
+     "violo_t4": "last_word:last_word_sent",
+     "aprobada_cache": false,
+     "violo_cache": "last_word:last_word_sent",
+     "coincide": true,
+     "salida_cache_150": "<<The Last Word of Each Sentence>>\n\n[title] Very Disappointing [product]  \n[review] I have read NINE books by this author. Every one of them I would h"
+    },
+    {
+     "id": "325",
+     "violo_t4": "detectable_format:multiple_sections",
+     "aprobada_cache": false,
+     "violo_cache": "detectable_format:multiple_sections",
+     "coincide": true,
+     "salida_cache_150": "Paragraph 1  \nAs a former talent show contestant who now gives exclusive behind-the-scenes interviews, I want to calculate the optimal number of inter"
+    }
+   ],
+   "otras_entregas_precision_en_cache": {
+    "entregas/entrega_coordenadas_recocido.json": null,
+    "entregas/entrega_sh_temperatura.json": 0.0,
+    "entregas/entrega_uniforme_ucb1.json": null
+   }
+  },
+  "ejemplo": {
+   "archivo": "datos_ejemplo/instancias_ejemplo.json",
+   "instancias": [
+    327,
+    328,
+    329,
+    340
+   ],
+   "regla": "en orden de id, las dos primeras instancias de validación en que entrega.json acierta según el caché y las dos primeras en que falla, sin las de la prueba del 7-dic",
+   "precision_esperada": {
+    "entrega.json": {
+     "precision": 0.5,
+     "por_instancia": {
+      "327": {
+       "aprobada": false,
+       "violo": "change_case:english_lowercase"
+      },
+      "328": {
+       "aprobada": true,
+       "violo": null
+      },
+      "329": {
+       "aprobada": true,
+       "violo": null
+      },
+      "340": {
+       "aprobada": false,
+       "violo": "last_word:last_word_sent"
+      }
+     }
+    },
+    "entregas/entrega_coordenadas_recocido.json": null,
+    "entregas/entrega_sh_temperatura.json": {
+     "precision": 0.5,
+     "por_instancia": {
+      "327": {
+       "aprobada": false,
+       "violo": "change_case:english_lowercase"
+      },
+      "328": {
+       "aprobada": true,
+       "violo": null
+      },
+      "329": {
+       "aprobada": true,
+       "violo": null
+      },
+      "340": {
+       "aprobada": false,
+       "violo": "last_word:last_word_sent"
+      }
+     }
+    },
+    "entregas/entrega_uniforme_ucb1.json": null
+   }
+  }
+ }
+}

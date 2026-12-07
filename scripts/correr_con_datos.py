@@ -190,12 +190,54 @@ def oraculo_del_curso():
     o = Oraculo(cargar_modelo("qwen17b"), busqueda, validacion, cache=str(rutas.dir_cache() / "cache_datos_nuevos.json"),
                 lote=16, presupuesto=32_000_000)
     indice = {tuple(c[r] for r in RANURAS) + (float(c.get("temperatura", 0.0)),): c for c in espacio(temps)}
-    return o, indice
+    return o, indice, rutas.dir_cache() / "cache_datos_nuevos.json"
+
+
+TEXTO = 150          # caracteres del texto generado que se anotan por instancia
+
+
+def _corto(texto):
+    t = " ".join((texto or "").split())                  # saltos de línea y espacios repetidos → un espacio
+    return t[:TEXTO] + ("…" if len(t) > TEXTO else "")
+
+
+def textos_de_aciertos(ruta_cache, trazas, ids_aciertos, semilla):
+    """Texto generado de las instancias que acertaron, leído del caché como archivo de datos (regla 12).
+
+    El oráculo del curso devuelve el texto solo en las trazas de los fallos. El caché guarda
+    ``[aprobada, restricción violada, salida]`` con claves ``modelo|configuración|id|semilla``: una traza de esta
+    misma evaluación identifica el campo de la configuración (la clave con su id y exactamente su texto), y con él
+    se buscan las instancias que acertaron. Si no hubo ningún fallo, el caché no está en disco o la identificación
+    es ambigua, devuelve {} y el log lo dice.
+    """
+    if not ids_aciertos or not trazas or not ruta_cache or not Path(ruta_cache).exists():
+        return {}
+    try:
+        cache = json.loads(Path(ruta_cache).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    campos = {}
+    for clave, valor in cache.items():
+        partes = clave.split("|")
+        if len(partes) == 4 and isinstance(valor, list) and len(valor) == 3:
+            campos[clave] = partes
+    marcas = set()
+    for t in trazas:
+        for clave, (_, cfg, i, sem) in campos.items():
+            if i == str(t["id"]) and sem == str(semilla) and cache[clave][2] == t.get("salida"):
+                marcas.add(cfg)
+    if len(marcas) != 1:
+        return {}
+    cfg = marcas.pop()
+    return {i: cache[clave][2] for clave, (_, c, i, sem) in campos.items()
+            if c == cfg and sem == str(semilla) and i in ids_aciertos and cache[clave][0]}
 
 
 def modo_instancias(ruta, args, carpeta, fabricar_oraculo=oraculo_del_curso):
     instancias = cargar_instancias(ruta)
-    oraculo, indice = fabricar_oraculo()
+    fabricado = fabricar_oraculo()
+    oraculo, indice = fabricado[:2]
+    ruta_cache = fabricado[2] if len(fabricado) > 2 else None
     resumen = {"archivo": str(ruta), "instancias": len(instancias), "semilla": args.semilla, "evaluaciones": {}}
     for nombre, c in entregas_a_evaluar().items():
         config = indice[tuple(c[r] for r in RANURAS) + (float(c["temperatura"]),)]
@@ -210,11 +252,25 @@ def modo_instancias(ruta, args, carpeta, fabricar_oraculo=oraculo_del_curso):
             log(f"precisión: {100 * r.precision:.2f} % ({round(r.precision * len(instancias))} de {len(instancias)}); "
                 f"tiempo {seg:.1f} s")
             log("fallos por familia: " + ", ".join(f"{f} {k}" for f, k in familias.most_common()))
-            log("traza (id de instancia → primera restricción violada):")
-            for t in r.trazas:
-                log(f"  {t['id']} → {t.get('violo')}")
+            # El oráculo devuelve trazas solo de los fallos; las instancias sin traza acertaron.
+            por_id = {str(t["id"]): t for t in r.trazas}
+            aciertos = {str(x["id"]) for x in instancias} - set(por_id)
+            textos = textos_de_aciertos(ruta_cache, r.trazas, aciertos, args.semilla)
+            log(f"traza por instancia (id → resultado | primeros {TEXTO} caracteres del texto generado):")
+            filas = []
+            for x in instancias:
+                i = str(x["id"])
+                if i in por_id:
+                    texto, estado = por_id[i].get("salida"), f"falla: {por_id[i].get('violo')}"
+                else:
+                    texto, estado = textos.get(i), "acierta"
+                muestra = (f'"{_corto(texto)}"' if texto is not None else
+                           "(no disponible: el oráculo solo devuelve el texto de los fallos y no se pudo leer del caché)")
+                log(f"  {i} → {estado} | {muestra}")
+                filas.append({"id": x["id"], "aprobada": i not in por_id, "violo": por_id.get(i, {}).get("violo"),
+                              "texto_150": None if texto is None else _corto(texto)})
         resumen["evaluaciones"][nombre] = {"config": c, "precision": r.precision, "segundos": seg,
-                                           "fallos_por_familia": dict(familias)}
+                                           "fallos_por_familia": dict(familias), "por_instancia": filas}
         print(f"{nombre:45s} {_cfg(config, RANURAS)}  PRECISIÓN {100 * r.precision:.1f} %")
     _guardar(carpeta, resumen)
     return resumen

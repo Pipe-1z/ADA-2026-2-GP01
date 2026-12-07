@@ -31,11 +31,11 @@ src/oraculo_ada/                   paquete de la solución
 scripts/                           un script por experimento: plan y resultados
   informe/                         valores, armado y PDF del informe y del manual
 pruebas/                           pruebas con pytest, sin GPU
-resultados/                        81 archivos JSON, CSV y MD: la fuente de todos los números
+resultados/                        82 archivos JSON, CSV y MD: la fuente de todos los números
 figuras/                           14 figuras generadas por scripts
 logs/                              25 logs de ejecución generados por el código
 notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico
-  ejecuciones/                     12 copias de notebooks con las salidas reales de Colab
+  ejecuciones/                     13 copias de notebooks con las salidas reales de Colab
 docs/                              informe, manual, derivaciones y material de referencia
   informe_final/                   plantillas, capítulos generados e índice del informe
   manual_tecnico/                  plantillas y capítulos generados del manual técnico
