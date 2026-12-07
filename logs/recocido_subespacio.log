@@ -1,0 +1,25 @@
+# Recocido simulado sobre la tabla real del subespacio
+# fecha: 2026-12-06 22:32:26
+# semilla: 1
+# comando: python scripts/logs_ejecucion.py
+# git: 94b1fe8
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# tau0: 0.05
+# alfa: 0.95
+# max_propuestas: 500
+# B: 700
+#
+Recocido simulado, tau0 = 0.05, alfa = 0.95, propuestas máximas = 500
+ prop ranura       de   a    actual    vecino     delta        tau  P(acept.)  decisión
+    1 estrategia    3   7    4.00 %    4.00 %    +0.00p   0.050000     1.0000  aceptada
+    2 estilo        6   7    4.00 %    4.00 %    +0.00p   0.047500     1.0000  aceptada
+    3 estilo        7   6    4.00 %    4.00 %    +0.00p   0.045125     1.0000  aceptada
+    4 rol           2   7    4.00 %    3.00 %    -1.00p   0.042869     0.7919  aceptada
+    5 rol           7   2    3.00 %    4.00 %    +1.00p   0.040725     1.0000  aceptada
+    6 estrategia    7   3    4.00 %    4.00 %    +0.00p   0.038689     1.0000  aceptada
+    7 rol           2   7    4.00 %    1.00 %    -3.00p   0.036755     0.4421  aceptada
+    8 cierre        2   3    1.00 %   12.00 %   +11.00p   0.034917     1.0000  aceptada
+    9 estilo        6   7   12.00 %    7.00 %    -5.00p   0.033171     0.2215  rechazada
+propuestas = 9; aceptadas = 8 (peores = 2); rechazadas = 1; consultas nuevas = 700
+mejor configuración evaluada: (7, 3, 1, 6, 3; temperatura 0.0), precisión 12.00 %
+tiempo de CPU: 0.0006 s; presupuesto agotado: True

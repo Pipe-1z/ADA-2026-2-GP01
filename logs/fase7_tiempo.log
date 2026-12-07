@@ -1,0 +1,26 @@
+# Fase 7, paso (a): tiempo real contra n en la T4 (un caché vacío por medición)
+# fecha: 2026-12-06 22:32:26
+# semilla: {'configuraciones': 7101, 'instancias': 7102}
+# comando: python scripts/logs_ejecucion.py
+# git: 94b1fe8
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# fuente: resultados/fase7_tiempo.json
+#
+conf    n  segundos  s/consulta  precisión
+   0   10      36.7        3.67    10.00 %
+   0   25      56.9        2.28     4.00 %
+   0   50      81.2        1.62     4.00 %
+   0  100     156.1        1.56     9.00 %
+   1   10      38.0        3.80     0.00 %
+   1   25      58.3        2.33     4.00 %
+   1   50      80.2        1.60     4.00 %
+   1  100     156.3        1.56     5.00 %
+   2   10      37.9        3.79     0.00 %
+   2   25      58.1        2.32     8.00 %
+   2   50      81.9        1.64     8.00 %
+   2  100     160.1        1.60     8.00 %
+   3   10      37.6        3.76     0.00 %
+   3   25      58.2        2.33     0.00 %
+   3   50      82.4        1.65     2.00 %
+   3  100     159.0        1.59     3.00 %
+ajuste T(n) = a + b·n: a = 22.26 s, b = 1.328 s por consulta

@@ -1,0 +1,12 @@
+# Fase 7: variante de temperatura con el modelo real (sin consultas nuevas)
+# fecha: 2026-12-06 22:32:26
+# semilla: 1
+# comando: python scripts/logs_ejecucion.py
+# git: 94b1fe8
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# fuente: resultados/fase7_temperatura.json
+#
+temperatura 0.0: 17.00 %
+temperatura 0.3: 13.00 %; pasan solo con 0.3: 0, solo con 0.0: 4, McNemar exacta p = 0.125
+temperatura 0.7: 14.00 %; pasan solo con 0.7: 1, solo con 0.0: 4, McNemar exacta p = 0.375
+supera el margen de entrega: False

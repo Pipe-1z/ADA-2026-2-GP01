@@ -1,0 +1,18 @@
+# Algoritmo 1 sobre la tabla real del subespacio (32 configuraciones)
+# fecha: 2026-12-06 22:32:26
+# semilla: 1
+# comando: python scripts/logs_ejecucion.py
+# git: 94b1fe8
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# tabla: resultados/fase7_tabla_subespacio.json
+#
+nivel  visitados  podados  peor caso
+    0          1        0          1
+    1          2        0          2
+    2          4        0          4
+    3          8        2          8
+    4         12        7         16
+    5         10        0         32
+hojas evaluadas = 10; cotas calculadas = 27; consultas = 1000
+óptimo: (7, 3, 3, 6, 3; temperatura 0.0), precisión 14.00 %
+tiempo de CPU: 0.0007 s

@@ -1,0 +1,44 @@
+# Reparto uniforme sobre la tabla real del subespacio
+# fecha: 2026-12-06 22:32:26
+# semilla: 1
+# comando: python scripts/logs_ejecucion.py
+# git: 94b1fe8
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# B: 700
+#
+Esquema: uniforme; presupuesto B = 700; parámetro: {'m': 21}
+brazo configuración                       jugadas  aciertos     media      real
+    0 (2, 3, 1, 6, 2; temperatura 0.0)         21         0    0.00 %    4.00 %
+    1 (2, 3, 1, 6, 3; temperatura 0.0)         21         0    0.00 %    6.00 %
+    2 (2, 3, 1, 7, 2; temperatura 0.0)         21         2    9.52 %    6.00 %
+    3 (2, 3, 1, 7, 3; temperatura 0.0)         21         1    4.76 %    9.00 %
+    4 (2, 3, 3, 6, 2; temperatura 0.0)         21         1    4.76 %    7.00 %
+    5 (2, 3, 3, 6, 3; temperatura 0.0)         21         2    9.52 %   12.00 %
+    6 (2, 3, 3, 7, 2; temperatura 0.0)         21         0    0.00 %    4.00 %
+    7 (2, 3, 3, 7, 3; temperatura 0.0)         21         0    0.00 %   11.00 %
+    8 (2, 7, 1, 6, 2; temperatura 0.0)         21         0    0.00 %    4.00 %
+    9 (2, 7, 1, 6, 3; temperatura 0.0)         21         1    4.76 %    8.00 %
+   10 (2, 7, 1, 7, 2; temperatura 0.0)         21         0    0.00 %    4.00 %
+   11 (2, 7, 1, 7, 3; temperatura 0.0)         21         1    4.76 %    6.00 %
+   12 (2, 7, 3, 6, 2; temperatura 0.0)         21         0    0.00 %    4.00 %
+   13 (2, 7, 3, 6, 3; temperatura 0.0)         21         1    4.76 %    9.00 %
+   14 (2, 7, 3, 7, 2; temperatura 0.0)         21         1    4.76 %    7.00 %
+   15 (2, 7, 3, 7, 3; temperatura 0.0)         21         1    4.76 %   12.00 %
+   16 (7, 3, 1, 6, 2; temperatura 0.0)         21         0    0.00 %    1.00 %
+   17 (7, 3, 1, 6, 3; temperatura 0.0)         21         0    0.00 %   12.00 %
+   18 (7, 3, 1, 7, 2; temperatura 0.0)         21         0    0.00 %    4.00 %
+   19 (7, 3, 1, 7, 3; temperatura 0.0)         21         2    9.52 %    7.00 %
+   20 (7, 3, 3, 6, 2; temperatura 0.0)         21         1    4.76 %    5.00 %
+   21 (7, 3, 3, 6, 3; temperatura 0.0)         21         3   14.29 %   14.00 %
+   22 (7, 3, 3, 7, 2; temperatura 0.0)         21         0    0.00 %    4.00 %
+   23 (7, 3, 3, 7, 3; temperatura 0.0)         21         4   19.05 %   13.00 %
+   24 (7, 7, 1, 6, 2; temperatura 0.0)         21         1    4.76 %    3.00 %
+   25 (7, 7, 1, 6, 3; temperatura 0.0)         21         1    4.76 %    9.00 %
+   26 (7, 7, 1, 7, 2; temperatura 0.0)         21         0    0.00 %    5.00 %
+   27 (7, 7, 1, 7, 3; temperatura 0.0)         21         2    9.52 %    8.00 %
+   28 (7, 7, 3, 6, 2; temperatura 0.0)         21         1    4.76 %    5.00 %
+   29 (7, 7, 3, 6, 3; temperatura 0.0)         21         3   14.29 %   14.00 %
+   30 (7, 7, 3, 7, 2; temperatura 0.0)         21         1    4.76 %    6.00 %
+   31 (7, 7, 3, 7, 3; temperatura 0.0)         21         3   14.29 %   11.00 %
+consultas usadas = 672 de B = 700; elegida: (7, 3, 3, 7, 3; temperatura 0.0)
+tiempo de CPU: 0.0006 s
