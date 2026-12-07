@@ -1,0 +1,38 @@
+# Control e: tiempo de cada pieza en cinco tamaños frente a T(n)
+# fecha: 2026-12-06 22:28:23
+# semilla: 1
+# comando: python scripts/controles_g1.py a b c d e
+# git: f852f7d
+# versiones: python 3.12.10, numpy 2.5.5, matplotlib 3.11.2, transformers 5.24.0, torch 2.11.0+cu128
+# repeticiones: 3
+#
+sh_temperatura: S, consultas medidas, T teórica, segundos, segundos por cada 10^6 consultas
+     6144     52308     52308    0.0956      1.83
+    12288    104916    104916    0.2219      2.11
+    24576    210132    210132    0.4176      1.99
+    49152    420564    420564    1.2189      2.90
+    98304    841428    841428    2.5243      3.00
+coordenadas: n, consultas medidas, T teórica, segundos, segundos por cada 10^6 consultas
+       25      1725      2650    0.0024      1.39
+       50      3350      5300    0.0035      1.06
+      100      6200     10600    0.0052      0.84
+      200     12000     21200    0.0088      0.73
+      400     28000     42400    0.0197      0.70
+recocido: n, consultas medidas, T teórica, segundos, segundos por cada 10^6 consultas
+       25     12525     12525    0.0086      0.68
+       50     25050     25050    0.0130      0.52
+      100     50100     50100    0.0243      0.48
+      200    100200    100200    0.0431      0.43
+      400    200400    200400    0.0945      0.47
+uniforme: B, consultas medidas, T teórica, segundos, segundos por cada 10^6 consultas
+      256       256       256    0.0017      6.67
+      512       512       512    0.0018      3.51
+     1024      1024      1024    0.0022      2.19
+     2048      2048      2048    0.0028      1.36
+     4096      4096      4096    0.0038      0.93
+ucb1: B, consultas medidas, T teórica, segundos, segundos por cada 10^6 consultas
+      256       256       256    0.0033     12.73
+      512       512       512    0.0066     12.84
+     1024      1024      1024    0.0133     12.97
+     2048      2048      2048    0.0250     12.18
+     4096      4096      4096    0.0491     12.00

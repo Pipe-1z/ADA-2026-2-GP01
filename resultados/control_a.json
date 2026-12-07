@@ -1,0 +1,208 @@
+{
+ "descripcion": "Control a: SH sobre 32.768 configuraciones (n0 = 1, n = 100)",
+ "parametros": {
+  "oraculo": "generar_calibrado(24, candidato = primer candidato válido de calibracion_sintetico)",
+  "espacio": 32768,
+  "n0": 1,
+  "n": 100,
+  "semilla_instancias": 1,
+  "reglas": [
+   "techo",
+   "piso"
+  ],
+  "esperado": 280376
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-06 22:27:42",
+  "git_hash": "f852f7d9e8f5f2cb16b2a7d97de603b58d5ebd52",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "reglas": {
+   "techo": {
+    "espacio": 32768,
+    "consultas": 280376,
+    "formula": 280376,
+    "esperado": 280376,
+    "rondas": 15,
+    "consultas_nuevas": 140288,
+    "segundos": 0.5062024000017118,
+    "ganador": {
+     "rol": 0,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "por_ronda": [
+     [
+      32768,
+      1
+     ],
+     [
+      16384,
+      2
+     ],
+     [
+      8192,
+      4
+     ],
+     [
+      4096,
+      8
+     ],
+     [
+      2048,
+      16
+     ],
+     [
+      1024,
+      32
+     ],
+     [
+      512,
+      64
+     ],
+     [
+      256,
+      100
+     ],
+     [
+      128,
+      100
+     ],
+     [
+      64,
+      100
+     ],
+     [
+      32,
+      100
+     ],
+     [
+      16,
+      100
+     ],
+     [
+      8,
+      100
+     ],
+     [
+      4,
+      100
+     ],
+     [
+      2,
+      100
+     ]
+    ]
+   },
+   "piso": {
+    "espacio": 32768,
+    "consultas": 280376,
+    "formula": 280376,
+    "esperado": 280376,
+    "rondas": 15,
+    "consultas_nuevas": 140288,
+    "segundos": 0.4956207999985054,
+    "ganador": {
+     "rol": 0,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "por_ronda": [
+     [
+      32768,
+      1
+     ],
+     [
+      16384,
+      2
+     ],
+     [
+      8192,
+      4
+     ],
+     [
+      4096,
+      8
+     ],
+     [
+      2048,
+      16
+     ],
+     [
+      1024,
+      32
+     ],
+     [
+      512,
+      64
+     ],
+     [
+      256,
+      100
+     ],
+     [
+      128,
+      100
+     ],
+     [
+      64,
+      100
+     ],
+     [
+      32,
+      100
+     ],
+     [
+      16,
+      100
+     ],
+     [
+      8,
+      100
+     ],
+     [
+      4,
+      100
+     ],
+     [
+      2,
+      100
+     ]
+    ]
+   }
+  }
+ }
+}

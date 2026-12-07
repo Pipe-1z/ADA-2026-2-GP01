@@ -1,0 +1,12 @@
+{
+ "grupo": "G01",
+ "config": {
+  "rol": 7,
+  "estrategia": 7,
+  "formato": 3,
+  "estilo": 6,
+  "cierre": 3,
+  "temperatura": 0.0
+ },
+ "semana": 16
+}

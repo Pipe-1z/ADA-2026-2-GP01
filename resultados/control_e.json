@@ -1,0 +1,254 @@
+{
+ "descripcion": "Control e: tiempo de cada pieza en cinco tamaños",
+ "parametros": {
+  "repeticiones_tiempo": 3,
+  "estadistico": "mediana del tiempo de CPU",
+  "sh_temperatura": {
+   "tamanos_S": [
+    6144,
+    12288,
+    24576,
+    49152,
+    98304
+   ],
+   "muestra": "random.Random(1).sample del espacio con temperatura del caso de a/b",
+   "n0": 1,
+   "n": 100,
+   "regla": "piso",
+   "teoria": "Q exacta = costo_sh_impar"
+  },
+  "coordenadas_recocido": {
+   "oraculo": "generar_conjuntivo(5, 8, n, 1, familias=14, limpias_por_ranura=0, interacciones=10)",
+   "tamanos_n": [
+    25,
+    50,
+    100,
+    200,
+    400
+   ],
+   "recocido": {
+    "tau0": 0.05,
+    "alfa": 0.95,
+    "max_propuestas": 500,
+    "semilla": 1
+   },
+   "teoria": "Algoritmo 3: Q ≤ n·[1 + I·m(k − 1)] con I = 3; recocido: Q = n·(1 + P)"
+  },
+  "uniforme_ucb1": {
+   "oraculo": "el caso de a, K = 128 configuraciones con random.Random(1)",
+   "n": 100,
+   "presupuestos_B": [
+    256,
+    512,
+    1024,
+    2048,
+    4096
+   ],
+   "semilla_instancias": 1,
+   "teoria": "Q = K·⌊B/K⌋ (uniforme) y Q = B (UCB1); CPU de UCB1 Θ(B·K)"
+  }
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-06 22:28:23",
+  "git_hash": "f852f7d9e8f5f2cb16b2a7d97de603b58d5ebd52",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "sh_temperatura": [
+   {
+    "S": 6144,
+    "consultas": 52308,
+    "teoria": 52308,
+    "segundos": 0.09556420000080834
+   },
+   {
+    "S": 12288,
+    "consultas": 104916,
+    "teoria": 104916,
+    "segundos": 0.22186409999994794
+   },
+   {
+    "S": 24576,
+    "consultas": 210132,
+    "teoria": 210132,
+    "segundos": 0.4176022000010562
+   },
+   {
+    "S": 49152,
+    "consultas": 420564,
+    "teoria": 420564,
+    "segundos": 1.2188843000003544
+   },
+   {
+    "S": 98304,
+    "consultas": 841428,
+    "teoria": 841428,
+    "segundos": 2.5243153999999777
+   }
+  ],
+  "coordenadas": [
+   {
+    "n": 25,
+    "consultas": 1725,
+    "cota": 2650,
+    "segundos": 0.002394799999819952
+   },
+   {
+    "n": 50,
+    "consultas": 3350,
+    "cota": 5300,
+    "segundos": 0.003536599999279133
+   },
+   {
+    "n": 100,
+    "consultas": 6200,
+    "cota": 10600,
+    "segundos": 0.005226599998422898
+   },
+   {
+    "n": 200,
+    "consultas": 12000,
+    "cota": 21200,
+    "segundos": 0.008762499999647844
+   },
+   {
+    "n": 400,
+    "consultas": 28000,
+    "cota": 42400,
+    "segundos": 0.019714899999598856
+   }
+  ],
+  "recocido": [
+   {
+    "n": 25,
+    "consultas": 12525,
+    "teoria": 12525,
+    "segundos": 0.008560399999623769
+   },
+   {
+    "n": 50,
+    "consultas": 25050,
+    "teoria": 25050,
+    "segundos": 0.012952799999766285
+   },
+   {
+    "n": 100,
+    "consultas": 50100,
+    "teoria": 50100,
+    "segundos": 0.02428140000120038
+   },
+   {
+    "n": 200,
+    "consultas": 100200,
+    "teoria": 100200,
+    "segundos": 0.04313010000078066
+   },
+   {
+    "n": 400,
+    "consultas": 200400,
+    "teoria": 200400,
+    "segundos": 0.09451260000059847
+   }
+  ],
+  "uniforme": [
+   {
+    "B": 256,
+    "K": 128,
+    "consultas": 256,
+    "teoria": 256,
+    "segundos": 0.0017064000003301771
+   },
+   {
+    "B": 512,
+    "K": 128,
+    "consultas": 512,
+    "teoria": 512,
+    "segundos": 0.001795799998944858
+   },
+   {
+    "B": 1024,
+    "K": 128,
+    "consultas": 1024,
+    "teoria": 1024,
+    "segundos": 0.002244799999971292
+   },
+   {
+    "B": 2048,
+    "K": 128,
+    "consultas": 2048,
+    "teoria": 2048,
+    "segundos": 0.002781900000627502
+   },
+   {
+    "B": 4096,
+    "K": 128,
+    "consultas": 4096,
+    "teoria": 4096,
+    "segundos": 0.0037955000007059425
+   }
+  ],
+  "ucb1": [
+   {
+    "B": 256,
+    "K": 128,
+    "consultas": 256,
+    "teoria": 256,
+    "segundos": 0.003258500000811182
+   },
+   {
+    "B": 512,
+    "K": 128,
+    "consultas": 512,
+    "teoria": 512,
+    "segundos": 0.006572300000698306
+   },
+   {
+    "B": 1024,
+    "K": 128,
+    "consultas": 1024,
+    "teoria": 1024,
+    "segundos": 0.01328060000014375
+   },
+   {
+    "B": 2048,
+    "K": 128,
+    "consultas": 2048,
+    "teoria": 2048,
+    "segundos": 0.024954099999376922
+   },
+   {
+    "B": 4096,
+    "K": 128,
+    "consultas": 4096,
+    "teoria": 4096,
+    "segundos": 0.04913699999997334
+   }
+  ]
+ }
+}

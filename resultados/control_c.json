@@ -1,0 +1,872 @@
+{
+ "descripcion": "Control c: contraejemplo 2×2 desde (A1, B1), coordenadas y recocido",
+ "parametros": {
+  "oraculo": "generar_contraejemplo_coordenadas(m = 2, k = 2, n = 100) (Teorema 5.10)",
+  "inicio": "(A1, B1) = (0, 0), la primera opción de cada ranura",
+  "coordenadas": "Algoritmo 3 con sus valores por defecto (poda permanente, 3 pasadas), orden de ranuras del catálogo",
+  "recocido": {
+   "tau0": 0.05,
+   "alfa": 0.95,
+   "max_propuestas": 500,
+   "inicio": "(A1, B1)",
+   "presupuesto": null,
+   "por_que": "los mismos de la Sección 5.4 y de la tabla real, sin ajuste al caso"
+  },
+  "semillas_recocido": "1 a 100",
+  "log": "semilla 1"
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-06 22:27:50",
+  "git_hash": "f852f7d9e8f5f2cb16b2a7d97de603b58d5ebd52",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "coordenadas": {
+   "config": {
+    "r0": 0,
+    "r1": 0,
+    "temperatura": 0.0
+   },
+   "aciertos": 1,
+   "precision": 0.01,
+   "evaluaciones": 3,
+   "consultas": 300,
+   "segundos": 0.0004005999999208143
+  },
+  "recocido": {
+   "semillas": 100,
+   "llegan_al_optimo": 100,
+   "consultas_nuevas_medias": 400.0,
+   "propuestas_hasta_el_optimo_mediana": 3.0,
+   "segundos_medios": 0.019108386000116297,
+   "corridas": [
+    {
+     "semilla": 1,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01860850000048231
+    },
+    {
+     "semilla": 2,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.01814639999975043
+    },
+    {
+     "semilla": 3,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019277299999885145
+    },
+    {
+     "semilla": 4,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01940920000015467
+    },
+    {
+     "semilla": 5,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018662599999515805
+    },
+    {
+     "semilla": 6,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.018019099999946775
+    },
+    {
+     "semilla": 7,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.023981199999980163
+    },
+    {
+     "semilla": 8,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 5,
+     "aceptadas_peores": 2,
+     "segundos": 0.027880699999514036
+    },
+    {
+     "semilla": 9,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018130200000086916
+    },
+    {
+     "semilla": 10,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.01787729999887233
+    },
+    {
+     "semilla": 11,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.020559200000207056
+    },
+    {
+     "semilla": 12,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.018749000000752858
+    },
+    {
+     "semilla": 13,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01841910000075586
+    },
+    {
+     "semilla": 14,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018279600000823848
+    },
+    {
+     "semilla": 15,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 21,
+     "aceptadas_peores": 8,
+     "segundos": 0.018140399999538204
+    },
+    {
+     "semilla": 16,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.01766970000062429
+    },
+    {
+     "semilla": 17,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 7,
+     "aceptadas_peores": 2,
+     "segundos": 0.01857170000039332
+    },
+    {
+     "semilla": 18,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01792810000006284
+    },
+    {
+     "semilla": 19,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.017610700000659563
+    },
+    {
+     "semilla": 20,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.01808049999999639
+    },
+    {
+     "semilla": 21,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018050599999696715
+    },
+    {
+     "semilla": 22,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.017712300001221593
+    },
+    {
+     "semilla": 23,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 14,
+     "aceptadas_peores": 6,
+     "segundos": 0.018064700001559686
+    },
+    {
+     "semilla": 24,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01806379999834462
+    },
+    {
+     "semilla": 25,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.018175799999880837
+    },
+    {
+     "semilla": 26,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.01783609999984037
+    },
+    {
+     "semilla": 27,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 3,
+     "aceptadas_peores": 1,
+     "segundos": 0.018515400000978843
+    },
+    {
+     "semilla": 28,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.019150900001477567
+    },
+    {
+     "semilla": 29,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.017545400000017253
+    },
+    {
+     "semilla": 30,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01843619999999646
+    },
+    {
+     "semilla": 31,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018225100000563543
+    },
+    {
+     "semilla": 32,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.018263699999806704
+    },
+    {
+     "semilla": 33,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018201200000476092
+    },
+    {
+     "semilla": 34,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 5,
+     "aceptadas_peores": 2,
+     "segundos": 0.01904119999926479
+    },
+    {
+     "semilla": 35,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019446900001639733
+    },
+    {
+     "semilla": 36,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 3,
+     "aceptadas_peores": 1,
+     "segundos": 0.0202222999996593
+    },
+    {
+     "semilla": 37,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.020285799999328447
+    },
+    {
+     "semilla": 38,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.020201299999826006
+    },
+    {
+     "semilla": 39,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.01885240000046906
+    },
+    {
+     "semilla": 40,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018795300000419957
+    },
+    {
+     "semilla": 41,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.020356500001071254
+    },
+    {
+     "semilla": 42,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.018661099999008002
+    },
+    {
+     "semilla": 43,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.017903199999636854
+    },
+    {
+     "semilla": 44,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.020129299999098293
+    },
+    {
+     "semilla": 45,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.021992300000420073
+    },
+    {
+     "semilla": 46,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.01921059999949648
+    },
+    {
+     "semilla": 47,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 10,
+     "aceptadas_peores": 4,
+     "segundos": 0.019296599999506725
+    },
+    {
+     "semilla": 48,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.019061099999817088
+    },
+    {
+     "semilla": 49,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.019463999999061343
+    },
+    {
+     "semilla": 50,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019369800000276882
+    },
+    {
+     "semilla": 51,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.019149600000673672
+    },
+    {
+     "semilla": 52,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 3,
+     "aceptadas_peores": 1,
+     "segundos": 0.019134300000587245
+    },
+    {
+     "semilla": 53,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01953949999915494
+    },
+    {
+     "semilla": 54,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019055200000366312
+    },
+    {
+     "semilla": 55,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019346500001120148
+    },
+    {
+     "semilla": 56,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01881639999919571
+    },
+    {
+     "semilla": 57,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 5,
+     "aceptadas_peores": 2,
+     "segundos": 0.02009330000146292
+    },
+    {
+     "semilla": 58,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 7,
+     "aceptadas_peores": 2,
+     "segundos": 0.019764200000281562
+    },
+    {
+     "semilla": 59,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 5,
+     "aceptadas_peores": 2,
+     "segundos": 0.018992100000104983
+    },
+    {
+     "semilla": 60,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 16,
+     "aceptadas_peores": 6,
+     "segundos": 0.018006800000875955
+    },
+    {
+     "semilla": 61,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 12,
+     "aceptadas_peores": 5,
+     "segundos": 0.017796699999962584
+    },
+    {
+     "semilla": 62,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 3,
+     "aceptadas_peores": 1,
+     "segundos": 0.019620700000814395
+    },
+    {
+     "semilla": 63,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.020022099999550846
+    },
+    {
+     "semilla": 64,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.01968740000120306
+    },
+    {
+     "semilla": 65,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019463900000118883
+    },
+    {
+     "semilla": 66,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.019100699999398785
+    },
+    {
+     "semilla": 67,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019596999998611864
+    },
+    {
+     "semilla": 68,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.021026200000051176
+    },
+    {
+     "semilla": 69,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 7,
+     "aceptadas_peores": 3,
+     "segundos": 0.018330699998841737
+    },
+    {
+     "semilla": 70,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019736600001124316
+    },
+    {
+     "semilla": 71,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019250600000304985
+    },
+    {
+     "semilla": 72,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019923300000300515
+    },
+    {
+     "semilla": 73,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018900299999586423
+    },
+    {
+     "semilla": 74,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019289699999717413
+    },
+    {
+     "semilla": 75,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.018171699999584234
+    },
+    {
+     "semilla": 76,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 7,
+     "aceptadas_peores": 3,
+     "segundos": 0.018679100001463667
+    },
+    {
+     "semilla": 77,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018480799999451847
+    },
+    {
+     "semilla": 78,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018797900000208756
+    },
+    {
+     "semilla": 79,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.019039900000279886
+    },
+    {
+     "semilla": 80,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 8,
+     "aceptadas_peores": 4,
+     "segundos": 0.01849199999924167
+    },
+    {
+     "semilla": 81,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.019473199999993085
+    },
+    {
+     "semilla": 82,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 7,
+     "aceptadas_peores": 3,
+     "segundos": 0.01884760000029928
+    },
+    {
+     "semilla": 83,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.01874339999994845
+    },
+    {
+     "semilla": 84,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 8,
+     "aceptadas_peores": 4,
+     "segundos": 0.019291900000098394
+    },
+    {
+     "semilla": 85,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.018887899999754154
+    },
+    {
+     "semilla": 86,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 11,
+     "aceptadas_peores": 5,
+     "segundos": 0.018548199999713688
+    },
+    {
+     "semilla": 87,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 3,
+     "aceptadas_peores": 1,
+     "segundos": 0.01835920000121405
+    },
+    {
+     "semilla": 88,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.01870250000138185
+    },
+    {
+     "semilla": 89,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 11,
+     "aceptadas_peores": 5,
+     "segundos": 0.01858879999963392
+    },
+    {
+     "semilla": 90,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018987299999935203
+    },
+    {
+     "semilla": 91,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 2,
+     "segundos": 0.02242870000009134
+    },
+    {
+     "semilla": 92,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019661100001030718
+    },
+    {
+     "semilla": 93,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 3,
+     "aceptadas_peores": 1,
+     "segundos": 0.019538500000635395
+    },
+    {
+     "semilla": 94,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 1,
+     "segundos": 0.018548800000644405
+    },
+    {
+     "semilla": 95,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 6,
+     "aceptadas_peores": 3,
+     "segundos": 0.019057599998632213
+    },
+    {
+     "semilla": 96,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 5,
+     "aceptadas_peores": 2,
+     "segundos": 0.02055079999990994
+    },
+    {
+     "semilla": 97,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018179099999542814
+    },
+    {
+     "semilla": 98,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.019279800000731484
+    },
+    {
+     "semilla": 99,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 2,
+     "aceptadas_peores": 1,
+     "segundos": 0.018805100000463426
+    },
+    {
+     "semilla": 100,
+     "aciertos": 100,
+     "consultas_nuevas": 400,
+     "propuestas_hasta_el_optimo": 4,
+     "aceptadas_peores": 2,
+     "segundos": 0.018522500000472064
+    }
+   ]
+  }
+ }
+}

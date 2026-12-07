@@ -344,7 +344,53 @@ def entregas():
         f["contenido"] = _escribir_entrega(nombre, f["config"])
     guardar_resultado("entregas_piezas", descripcion="Entregas por pieza (segunda entrega), sin GPU",
                       parametros=plan, semilla=1, datos=filas)
+    escribir_readme_entregas(filas)
     return filas
+
+
+PIEZAS = {"entrega_sh_temperatura": ("Successive Halving (eliminación sucesiva)", "Temperatura",
+                                     "`resultados/fase7_estrategia.json` (Fase 7: filtro por SH y paso de temperatura "
+                                     "con 0,3 y 0,7, medidos con el modelo real en la T4)",
+                                     "copia la configuración de la Fase 7; no consulta el modelo"),
+          "entrega_coordenadas_recocido": ("Búsqueda local por coordenadas", "Recocido simulado",
+                                           "`resultados/entregas_piezas.json`, sobre la tabla real `" + TABLA + "`", ""),
+          "entrega_uniforme_ucb1": ("Reparto uniforme", "UCB1",
+                                    "`resultados/entregas_piezas.json`, sobre la misma tabla", "")}
+
+
+def escribir_readme_entregas(filas):
+    """entregas/README.md, generado desde el resultado (sin números escritos a mano)."""
+    def num(x):
+        return f"{x:g}".replace(".", ",")
+    p = PLAN["entregas"]
+    rc, uc = p["entrega_coordenadas_recocido"], p["entrega_uniforme_ucb1"]
+    lineas = [
+        "# Entregas por pieza (segunda entrega)", "",
+        "Archivo generado por `python scripts/controles_g1.py entregas`; no se edita a mano.", "",
+        "Un archivo por algoritmo con su variante, con el mismo formato de `entrega.json` (grupo, configuración y "
+        "semana, sin campos extra). **El `entrega.json` principal no cambia**: es la mejor configuración encontrada en "
+        "el espacio completo y coincide con la de Successive Halving + temperatura.", "",
+        "| Archivo | Algoritmo | Variante | Configuración (rol, estrategia, formato, estilo, cierre; temperatura) "
+        "| Precisión en búsqueda | Fuente | Alcance | Comando para reproducirla |",
+        "|---|---|---|---|---|---|---|---|"]
+    for nombre, f in filas.items():
+        alg, var, fuente, nota = PIEZAS[nombre]
+        c = f["contenido"]["config"]
+        conf = "(" + ", ".join(str(c[r]) for r in list(c)[:-1]) + f"; {c['temperatura']:.1f})".replace(".", ",")
+        comando = "`python scripts/controles_g1.py entregas`" + (f" ({nota})" if nota else "")
+        lineas.append(f"| `{nombre}.json` | {alg} | {var} | {conf} | {num(round(100 * f['precision_busqueda'], 2))} % "
+                      f"| {fuente} | {f['alcance'].capitalize()} | {comando} |")
+    lineas += ["",
+               f"Parámetros fijados antes de correr en `resultados/{NOMBRE_PLAN}.json` (sección `entregas`): recocido "
+               f"con τ₀ = {num(rc['tau0'])}, α = {num(rc['alfa'])}, {rc['max_propuestas']} propuestas, inicio por "
+               f"defecto, semilla {rc['semilla_busqueda']} y B = {rc['presupuesto_B']}; UCB1 con B = {uc['B']} y "
+               f"semilla {uc['semilla_instancias']} para el orden de las instancias. Las precisiones del subespacio "
+               "se calculan con la tabla de veredictos medidos con el modelo real en la T4 y no se comparan con la del "
+               "espacio completo, porque el subespacio no contiene esa configuración. Las trazas están en "
+               "`logs/entrega_coordenadas_recocido.log`, `logs/entrega_uniforme_ucb1.log` y `logs/fase7_estrategia.log`.",
+               "", "`pruebas/test_entregas_piezas.py` comprueba que cada archivo tiene el formato de `entrega.json` y "
+               "coincide con su resultado."]
+    (rutas.RAIZ / "entregas" / "README.md").write_text(chr(10).join(lineas) + chr(10), encoding="utf-8")
 
 
 CONTROLES = {"a": control_a, "b": control_b, "c": control_c, "d": control_d, "e": control_e, "entregas": entregas}

@@ -1,0 +1,140 @@
+{
+ "descripcion": "Entregas por pieza (segunda entrega), sin GPU",
+ "parametros": {
+  "entrega_sh_temperatura": "la configuración de entrega.json: la estrategia de la Fase 7 (filtro por SH, con el paso de temperatura 0,3 y 0,7 medido con el modelo real); sin correr nada",
+  "entrega_coordenadas_recocido": {
+   "tau0": 0.05,
+   "alfa": 0.95,
+   "max_propuestas": 500,
+   "oraculo": "OraculoTabla(resultados/fase7_tabla_subespacio.json)",
+   "inicio": "por defecto",
+   "semilla_busqueda": 1,
+   "presupuesto_B": 1600,
+   "modo": "nuevas",
+   "eleccion": "la mejor configuración evaluada que devuelve el recocido"
+  },
+  "entrega_uniforme_ucb1": {
+   "oraculo": "OraculoTabla(resultados/fase7_tabla_subespacio.json)",
+   "B": 1600,
+   "semilla_instancias": 1,
+   "eleccion": "el brazo que recomienda UCB1 (el más jugado)"
+  },
+  "formato": "el de entrega.json: grupo G01, config y semana 16; sin campos extra",
+  "advertencia": "se escribe conociendo los resultados agregados de resultados/fase7_variantes.json (recocido y UCB1 sobre la misma tabla con B = 700, 1600 y 3200 y semillas 1 a 200); B = 1600 y la semilla 1 se fijan aquí sin mirar qué configuración elige cada semilla"
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-06 22:29:31",
+  "git_hash": "f852f7d9e8f5f2cb16b2a7d97de603b58d5ebd52",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "entrega_sh_temperatura": {
+   "config": {
+    "rol": 5,
+    "estrategia": 7,
+    "formato": 0,
+    "estilo": 5,
+    "cierre": 1,
+    "temperatura": 0.0
+   },
+   "precision_busqueda": 0.17,
+   "fuente": "resultados/fase7_estrategia.json",
+   "alcance": "espacio completo",
+   "archivo": "entregas/entrega_sh_temperatura.json",
+   "contenido": {
+    "grupo": "G01",
+    "config": {
+     "rol": 5,
+     "estrategia": 7,
+     "formato": 0,
+     "estilo": 5,
+     "cierre": 1,
+     "temperatura": 0.0
+    },
+    "semana": 16
+   }
+  },
+  "entrega_coordenadas_recocido": {
+   "config": {
+    "rol": 7,
+    "estrategia": 3,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "precision_busqueda": 0.14,
+   "fuente": "resultados/entregas_piezas.json",
+   "alcance": "subespacio de 32",
+   "consultas": 1600,
+   "segundos": 0.0018025999997917097,
+   "archivo": "entregas/entrega_coordenadas_recocido.json",
+   "contenido": {
+    "grupo": "G01",
+    "config": {
+     "rol": 7,
+     "estrategia": 3,
+     "formato": 3,
+     "estilo": 6,
+     "cierre": 3,
+     "temperatura": 0.0
+    },
+    "semana": 16
+   }
+  },
+  "entrega_uniforme_ucb1": {
+   "config": {
+    "rol": 7,
+    "estrategia": 7,
+    "formato": 3,
+    "estilo": 6,
+    "cierre": 3,
+    "temperatura": 0.0
+   },
+   "precision_busqueda": 0.14,
+   "fuente": "resultados/entregas_piezas.json",
+   "alcance": "subespacio de 32",
+   "consultas": 1600,
+   "segundos": 0.07444390000091516,
+   "archivo": "entregas/entrega_uniforme_ucb1.json",
+   "contenido": {
+    "grupo": "G01",
+    "config": {
+     "rol": 7,
+     "estrategia": 7,
+     "formato": 3,
+     "estilo": 6,
+     "cierre": 3,
+     "temperatura": 0.0
+    },
+    "semana": 16
+   }
+  }
+ }
+}

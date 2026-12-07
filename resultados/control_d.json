@@ -1,0 +1,150 @@
+{
+ "descripcion": "Control d: UCB1 frente a reparto uniforme, varios B, 200 repeticiones",
+ "parametros": {
+  "oraculo": "OraculoTabla(resultados/fase7_tabla_subespacio.json): 32 configuraciones, 100 instancias de búsqueda, veredictos de la T4",
+  "presupuestos_B": [
+   100,
+   200,
+   400,
+   800,
+   1600,
+   3200
+  ],
+  "semillas_instancias": "1 a 200",
+  "metricas": "probabilidad de elegir una configuración óptima y regret medio en puntos",
+  "log": "B = 1600, semilla 1",
+  "nota": "complementa la Tabla 12 (sintético, 100 permutaciones por caso)"
+ },
+ "semilla": "1 a 200",
+ "metadatos": {
+  "fecha": "2026-12-06 22:28:09",
+  "git_hash": "f852f7d9e8f5f2cb16b2a7d97de603b58d5ebd52",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "optimo": 0.14,
+  "filas": [
+   {
+    "B": 100,
+    "esquema": "uniforme",
+    "repeticiones": 200,
+    "prob_optima": 0.095,
+    "regret_medio_puntos": 6.7650000000000015,
+    "segundos_medios": 0.0003032115000314661
+   },
+   {
+    "B": 100,
+    "esquema": "ucb1",
+    "repeticiones": 200,
+    "prob_optima": 0.105,
+    "regret_medio_puntos": 6.505000000000001,
+    "segundos_medios": 0.0010971799999606447
+   },
+   {
+    "B": 200,
+    "esquema": "uniforme",
+    "repeticiones": 200,
+    "prob_optima": 0.13,
+    "regret_medio_puntos": 4.850000000000001,
+    "segundos_medios": 0.0003231460000097286
+   },
+   {
+    "B": 200,
+    "esquema": "ucb1",
+    "repeticiones": 200,
+    "prob_optima": 0.14,
+    "regret_medio_puntos": 4.5150000000000015,
+    "segundos_medios": 0.002360137499990742
+   },
+   {
+    "B": 400,
+    "esquema": "uniforme",
+    "repeticiones": 200,
+    "prob_optima": 0.16,
+    "regret_medio_puntos": 3.435000000000001,
+    "segundos_medios": 0.0003903534999699332
+   },
+   {
+    "B": 400,
+    "esquema": "ucb1",
+    "repeticiones": 200,
+    "prob_optima": 0.235,
+    "regret_medio_puntos": 2.825000000000001,
+    "segundos_medios": 0.004372608000012406
+   },
+   {
+    "B": 800,
+    "esquema": "uniforme",
+    "repeticiones": 200,
+    "prob_optima": 0.295,
+    "regret_medio_puntos": 1.7600000000000011,
+    "segundos_medios": 0.0005293950000668701
+   },
+   {
+    "B": 800,
+    "esquema": "ucb1",
+    "repeticiones": 200,
+    "prob_optima": 0.33,
+    "regret_medio_puntos": 1.5800000000000012,
+    "segundos_medios": 0.008903872999908344
+   },
+   {
+    "B": 1600,
+    "esquema": "uniforme",
+    "repeticiones": 200,
+    "prob_optima": 0.405,
+    "regret_medio_puntos": 1.190000000000001,
+    "segundos_medios": 0.0008123834999332757
+   },
+   {
+    "B": 1600,
+    "esquema": "ucb1",
+    "repeticiones": 200,
+    "prob_optima": 0.565,
+    "regret_medio_puntos": 0.8450000000000008,
+    "segundos_medios": 0.018891600500055575
+   },
+   {
+    "B": 3200,
+    "esquema": "uniforme",
+    "repeticiones": 200,
+    "prob_optima": 1.0,
+    "regret_medio_puntos": 0.0,
+    "segundos_medios": 0.0015140649999557355
+   },
+   {
+    "B": 3200,
+    "esquema": "ucb1",
+    "repeticiones": 200,
+    "prob_optima": 1.0,
+    "regret_medio_puntos": 0.0,
+    "segundos_medios": 0.03978020199993807
+   }
+  ]
+ }
+}

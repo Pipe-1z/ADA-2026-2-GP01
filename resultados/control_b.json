@@ -1,0 +1,238 @@
+{
+ "descripcion": "Control b: SH con temperatura, 98.304 configuraciones",
+ "parametros": {
+  "oraculo": "el mismo, con temperaturas (0.0, 0.3, 0.7); en el sintético la temperatura no cambia los veredictos, así que el control es el conteo",
+  "espacio": 98304,
+  "n0": 1,
+  "n": 100,
+  "semilla_instancias": 1,
+  "reglas": {
+   "piso": "max(1, ⌊s/2⌋), la de la guía; esperado 841.428",
+   "techo": "⌈s/2⌉, la de todos los resultados guardados del proyecto; esperado 841.628"
+  },
+  "formula": "costo_sh_impar: |S| = q·2^K con q impar"
+ },
+ "semilla": 1,
+ "metadatos": {
+  "fecha": "2026-12-06 22:27:48",
+  "git_hash": "f852f7d9e8f5f2cb16b2a7d97de603b58d5ebd52",
+  "git_sucio": true,
+  "open_instruct_hash": "a4cd966a9e202843baba653115045e6fd6f473db",
+  "hardware": {
+   "python": "3.12.10",
+   "sistema": "Windows-11-10.0.26300-SP0",
+   "procesador": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+   "colab": false,
+   "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+   "paquetes": {
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.4.0",
+    "nltk": "3.10.4",
+    "spacy": "3.8.18",
+    "langdetect": "1.0.9",
+    "emoji": "2.16.0",
+    "immutabledict": "4.3.1"
+   },
+   "torch": "2.11.0+cu128",
+   "cuda_torch": "12.8",
+   "gpu_capacidad": "12.0",
+   "gpu_memoria_gb": 8.55,
+   "driver": "610.74"
+  }
+ },
+ "datos": {
+  "reglas": {
+   "piso": {
+    "espacio": 98304,
+    "consultas": 841428,
+    "formula": 841428,
+    "esperado": 841428,
+    "rondas": 16,
+    "consultas_nuevas": 420864,
+    "segundos": 1.661766200000784,
+    "ganador": {
+     "rol": 0,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "por_ronda": [
+     [
+      98304,
+      1
+     ],
+     [
+      49152,
+      2
+     ],
+     [
+      24576,
+      4
+     ],
+     [
+      12288,
+      8
+     ],
+     [
+      6144,
+      16
+     ],
+     [
+      3072,
+      32
+     ],
+     [
+      1536,
+      64
+     ],
+     [
+      768,
+      100
+     ],
+     [
+      384,
+      100
+     ],
+     [
+      192,
+      100
+     ],
+     [
+      96,
+      100
+     ],
+     [
+      48,
+      100
+     ],
+     [
+      24,
+      100
+     ],
+     [
+      12,
+      100
+     ],
+     [
+      6,
+      100
+     ],
+     [
+      3,
+      100
+     ]
+    ]
+   },
+   "techo": {
+    "espacio": 98304,
+    "consultas": 841628,
+    "formula": 841628,
+    "esperado": 841628,
+    "rondas": 17,
+    "consultas_nuevas": 420864,
+    "segundos": 1.604411500000424,
+    "ganador": {
+     "rol": 0,
+     "estrategia": 0,
+     "formato": 4,
+     "estilo": 4,
+     "cierre": 0,
+     "temperatura": 0.0
+    },
+    "por_ronda": [
+     [
+      98304,
+      1
+     ],
+     [
+      49152,
+      2
+     ],
+     [
+      24576,
+      4
+     ],
+     [
+      12288,
+      8
+     ],
+     [
+      6144,
+      16
+     ],
+     [
+      3072,
+      32
+     ],
+     [
+      1536,
+      64
+     ],
+     [
+      768,
+      100
+     ],
+     [
+      384,
+      100
+     ],
+     [
+      192,
+      100
+     ],
+     [
+      96,
+      100
+     ],
+     [
+      48,
+      100
+     ],
+     [
+      24,
+      100
+     ],
+     [
+      12,
+      100
+     ],
+     [
+      6,
+      100
+     ],
+     [
+      3,
+      100
+     ],
+     [
+      2,
+      100
+     ]
+    ]
+   }
+  },
+  "formula_impar": {
+   "piso": {
+    "q": 3,
+    "K": 15,
+    "rho": 7,
+    "rondas": 16,
+    "consultas": 841428
+   },
+   "techo": {
+    "q": 3,
+    "K": 15,
+    "rho": 7,
+    "rondas": 17,
+    "consultas": 841628
+   }
+  },
+  "diferencia": 200,
+  "coinciden_con_32768": true
+ }
+}
