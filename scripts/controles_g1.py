@@ -420,6 +420,17 @@ def main(argv=None):
         if c == "c":
             print(f"  coordenadas desde (A1, B1): {d['coordenadas']['aciertos']} acierto; recocido llega al óptimo en "
                   f"{d['recocido']['llegan_al_optimo']} de {d['recocido']['semillas']} semillas")
+        if c == "d":
+            for f in d["filas"]:
+                print(f"  B = {f['B']:>5} {f['esquema']:<9} P(óptima) = {100 * f['prob_optima']:5.1f} %  "
+                      f"regret medio = {f['regret_medio_puntos']:.2f} puntos")
+        if c == "e":
+            for pieza, filas in d.items():
+                x = "S" if "S" in filas[0] else ("n" if "n" in filas[0] else "B")
+                teo = "cota" if "cota" in filas[0] else "teoria"
+                print(f"  {pieza}: " + "; ".join(f"{x} = {f[x]}: {f['consultas']} consultas "
+                                                 f"({'≤' if teo == 'cota' else '='} {f[teo]}), {f['segundos']:.3f} s"
+                                                 for f in filas))
         if c == "entregas":
             for nombre, f in d.items():
                 print(f"  {f['archivo']}: {f['contenido']['config']} → {100 * f['precision_busqueda']:.0f} % ({f['alcance']})")
