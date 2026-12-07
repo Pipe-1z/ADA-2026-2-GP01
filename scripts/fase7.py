@@ -403,6 +403,8 @@ def paso_pendiente(args):
     B = 0 consultas nuevas: si alguna evaluación no está en el caché, se detiene antes de consultarla y lo dice.
     Guarda ``resultados/fase7_pendiente_regla1.json``; el ``fase7_pendiente.json`` de la grupal no se toca.
     """
+    if getattr(args, "gpu", False):
+        return pendiente_regla1_gpu(args)
     print("[pendiente + Regla 1] consultas nuevas: 0 (solo caché de la T4; B = 0)")
     if not args.confirmar:
         return
@@ -430,6 +432,110 @@ def paso_pendiente(args):
                       semilla=1, datos=datos_r)
     print(("completa" if completo else "DETENIDA (B = 0)"), "· consultas nuevas:", o.consultas, "· mejor:",
           r.mejor_config, r.mejor_precision)
+
+
+ARCHIVOS_COPIA = ("cache_oraculo.json", "libro_consultas_t4.json")
+
+
+def pendiente_regla1_gpu(args):
+    """``pendiente --gpu --B N``: la búsqueda local con la Regla 1 con el modelo real (T4) y B consultas nuevas.
+
+    - Trabaja sobre una COPIA del caché y del libro de consultas (``--cache-copia``; por defecto
+      ``<carpeta del caché>/../cache_regla1``). La copia se hace una sola vez, la primera vez; el caché y el libro
+      oficiales de la Fase 7 (``ORACULO_DIR_CACHE``) solo se leen al copiarlos y nunca se escriben.
+    - B cuenta las consultas nuevas de TODAS las sesiones de esta corrida: el contador
+      ``contador_regla1.json`` de la copia guarda el libro al empezar; quedan B − (libro ahora − libro al empezar).
+    - Retomable: si Colab corta, se vuelve a correr el mismo comando. El algoritmo es determinista y lo ya
+      generado está en el caché de la copia (cuesta 0), así que repite el camino y sigue donde quedó.
+    - Resultado, bitácora de sesiones y log de eventos de GPU van a la copia (no a los resultados oficiales).
+    """
+    import shutil
+
+    if args.B is None or args.B < 0:
+        raise SystemExit("falta --B (consultas nuevas permitidas en total para esta corrida)")
+    oficial = rutas.dir_cache()
+    copia = Path(args.cache_copia) if args.cache_copia else oficial.parent / "cache_regla1"
+    if copia.resolve() == oficial.resolve():
+        raise SystemExit("la copia no puede ser la carpeta del caché oficial")
+    contador = copia / "contador_regla1.json"
+    previo = json.loads(contador.read_text(encoding="utf-8")) if contador.exists() else None
+    spc, fuente = segundos_por_consulta()
+    print(f"[pendiente + Regla 1, GPU] copia del caché: {copia}")
+    print(f"[pendiente + Regla 1, GPU] B = {args.B} consultas nuevas en total"
+          + (f"; ya gastadas en sesiones anteriores: se calcula al cargar" if previo else "")
+          + f"  ·  a lo sumo {args.B * spc / 3600:.2f} h ({spc:.3g} s/consulta, {fuente})")
+    if not args.confirmar:
+        print("(sin --confirmar no se carga el modelo ni se consulta)")
+        return
+    if not (copia / "cache_oraculo.json").exists():
+        copia.mkdir(parents=True, exist_ok=True)
+        for nombre in ARCHIVOS_COPIA:
+            if not (oficial / nombre).exists():
+                raise SystemExit(f"falta {oficial / nombre}")
+            shutil.copyfile(oficial / nombre, copia / f"{nombre}.tmp")
+            (copia / f"{nombre}.tmp").replace(copia / nombre)
+        print(f"copiados {', '.join(ARCHIVOS_COPIA)} de {oficial} a {copia}")
+    o, busqueda, _ = oraculo_t4_en(copia)
+    if previo is None:
+        previo = {"libro_al_empezar": o.total_registrado(), "inicio": time.strftime("%Y-%m-%d %H:%M:%S")}
+        escribir_atomico(contador, json.dumps(previo))
+    gastadas = o.total_registrado() - previo["libro_al_empezar"]
+    restante = max(0, args.B - gastadas)
+    o.limite_consultas_nuevas = restante                       # protección adicional del oráculo
+    print(f"consultas nuevas en sesiones anteriores: {gastadas}; B = {args.B}; quedan {restante}", flush=True)
+    bitacora = copia / "sesiones_regla1.json"
+    sesiones = json.loads(bitacora.read_text(encoding="utf-8")) if bitacora.exists() else []
+    sesion = {"inicio": time.strftime("%Y-%m-%d %H:%M:%S"), "B": args.B, "gastadas_antes": gastadas,
+              "permitidas": restante, "fin": None, "consultas_nuevas": 0, "metadatos": metadatos()}
+    sesiones.append(sesion)
+    escribir_atomico(bitacora, json.dumps(sesiones, indent=1, ensure_ascii=False))
+
+    def avanzar(oraculo):
+        sesion.update(consultas_nuevas=oraculo.consultas, ultimo_avance=time.strftime("%Y-%m-%d %H:%M:%S"))
+        escribir_atomico(bitacora, json.dumps(sesiones, indent=1, ensure_ascii=False))
+    o.al_avanzar = avanzar
+
+    def al_evaluar(f):
+        print(f"  {f['paso']:>3} {f['fase']:<22} {f['ranura_probada']:<11} "
+              f"{tuple(f['config'][r] for r in o.ranuras)} T={f['config'].get('temperatura', 0.0)} "
+              f"→ {100 * f['precision']:.0f} %  (nuevas: {f['consultas_nuevas']})", flush=True)
+
+    t0 = time.perf_counter()
+    r = ascenso_coordenadas(o, hipotesis=HIPOTESIS_PRIMERA_ENTREGA, presupuesto=restante, regla1=True,
+                            al_evaluar=al_evaluar)
+    completo = not r.presupuesto_agotado
+    sesion["fin"] = "completo" if completo else "B agotado"
+    avanzar(o)
+    for d in r.decisiones:
+        print("  " + d)
+    datos_r = {"mejor_config": r.mejor_config, "mejor_precision": r.mejor_precision, "completo": completo,
+               "movimientos": r.movimientos, "evaluaciones": r.evaluaciones, "pasadas": r.pasadas,
+               "convergio": r.convergio, "registro": r.registro, "B": args.B,
+               "consultas_nuevas_sesion": o.consultas, "consultas_nuevas_sesiones_previas": gastadas,
+               "consultas_nuevas_total": gastadas + o.consultas, "segundos_sesion": time.perf_counter() - t0,
+               "cache": str(copia)}
+    guardar_resultado("fase7_pendiente_regla1_gpu",
+                      descripcion="Sustentación, Regla 1 de coordenadas con el modelo real (T4), sobre una copia "
+                                  "del caché de la Fase 7, con B consultas nuevas en total",
+                      parametros={**PLAN["pasos"]["pendiente"], "regla1": True, "B": args.B},
+                      semilla=1, datos=datos_r, directorio=copia)
+    print("=" * 78)
+    print("Juan Felipe Henao · INDIVIDUAL · búsqueda local con Regla 1 (T4, modelo real)")
+    print(("COMPLETA" if completo else f"DETENIDA: B = {args.B} no alcanza para la siguiente evaluación; "
+           "se retoma con un B mayor"))
+    if r.mejor_config:
+        print(f"Configuración elegida: {tuple(r.mejor_config[x] for x in o.ranuras)} "
+              f"T={r.mejor_config.get('temperatura', 0.0)}")
+        print(f"Precisión sobre las {o.n} instancias de búsqueda: {100 * r.mejor_precision:.0f} %")
+    print(f"Consultas nuevas: {o.consultas} en esta sesión, {gastadas + o.consultas} en total de B = {args.B}")
+    print(f"Resultado: {copia / 'fase7_pendiente_regla1_gpu.json'}")
+    print("=" * 78)
+
+
+def oraculo_t4_en(directorio):
+    from oraculo_ada.oraculos.real import crear_oraculo_real
+
+    return crear_oraculo_real("t4", directorio_cache=directorio)
 
 
 def paso_estrategia(args):
@@ -710,4 +816,7 @@ if __name__ == "__main__":
     ap.add_argument("--solo-cache", action="store_true", help="(d) sin modelo: todo del caché o falla")
     ap.add_argument("--cache-original", help="(preparar) caché de la T4 de la primera entrega")
     ap.add_argument("--semana", type=int, help="(entrega) semana para entrega.json")
+    ap.add_argument("--gpu", action="store_true", help="(pendiente) Regla 1 con el modelo real sobre una copia del caché")
+    ap.add_argument("--B", type=int, help="(pendiente --gpu) consultas nuevas permitidas en total")
+    ap.add_argument("--cache-copia", help="(pendiente --gpu) carpeta de la copia del caché (por defecto ../cache_regla1)")
     PASOS[ap.parse_args().paso](ap.parse_args())

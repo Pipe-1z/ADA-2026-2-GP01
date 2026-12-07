@@ -31,7 +31,7 @@ src/oraculo_ada/                   paquete de la solución
 scripts/                           un script por experimento: plan y resultados
   informe/                         valores, armado y PDF del informe y del manual
 pruebas/                           pruebas con pytest, sin GPU
-resultados/                        83 archivos JSON, CSV y MD: la fuente de todos los números
+resultados/                        84 archivos JSON, CSV y MD: la fuente de todos los números
 figuras/                           14 figuras generadas por scripts
 logs/                              25 logs de ejecución generados por el código
 notebooks/                         búsqueda, evaluación, lanzador de la Fase 7 y diagnóstico

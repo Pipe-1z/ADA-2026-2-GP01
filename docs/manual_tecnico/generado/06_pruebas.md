@@ -11,6 +11,7 @@ Las pruebas corren con pytest desde la raíz del repositorio (`python -m pytest`
 | `test_ajuste.py` | Pruebas de las utilidades de ajuste de la Fase 6. |
 | `test_algoritmos.py` | Pruebas de la fuerza bruta y del Algoritmo 3 (Fase 2). |
 | `test_backtracking.py` | Pruebas del Algoritmo 1: backtracking con poda por cota superior (Fase 3). |
+| `test_coordenadas.py` | Regla 1 de la búsqueda local por coordenadas (rama sustentacion-regla1). |
 | `test_correr_con_datos.py` | Pruebas de `scripts/correr_con_datos.py` con los archivos de ejemplo (sin GPU). |
 | `test_costo_fijo.py` | Pruebas de `scripts/fase8_costo_fijo.py` (informe §6.4). |
 | `test_demo.py` | La demostración de la sustentación (`scripts/demo.py`) corre completa y sus comprobaciones pasan, sin GPU. |
