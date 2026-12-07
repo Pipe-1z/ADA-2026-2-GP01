@@ -43,7 +43,7 @@ docs/                              informe, manual, derivaciones y material de r
   derivaciones/                    deducciones de T(n) y demostraciones por algoritmo
   sustentacion/                    explicaciones intuitivas para la sustentación
   referencia/                      enunciado, guía, entrega anterior y diapositivas del curso
-  Informe_tecnico_final_APA.pdf    informe técnico final
+  Informe_tecnico_final.pdf        informe técnico final
   Manual_tecnico.pdf               manual técnico
   correcciones_primera_entrega.md  correcciones y trazabilidad de la retroalimentación
   notas_informe_final.md           notas de trabajo del informe

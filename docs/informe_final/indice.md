@@ -210,6 +210,6 @@ Estado de cada sección: ✅ material listo, ◐ parcial, ☐ por hacer.
    - pruebas en `pruebas/test_derivaciones.py`.
 2. ✅ `docs/derivaciones/reduccion_cobertura_maxima.md` (§3.5), con `desde_cobertura_maxima`, sus pruebas y la explicación en `docs/sustentacion/`.
 3. ✅ Script de la tabla del costo fijo (§6.4): `scripts/fase8_costo_fijo.py`.
-4. ✅ Scripts del informe (HTML y PDF: `scripts/informe/pdf.py` → `docs/Informe_tecnico_final_APA.pdf`): `scripts/informe/valores.py` (cada número desde `resultados/`) y `armar.py` (plantillas con `{{clave}}`, numeración de tablas y ecuaciones, revisión de cifras escritas a mano). Falta el HTML y el PDF.
+4. ✅ Scripts del informe (HTML y PDF: `scripts/informe/pdf.py` → `docs/Informe_tecnico_final.pdf`): `scripts/informe/valores.py` (cada número desde `resultados/`) y `armar.py` (plantillas con `{{clave}}`, numeración de tablas y ecuaciones, revisión de cifras escritas a mano). Falta el HTML y el PDF.
 5. ☐ Redacción, capítulo por capítulo.
 6. ☐ Apéndice E y auditoría de números (Fase 10).

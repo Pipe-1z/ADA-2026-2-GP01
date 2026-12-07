@@ -30,8 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from oraculo_ada import rutas  # noqa: E402
 
 GENERADO = rutas.RAIZ / "docs" / "informe_final" / "generado"
-HTML = GENERADO / "Informe_tecnico_final_APA.html"      # junto a los .md, para que las rutas de las figuras sirvan
-PDF = rutas.RAIZ / "docs" / "Informe_tecnico_final_APA.pdf"
+HTML = GENERADO / "Informe_tecnico_final.html"      # junto a los .md, para que las rutas de las figuras sirvan
+PDF = rutas.RAIZ / "docs" / "Informe_tecnico_final.pdf"
 
 PORTADA = {
     "titulo": "Proyecto Oráculo: Algoritmos Exactos y Heurísticos para la Búsqueda de Configuraciones "

@@ -23,7 +23,7 @@ Es la **mejor configuración encontrada**, no una configuración óptima. `pytho
 
 ## Documentos
 
-- [Informe técnico final](docs/Informe_tecnico_final_APA.pdf), en formato APA: formalización, NP-completitud, deducción de T(n) de cada algoritmo, validación experimental y experimentos con el modelo real.
+- [Informe técnico final](docs/Informe_tecnico_final.pdf), en formato APA: formalización, NP-completitud, deducción de T(n) de cada algoritmo, validación experimental y experimentos con el modelo real.
 - [Manual técnico](docs/Manual_tecnico.pdf), en formato APA: entorno, arquitectura, control del presupuesto B, uso, pruebas, errores conocidos, garantías y límites.
 - [`docs/derivaciones/`](docs/derivaciones/): deducciones y demostraciones por algoritmo.
 - [`docs/sustentacion/`](docs/sustentacion/): explicaciones intuitivas para la sustentación.

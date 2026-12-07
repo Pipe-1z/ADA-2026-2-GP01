@@ -32,7 +32,7 @@ Se busca una configuración de prompt que maximice la precisión de un LLM sobre
 - **Resultado:** `{rol: 0, estrategia: 0, formato: 0, estilo: 5, cierre: 1, temperatura: 0.0}` → **14 %** en búsqueda (**13 %** recalificado con `a4cd966`, regla 13), **10,3 %** (9/87) en validación. 68 evaluaciones, 60 configuraciones distintas, ≈ 3,4 h de GPU. Convergió en la pasada 3. Temperatura 0,3 → 12 %, 0,7 → 11 %. Inicial (0,0,0,0,0) = 9 %.
 - **Hallazgos:** estilo = 5 dio 9 % con cierre = 0 y 14 % con cierre = 1 (las ranuras **no** son independientes). 29 de 40 opciones descartadas por trazas. Techo del problema según el curso ≈ 24 %.
 - **Archivos:** `entrega.json`, `notebooks/notebook_busqueda.ipynb`, `notebooks/notebook_evaluacion.ipynb`, `resultados/registro_busqueda.csv`, `pruebas/verificar_entrega.py`, `pruebas/prueba_sintetica.py`, `docs/Manual_tecnico.pdf`, `README.md`, `README_curso.md`.
-- **Documentos de referencia** (el usuario los copia en `docs/referencia/`): enunciado `Proyecto_ADAG1.docx`, guía de la primera entrega (PDF), `Informe_primera_entrega_APA.pdf`, `Manual_tecnico_APA.pdf`, diapositivas del curso (correctitud y notaciones asintóticas). Léelos antes de redactar: el estilo de las deducciones de T(n) debe seguir las diapositivas.
+- **Documentos de referencia** (el usuario los copia en `docs/referencia/`): enunciado `Proyecto_ADAG1.docx`, guía de la primera entrega (PDF), `Informe_primera_entrega_APA.pdf`, `Manual_tecnico.pdf` (manual de la primera entrega; no confundir con `docs/Manual_tecnico.pdf`, el de la entrega final), diapositivas del curso (correctitud y notaciones asintóticas). Léelos antes de redactar: el estilo de las deducciones de T(n) debe seguir las diapositivas.
 
 ## 4. Reglas que no se rompen
 

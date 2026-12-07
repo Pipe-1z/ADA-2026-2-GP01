@@ -1198,7 +1198,7 @@ ARBOL = [
     ("docs/derivaciones/", "deducciones de T(n) y demostraciones por algoritmo"),
     ("docs/sustentacion/", "explicaciones intuitivas para la sustentación"),
     ("docs/referencia/", "enunciado, guía, entrega anterior y diapositivas del curso"),
-    ("docs/Informe_tecnico_final_APA.pdf", "informe técnico final"),
+    ("docs/Informe_tecnico_final.pdf", "informe técnico final"),
     ("docs/Manual_tecnico.pdf", "manual técnico"),
     ("docs/correcciones_primera_entrega.md", "correcciones y trazabilidad de la retroalimentación"),
     ("docs/notas_informe_final.md", "notas de trabajo del informe"),
