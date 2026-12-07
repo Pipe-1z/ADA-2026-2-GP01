@@ -396,26 +396,40 @@ def ya_completo(nombre_paso):
 
 
 def paso_pendiente(args):
-    if ya_completo("pendiente"):
-        return
-    mostrar_estimacion("pendiente", PLAN["pasos"]["pendiente"]["tope"])
+    """Rama ``sustentacion-regla1``: la búsqueda local de la grupal (Algoritmo 3 desde (0, 0, 0, 0, 0), misma
+    hipótesis, 100 instancias de búsqueda) con la Regla 1 de coordenadas activada (``regla1=True``).
+
+    Corre solo desde el caché de la T4 (``cache_oraculo.json`` y el libro de consultas, sin cargar el modelo) con
+    B = 0 consultas nuevas: si alguna evaluación no está en el caché, se detiene antes de consultarla y lo dice.
+    Guarda ``resultados/fase7_pendiente_regla1.json``; el ``fase7_pendiente.json`` de la grupal no se toca.
+    """
+    print("[pendiente + Regla 1] consultas nuevas: 0 (solo caché de la T4; B = 0)")
     if not args.confirmar:
         return
-    o, busqueda, _ = oraculo_t4(None)
-    restante, gastadas = limite_restante("pendiente", o, PLAN["pasos"]["pendiente"]["tope"])
-    o.limite_consultas_nuevas = restante                       # protección adicional del oráculo
-    sesion = Sesion("pendiente", o, gastadas, restante)
-    r = ascenso_coordenadas(o, hipotesis=HIPOTESIS_PRIMERA_ENTREGA, presupuesto=restante)
+    busqueda, validacion = datos()
+    o = oraculo_solo_cache(busqueda, validacion)
+    o.limite_consultas_nuevas = 0                              # protección adicional del oráculo
+    r = ascenso_coordenadas(o, hipotesis=HIPOTESIS_PRIMERA_ENTREGA, presupuesto=0, regla1=True)
     completo = not r.presupuesto_agotado
-    sesion.terminar(o, "completo" if completo else "tope")
+    for d in r.decisiones:
+        print("  " + d)
+    reglas = [f for f in r.registro if "(regla 1)" in f["fase"]]
+    print(f"  evaluaciones: {r.evaluaciones} ({len(reglas)} de la Regla 1) · pasadas: {r.pasadas} · "
+          f"convergió: {r.convergio}")
+    if not completo:
+        print("DETENIDA: la siguiente evaluación no está en el caché (B = 0); no se consultó al modelo")
     datos_r = {"mejor_config": r.mejor_config, "mejor_precision": r.mejor_precision,
                "movimientos": r.movimientos, "evaluaciones": r.evaluaciones, "pasadas": r.pasadas,
-               "convergio": r.convergio, "registro": r.registro, "presupuesto": restante,
-               "completo": completo, "consultas_nuevas_sesion": o.consultas,
-               "consultas_nuevas_sesiones_previas": gastadas}
-    guardar_resultado("fase7_pendiente", descripcion="Fase 7 (b): camino completo del Algoritmo 3 con a4cd966",
-                      parametros=PLAN["pasos"]["pendiente"], semilla=1, datos=datos_r)
-    print("completo" if completo else "DETENIDO EN EL TOPE: pedir autorización", datos_r.get("mejor_precision"))
+               "convergio": r.convergio, "registro": r.registro, "presupuesto": 0,
+               "completo": completo, "consultas_nuevas_sesion": o.consultas}
+    guardar_resultado("fase7_pendiente_regla1",
+                      descripcion="Sustentación, Regla 1 de coordenadas: Algoritmo 3 de la grupal con prueba de "
+                                  "cualquier ranura al terminar cada pasada, desde el caché de la T4 (B = 0)",
+                      parametros={**PLAN["pasos"]["pendiente"], "regla1": True, "presupuesto": 0,
+                                  "cache": "cache_oraculo.json (T4)"},
+                      semilla=1, datos=datos_r)
+    print(("completa" if completo else "DETENIDA (B = 0)"), "· consultas nuevas:", o.consultas, "· mejor:",
+          r.mejor_config, r.mejor_precision)
 
 
 def paso_estrategia(args):

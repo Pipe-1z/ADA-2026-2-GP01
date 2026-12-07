@@ -1,0 +1,28 @@
+==============================================================================
+Juan Felipe Henao
+Variante: INDIVIDUAL · búsqueda local con Regla 1
+Código: rama sustentacion-regla1, commit f8f0e01 (C:\Users\felip\Documents\ADA-2026-2-GP01\src\oraculo_ada)
+Caché: C:\Users\felip\Documents\ADA-2026-2-GP01\cache\cache_oraculo_fase7.json (respuestas de la T4; sin modelo, sin GPU)
+==============================================================================
+450 instancias, 2.3 restricciones por instancia
+búsqueda: 100 inst, 2.5 restr/inst
+validación: 87 inst, 2.4 restr/inst
+(263 instancias descartadas: no medían nada — ver `dividir`)
+[pendiente + Regla 1] consultas nuevas: 0 (solo caché de la T4; B = 0)
+450 instancias, 2.3 restricciones por instancia
+búsqueda: 100 inst, 2.5 restr/inst
+validación: 87 inst, 2.4 restr/inst
+(263 instancias descartadas: no medían nada — ver `dividir`)
+caché: 19832 respuestas recuperadas
+  Pasada 1: estilo 0 → 1 (8.0% → 10.0%)
+  Pasada 1: cierre 0 → 1 (10.0% → 11.0%)
+  evaluaciones: 39 (3 de la Regla 1) · pasadas: 1 · convergió: False
+DETENIDA: la siguiente evaluación no está en el caché (B = 0); no se consultó al modelo
+DETENIDA (B = 0) · consultas nuevas: 0 · mejor: {'rol': 0, 'estrategia': 0, 'formato': 0, 'estilo': 1, 'cierre': 1, 'temperatura': 0.0} 0.11
+resultado guardado en C:\Users\felip\AppData\Local\Temp\solo_cache_qg1j6dum\fase7_pendiente_regla1.json
+==============================================================================
+Juan Felipe Henao · INDIVIDUAL · búsqueda local con Regla 1
+Configuración elegida: (0, 0, 0, 1, 1, 0.0)
+Precisión sobre las 100 instancias de búsqueda: 11 %
+Consultas nuevas al modelo: 0
+==============================================================================

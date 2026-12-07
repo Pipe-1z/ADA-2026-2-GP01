@@ -48,6 +48,14 @@ precisiones y trazas):
   evalúan completos. Si alguno mejora, se adopta y se corre otro bloque de
   pasadas. A lo sumo ``rondas`` rondas.
 
+**Regla 1** (rama ``sustentacion-regla1``, parámetro ``regla1``; por defecto apagada para no cambiar el
+Algoritmo 3 original ni la estrategia grupal): al terminar cada pasada se prueba un índice nuevo en cualquier
+ranura, no solo en la del turno. Se recorren todas las ranuras (en el mismo orden) y todas sus opciones
+distintas de la actual, también las descartadas por la poda (la Regla 1 no descarta ninguna); con las demás
+ranuras fijas, si la precisión sube estrictamente se acepta el mejor índice de esa ranura. Si la Regla 1
+acepta algún cambio, la pasada cuenta como mejora y se hace otra (hasta ``max_pasadas``). Cada evaluación
+pasa por el control del presupuesto B.
+
 Costo del original (operación básica: una consulta), con n instancias, k_p
 opciones en la ranura p, I pasadas y |T| temperaturas:
 
@@ -122,7 +130,7 @@ def _fallos(trazas):
 def ascenso_coordenadas(oraculo, inicial=None, *, instancias=None, semilla=1, max_pasadas=3,
                         umbral_traza=3, hipotesis=None, orden=None, probar_temperaturas=True,
                         al_evaluar=None, poda="permanente", criterio_poda="familias", desempate="actual",
-                        movimientos_dobles=None, presupuesto=None, modo_presupuesto="nuevas"):
+                        movimientos_dobles=None, presupuesto=None, modo_presupuesto="nuevas", regla1=False):
     """Ejecuta el Algoritmo 3 (o una variante) y devuelve un ``ResultadoCoordenadas``.
 
     ``al_evaluar(fila)``, si se da, se llama después de cada evaluación.
@@ -185,7 +193,27 @@ def ascenso_coordenadas(oraculo, inicial=None, *, instancias=None, semilla=1, ma
         presentes = {f for f, c in ev_actual.fallos.items() if c > 0}
         return {f for f in presentes if any(ev.fallos.get(f, 0) == 0 for ev in evaluadas.values())}
 
-    def barrido(pasada, ranura):
+    def barrido(pasada, ranura, regla1=False):
+        """Con las demás ranuras fijas, elige el índice de ``ranura``.
+
+        Con ``regla1`` (al terminar la pasada) se prueban todas las opciones, incluidas las descartadas,
+        no se descarta ninguna y solo se acepta una mejora estricta de la precisión.
+        """
+        if regla1:
+            fase = f"pasada {pasada} (regla 1)"
+            mejor_op, mejor_ev = actual[ranura], ev_actual
+            for op in oraculo.opciones[ranura]:
+                if op == actual[ranura]:
+                    continue
+                ev = evaluar_registrar(dict(actual, **{ranura: op}), fase, ranura,
+                                       base=(ev_actual.precision, actual[ranura]))
+                if ev.precision > mejor_ev.precision:
+                    mejor_op, mejor_ev = op, ev
+            if mejor_op != actual[ranura]:
+                descartadas[ranura].pop(mejor_op, None)
+                mover(fase, ranura, dict(actual, **{ranura: mejor_op}), mejor_ev, "regla 1")
+                return True
+            return False
         base = ev_actual
         base_opcion = actual[ranura]
         mejor_op, mejor_ev = actual[ranura], ev_actual
@@ -235,6 +263,9 @@ def ascenso_coordenadas(oraculo, inicial=None, *, instancias=None, semilla=1, ma
             mejoro = False
             for ranura in orden:
                 mejoro |= barrido(pasada, ranura)
+            if regla1:                          # Regla 1: al terminar la pasada, cualquier ranura
+                for ranura in orden:
+                    mejoro |= barrido(pasada, ranura, regla1=True)
             if not mejoro:
                 return pasada, True
         return pasada, False

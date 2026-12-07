@@ -90,6 +90,7 @@ Con el entorno local de la Sección 2.2:
 | `logs_ejecucion.py` | Logs de ejecución legibles (P7): backtracking, búsqueda local, SH, recocido y reparto, y las corridas reales. |
 | `registrar_datos_externos.py` | Registra en `resultados/` datos externos que no produce el repositorio (`CLAUDE.md`, regla 4). |
 | `registrar_sesiones_fase7.py` | Registra las sesiones de la Fase 7 y su numeración (`CLAUDE.md`, regla 4). |
+| `sustentacion_solo_cache.py` | Corre las variantes de la Fase 7 sin modelo, solo desde `cache/cache_oraculo_fase7.json` (respuestas de la T4). |
 | `verificar_modo_instancias.py` | Verificación sin GPU del modo `instancias` de `correr_con_datos.py` contra el caché de la T4 (Fase 7). |
 
 *Nota.* La descripción es la primera línea de la documentación de cada script; ahí mismo están sus opciones.

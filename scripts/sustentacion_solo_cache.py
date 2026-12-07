@@ -8,7 +8,7 @@ import argparse, os, subprocess, sys, tempfile, types
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("variante", choices=["estrategia", "coordenadas", "regla1"])
+ap.add_argument("variante", choices=["estrategia", "coordenadas", "regla1", "coordenadas-regla1"])
 ap.add_argument("--repo", required=True)
 ap.add_argument("--cache", required=True)
 a = ap.parse_args()
@@ -27,7 +27,8 @@ from oraculo_ada.algoritmos import ascenso_coordenadas, dos_ranuras_sh
 
 NOMBRES = {"estrategia": "GRUPAL · eliminación sucesiva (dos ranuras + filtro Successive Halving), fase7.py estrategia",
            "coordenadas": "GRUPAL · búsqueda local por coordenadas (Algoritmo 3), fase7.py pendiente",
-           "regla1": "INDIVIDUAL · eliminación sucesiva con Regla 1 (mejora de una ranura al final de SH)"}
+           "regla1": "INDIVIDUAL · eliminación sucesiva con Regla 1 (mejora de una ranura al final de SH)",
+           "coordenadas-regla1": "INDIVIDUAL · búsqueda local con Regla 1"}
 rama = subprocess.run(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
 commit = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 print("=" * 78)
@@ -72,7 +73,14 @@ def tupla(c):
     return tuple(c[r] for r in ["rol", "estrategia", "formato", "estilo", "cierre"]) + (float(c["temperatura"]),)
 
 busqueda, validacion = f7.datos()
-if a.variante == "regla1":
+if a.variante == "coordenadas-regla1":
+    f7.oraculo_solo_cache = oraculo                          # el mismo paso de la rama, con este oráculo
+    f7.paso_pendiente(types.SimpleNamespace(confirmar=True))
+    import json
+    d = json.loads((salida / "fase7_pendiente_regla1.json").read_text(encoding="utf-8"))["datos"]
+    config, p, nuevas = d["mejor_config"], d["mejor_precision"], d["consultas_nuevas_sesion"]
+    print("resultado guardado en", salida / "fase7_pendiente_regla1.json")
+elif a.variante == "regla1":
     f7.oraculo_solo_cache = oraculo                          # el mismo paso de la rama, con este oráculo
     f7.paso_estrategia(types.SimpleNamespace(confirmar=True))
     import json
